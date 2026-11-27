@@ -1,7 +1,7 @@
 name: foam3
 language: java
 framework: foam3
-version: "a0e878e"
+version: "10611b8"
 runtime: java 25
 variants:
   - id: embedded
