@@ -32,6 +32,7 @@ class BackendColors {
     'kotlin': Color(0xFF7C93FF),
     'python': Color(0xFF2EC4A0),
     'dart': Color(0xFFD9A066),
+    'zig': Color(0xFFB5E853),
   };
 
   static const _fallback = [
@@ -68,6 +69,7 @@ String monogramOf(String language) => switch (language) {
   'kotlin' => 'Kt',
   'python' => 'Py',
   'dart' => 'Dt',
+  'zig' => 'Zg',
   'ruby' => 'Rb',
   'php' => 'Php',
   'elixir' => 'Ex',
