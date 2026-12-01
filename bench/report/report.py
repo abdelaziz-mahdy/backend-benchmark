@@ -19,6 +19,7 @@ import csv
 import datetime as dt
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -33,6 +34,7 @@ import contributions  # noqa: E402
 RESULTS = ROOT / "results"
 BACKENDS = ROOT / "backends"
 DEFAULT_OUT = ROOT / "benchmark-app" / "assets" / "results"
+RELEASE = re.compile(r"\d+(\.\d+)+")
 IMPLEMENTATION_KEYS = ["server", "concurrency", "db_access", "pool"]
 STEP_FIELDS = [
     "target_rps",
@@ -194,6 +196,35 @@ def current_manifest(backends_dir, rel_path):
     return _manifests[key]
 
 
+def current_keys(backends_dir):
+    """Result keys of today's backends: one per variant listed in
+    backends/*/*/backend.yaml, named as bench/benchlib/manifest.py names
+    them, without the older releases under `history:`. None when the
+    manifests can't be read (no PyYAML, or none found), so nothing is hidden."""
+    keys = set()
+    for manifest_path in sorted(backends_dir.glob("*/*/backend.yaml")):
+        manifest = _load_yaml(manifest_path)
+        if manifest is None:
+            return None
+        slug = manifest_path.parent.relative_to(backends_dir).as_posix().replace("/", "-")
+        variants = manifest.get("variants") or [{"id": "postgres"}]
+        for v in variants:
+            plain = len(variants) == 1 or v.get("suffix") is False
+            keys.add(slug if plain else f"{slug}-{v['id']}")
+    return keys or None
+
+
+def variant_label(backends_dir, item, path):
+    """The plain name today's manifest gives a variant ("relic native" for
+    relic-native-2.0.1), or None. Like notes, it reaches older runs too."""
+    if not path:
+        return None
+    for v in current_manifest(backends_dir, path).get("variants") or []:
+        if v.get("id") == item.get("variant") and v.get("label"):
+            return v["label"]
+    return None
+
+
 def backend_path_for(backends_dir, key, item):
     """`backends/<lang>/<fw>` for a result key. v2 runs record `path`; older
     runs and legacy keys use the folder slug (`go-mux` -> `go/mux`, with an
@@ -303,6 +334,9 @@ def build_run(run_dir, problems, backends_dir=None):
             **describe_backend(backends_dir, key, item),
             "scenarios": {},
         }
+        label = variant_label(backends_dir, item, entry["path"])
+        if label and not entry["history"]:
+            entry["name"] = f"{item.get('name', key)} ({label})"
         for scenario, sentry in sorted(item.get("scenarios", {}).items()):
             source = run_dir
             if sentry.get("status") == "cached":
@@ -491,10 +525,14 @@ def headline(summary):
     return out
 
 
-def latest_views(summaries):
+def latest_views(summaries, keep=None):
     """One combined view per (machine, methodology): the newest result of
     every backend and scenario across that machine's runs. Lets a run that
-    only measured one new backend sit next to an earlier full run."""
+    only measured one new backend sit next to an earlier full run.
+
+    With `keep` (see current_keys), only today's backends are listed: a
+    variant since removed or an older release stays in its own run and in
+    History, not in the ranking."""
     groups = {}
     for s in summaries:
         if s.get("kind") == "legacy":
@@ -506,6 +544,8 @@ def latest_views(summaries):
         backends = {}
         for run in runs:  # oldest first, newer runs overwrite
             for b in run["backends"]:
+                if keep is not None and b["key"] not in keep:
+                    continue
                 entry = backends.setdefault(b["key"], {**b, "scenarios": {}})
                 entry.update({k: v for k, v in b.items() if k != "scenarios"})
                 for scenario, sc in b["scenarios"].items():
@@ -528,6 +568,13 @@ def latest_views(summaries):
     return views
 
 
+def release_number(version):
+    """"4.1.2" from "4.1.2", "10.0" from "10.0 (EF Core 10.0.12)"; None for a
+    commit pin ("91f2eae"), which tells a reader nothing."""
+    m = RELEASE.match(str(version or ""))
+    return m.group(0) if m else None
+
+
 def index_entry(summary, file):
     return {
         "id": summary["id"],
@@ -539,6 +586,10 @@ def index_entry(summary, file):
         "contributor": summary["contributor"],
         "backends": [b["key"] for b in summary["backends"]],
         "names": {b["key"]: b["name"] for b in summary["backends"]},
+        # The release each backend was measured on, shown on History's points.
+        "versions": {
+            b["key"]: v for b in summary["backends"] if (v := release_number(b.get("version")))
+        },
         "scenarios": sorted({s for b in summary["backends"] for s in b["scenarios"]}),
         "runs": summary.get("runs"),
         "headline": headline(summary),
@@ -585,7 +636,7 @@ def main():
 
     (args.out / "runs").mkdir(parents=True, exist_ok=True)
     index = []
-    for s in summaries + latest_views(summaries):
+    for s in summaries + latest_views(summaries, current_keys(args.backends)):
         if s.get("kind") != "legacy":
             add_overall_scores(s)
         file = f"runs/{s['id']}.json"

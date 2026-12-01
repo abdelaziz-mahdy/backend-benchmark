@@ -267,3 +267,69 @@ def test_overall_score_is_the_geometric_mean_of_shares_of_the_best():
     assert by["partial"] == {"score": None, "capped": False, "missing": ["db_read", "db_write", "db_mixed"]}
     assert by["zero"]["score"] == 0
     assert by["capped"]["capped"] is True and by["capped"]["score"] == 100
+
+
+def test_current_keys_follow_todays_manifests(tmp_path):
+    backends = tmp_path / "backends"
+    write_manifest(backends, "go/mux", "name: go mux\nhistory:\n  - version: '1.7.0'\n")
+    write_manifest(
+        backends,
+        "dart/server-pod",
+        "name: serverpod\nvariants:\n  - id: postgres\n    suffix: false\n  - id: relic-native-2.0.1\n",
+    )
+    assert report.current_keys(backends) == {"go-mux", "dart-server-pod", "dart-server-pod-relic-native-2.0.1"}
+    assert report.current_keys(tmp_path / "none") is None
+
+
+def test_latest_view_lists_only_todays_backends(tmp_path):
+    run = make_run(tmp_path, "2026-10-01_m_a_0001", {
+        "go-mux": {"name": "go mux", "scenarios": {"no_db": {"status": "ok"}}},
+        "go-mux-v1.7.0": {"name": "go mux", "version": "1.7.0", "history": True,
+                          "scenarios": {"no_db": {"status": "ok"}}},
+        "go-mux-gone": {"name": "go mux", "variant": "gone", "scenarios": {"no_db": {"status": "ok"}}},
+    })
+    for key in ["go-mux", "go-mux-v1.7.0", "go-mux-gone"]:
+        make_rep(run / key / "no_db" / "rep-1", [(1000, True)])
+    summaries = report.build_all(tmp_path, report.Problems())
+    (view,) = report.latest_views(summaries, {"go-mux"})
+    assert [b["key"] for b in view["backends"]] == ["go-mux"]
+    # The run itself keeps everything it measured.
+    assert len(summaries[0]["backends"]) == 3
+    (unfiltered,) = report.latest_views(summaries)
+    assert len(unfiltered["backends"]) == 3
+
+
+def test_a_variant_label_replaces_its_id_in_the_name(tmp_path):
+    backends = tmp_path / "backends"
+    write_manifest(
+        backends,
+        "dart/server-pod",
+        "name: serverpod\nvariants:\n  - id: postgres\n    suffix: false\n"
+        "  - id: relic-native-2.0.1\n    label: relic native\n",
+    )
+    report._manifests.clear()
+    run = make_run(tmp_path / "results", "2026-10-01_m_a_0001", {
+        "dart-server-pod-relic-native-2.0.1": {
+            "name": "serverpod", "path": "dart/server-pod", "variant": "relic-native-2.0.1",
+            "scenarios": {"no_db": {"status": "ok"}},
+        },
+    })
+    make_rep(run / "dart-server-pod-relic-native-2.0.1" / "no_db" / "rep-1", [(1000, True)])
+    summary = report.build_run(run, report.Problems(), backends)
+    report._manifests.clear()
+    assert summary["backends"][0]["name"] == "serverpod (relic native)"
+
+
+def test_history_versions_are_release_numbers_only():
+    assert report.release_number("4.1.2") == "4.1.2"
+    assert report.release_number("10.0 (EF Core 10.0.12)") == "10.0"
+    assert report.release_number("91f2eae") is None
+    assert report.release_number(None) is None
+    summary = {
+        "id": "r", "date": "2026-10-01", "machine": {}, "methodology": "v3", "dirty": False, "contributor": None,
+        "backends": [
+            {"key": "a", "name": "a", "version": "4.1.2", "scenarios": {}},
+            {"key": "b", "name": "b", "version": "78059fc", "scenarios": {}},
+        ],
+    }
+    assert report.index_entry(summary, "x")["versions"] == {"a": "4.1.2"}

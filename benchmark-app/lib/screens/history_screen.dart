@@ -90,6 +90,9 @@ class HistoryGroup {
   final Metric metric;
   final List<(String key, String name, List<double?> values)> lines;
 
+  /// Per framework, the release each run measured (see HistoryChart).
+  final Map<String, List<String?>> versions;
+
   /// Frameworks whose newest number here hit our testing tool's limit, so
   /// it reads "40,000+" as on every other page.
   final Set<String> capped;
@@ -100,6 +103,7 @@ class HistoryGroup {
     required this.scenario,
     required this.metric,
     required this.lines,
+    this.versions = const {},
     this.capped = const {},
   });
 
@@ -127,10 +131,19 @@ class HistoryGroup {
         : shown != null && !shown.isLegacy
         ? appCoreCount(shown)
         : 2;
+    // Today's frameworks only, as in the ranking: a variant since removed,
+    // or an older release run beside the current one, stays in its own run.
+    final current = state.index
+        .where((e) => e.kind == RunKind.latest && e.groupKey == groupKey)
+        .firstOrNull
+        ?.backends
+        .toSet();
     final keys = <String>{
       for (final r in runs)
         for (final e in r.headline.entries)
-          if (e.value[sc]?[m.id] != null) e.key,
+          if (e.value[sc]?[m.id] != null &&
+              (current == null || current.contains(e.key)))
+            e.key,
     }.toList()..sort();
     final capped = <String>{
       if (m == Metrics.sustainable)
@@ -148,6 +161,9 @@ class HistoryGroup {
       scenario: sc,
       metric: m,
       capped: capped,
+      versions: {
+        for (final k in keys) k: [for (final r in runs) r.versions[k]],
+      },
       lines: [
         for (final k in keys)
           (
@@ -463,6 +479,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               key: chartKey,
               labels: runDates(g.runs, short: narrow),
               lines: lines,
+              versions: g.versions,
               highlight: focus,
               format: (v) => _fmt(g.metric, v),
               // A share of its cores never passes 100%.

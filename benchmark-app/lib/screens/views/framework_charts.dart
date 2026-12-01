@@ -431,6 +431,9 @@ class _FrameworkHistory extends StatelessWidget {
             [for (final r in runs) r.headline[backend.key]![test]![metric.id]],
           ),
         ],
+        versions: {
+          backend.key: [for (final r in runs) r.versions[backend.key]],
+        },
         format: (v) => switch (metric.unit) {
           Unit.rps || Unit.ratio => whole(v),
           Unit.ms => msText(v),
