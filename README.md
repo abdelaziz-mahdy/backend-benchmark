@@ -19,6 +19,7 @@ Peak throughput is reported as a secondary number.
 | C# | ASP.NET Core |
 | Go | gorilla/mux |
 | Rust | actix-web |
+| Zig | http.zig |
 | Java | Spring Boot |
 
 Each backend lives in `backends/<language>/<framework>/` as a `backend.yaml`

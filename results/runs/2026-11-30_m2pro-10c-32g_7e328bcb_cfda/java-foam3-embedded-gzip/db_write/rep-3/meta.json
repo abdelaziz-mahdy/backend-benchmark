@@ -1,0 +1,24 @@
+{
+  "finished_at": "2026-12-01T08:06:52+00:00",
+  "framework_version": "91f2eae",
+  "image_digest": "sha256:c0cdae8fc158e93078065d561dca1b6933e1ff5b661a928c4edd49185ba6d237",
+  "ladder_from": {
+    "rate": 9500,
+    "source": "rep 1"
+  },
+  "retried_steps": [
+    {
+      "achieved_rps": 8000.0,
+      "app_cpu": 118.12781818181821,
+      "error_rate": 0.0,
+      "p50_ms": 0.170833,
+      "p90_ms": 0.24475,
+      "p99_ms": 242.415958,
+      "reason": "near miss",
+      "refine": false,
+      "target_rps": 8000
+    }
+  ],
+  "runtime": "java 25",
+  "status": "ok"
+}

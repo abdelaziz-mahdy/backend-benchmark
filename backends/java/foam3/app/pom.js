@@ -4,6 +4,9 @@ foam.POM({
   excludes: [ '*' ],
   projects: [
     { name: 'foam3/pom' },
+    // Since foam3 10611b8 the JDBC classes (JDBCConnectionSpec, PostgresDAO)
+    // and their drivers are outside foam-full, in foam3's postgres deployment.
+    { name: 'foam3/deployment/postgres/pom' },
     { name: 'src/bench/notes/pom' },
     { name: 'journals/pom' }
   ],

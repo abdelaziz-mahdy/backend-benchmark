@@ -1,7 +1,7 @@
 # FOAM3 backend
 
 [FOAM3](https://github.com/foam-foundation/foam3), pinned to commit
-`a0e878e2c74f53016bd990ed04d2b2aaa965aa26` (2026-10-03). The Dockerfile clones
+`91f2eae0ae6c495524dc5c022df6191f2d559cd9` (2026-11-30). The Dockerfile clones
 that commit at build time; no FOAM sources live in this repo.
 
 ## Build and run

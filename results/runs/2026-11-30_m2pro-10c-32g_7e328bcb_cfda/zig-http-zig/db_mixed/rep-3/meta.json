@@ -1,0 +1,11 @@
+{
+  "finished_at": "2026-12-01T09:23:39+00:00",
+  "framework_version": "78059fc",
+  "image_digest": "sha256:433935677e1a41ca8a03db52ee7b9b93517d33d7123ca68cf77aa5644a725ad3",
+  "ladder_from": {
+    "rate": 34000,
+    "source": "rep 1"
+  },
+  "runtime": "zig 0.17.1",
+  "status": "ok"
+}

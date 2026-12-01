@@ -1,0 +1,478 @@
+{
+  "contributor": null,
+  "dirty": false,
+  "docker": {
+    "cpus": 10,
+    "mem_gb": 11.7,
+    "version": "29.9.3"
+  },
+  "finished_at": "2026-12-01T09:23:39+00:00",
+  "git_sha": "7e328bcb",
+  "id": "2026-11-30_m2pro-10c-32g_7e328bcb_cfda",
+  "items": {
+    "dart-server-pod": {
+      "api_style": "serverpod_rpc",
+      "db": "postgres",
+      "framework": "serverpod",
+      "history": false,
+      "image_digest": "sha256:d3479c41b64161b94b59688d0e5716aad09095e9107db6321b029df7349920d3",
+      "implementation": {
+        "concurrency": "one Dart isolate, single-threaded event loop (uses one core)",
+        "db_access": "Serverpod ORM over its own Postgres driver",
+        "pool": "20 (database.maxConnectionCount)",
+        "server": "Serverpod 4 built-in server (production mode, monolith role)"
+      },
+      "language": "dart",
+      "name": "serverpod",
+      "notes": "Runs one Dart isolate, so it uses a single core of the two assigned.",
+      "path": "dart/server-pod",
+      "pgbouncer": false,
+      "runtime": "dart 3.14",
+      "scenarios": {
+        "db_mixed": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 3,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "4.1.2"
+    },
+    "dart-server-pod-relic-2.0.1": {
+      "api_style": "serverpod_rpc",
+      "db": "postgres",
+      "framework": "serverpod",
+      "history": false,
+      "image_digest": "sha256:64c15104efd448138191f2ae99ef98abd79a7f6185bd36eddf04f2c14aacc6d7",
+      "implementation": {
+        "concurrency": "one Dart isolate, single-threaded event loop (uses one core)",
+        "db_access": "Serverpod ORM over its own Postgres driver",
+        "pool": "20 (database.maxConnectionCount)",
+        "server": "Serverpod 4 built-in server (production mode, monolith role)"
+      },
+      "language": "dart",
+      "name": "serverpod",
+      "notes": "Serverpod 4.1.2 with Relic overridden to the 2.0.1 release, still served through relic_io. One Dart isolate, like the default build.",
+      "path": "dart/server-pod",
+      "pgbouncer": false,
+      "runtime": "dart 3.14",
+      "scenarios": {
+        "db_mixed": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 3,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "relic-2.0.1",
+      "version": "4.1.2"
+    },
+    "dart-server-pod-relic-native-2.0.1": {
+      "api_style": "serverpod_rpc",
+      "db": "postgres",
+      "framework": "serverpod",
+      "history": false,
+      "image_digest": "sha256:82a46db677554f72994d27457faef9acf1b0cd4a62f3b4a4222de866fbaebb11",
+      "implementation": {
+        "concurrency": "one Dart isolate, single-threaded event loop (uses one core)",
+        "db_access": "Serverpod ORM over its own Postgres driver",
+        "pool": "20 (database.maxConnectionCount)",
+        "server": "Serverpod 4 built-in server (production mode, monolith role)"
+      },
+      "language": "dart",
+      "name": "serverpod",
+      "notes": "Serverpod 4.1.2 on Relic 2.0.1, patched to serve through relic_native (app.serveNative); Serverpod itself has no option for it. One Dart isolate.",
+      "path": "dart/server-pod",
+      "pgbouncer": false,
+      "runtime": "dart 3.14",
+      "scenarios": {
+        "db_mixed": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 3,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "relic-native-2.0.1",
+      "version": "4.1.2"
+    },
+    "dart-server-pod-v4.0.3": {
+      "api_style": "serverpod_rpc",
+      "db": "postgres",
+      "framework": "serverpod",
+      "history": true,
+      "image_digest": "sha256:4dde90406bd47a3bfcd093757595cb44b4c6ad1ccfb98319bfd730faaba3847f",
+      "implementation": {
+        "concurrency": "one Dart isolate, single-threaded event loop (uses one core)",
+        "db_access": "Serverpod ORM over its own Postgres driver",
+        "pool": "20 (database.maxConnectionCount)",
+        "server": "Serverpod 4 built-in server (production mode, monolith role)"
+      },
+      "language": "dart",
+      "name": "serverpod",
+      "notes": "Runs one Dart isolate, so it uses a single core of the two assigned.",
+      "path": "dart/server-pod",
+      "pgbouncer": false,
+      "runtime": "dart 3.14",
+      "scenarios": {
+        "db_mixed": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 3,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "4.0.3"
+    },
+    "dart-server-pod-v4.1.1": {
+      "api_style": "serverpod_rpc",
+      "db": "postgres",
+      "framework": "serverpod",
+      "history": true,
+      "image_digest": "sha256:45b94fcdfe107049e46bba830d6eb7e551551dc026f62645a9ce3ae4d43aa558",
+      "implementation": {
+        "concurrency": "one Dart isolate, single-threaded event loop (uses one core)",
+        "db_access": "Serverpod ORM over its own Postgres driver",
+        "pool": "20 (database.maxConnectionCount)",
+        "server": "Serverpod 4 built-in server (production mode, monolith role)"
+      },
+      "language": "dart",
+      "name": "serverpod",
+      "notes": "Runs one Dart isolate, so it uses a single core of the two assigned.",
+      "path": "dart/server-pod",
+      "pgbouncer": false,
+      "runtime": "dart 3.14",
+      "scenarios": {
+        "db_read": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_write": {
+          "status": "running"
+        },
+        "no_db": {
+          "reps": 3,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "4.1.1"
+    },
+    "java-foam3-embedded": {
+      "api_style": "foam_rpc",
+      "db": "none",
+      "framework": "foam3",
+      "history": false,
+      "image_digest": "sha256:8bdf8c1d2282771a5017224c89b7ab0af58ce7dbe9cc4b440c06816d27287b24",
+      "implementation": {
+        "concurrency": "Jetty thread pool (FOAM defaults), ZGC, heap 75% of container",
+        "db_access": "embedded: in-memory MDAO + journal file; postgres: FOAM PostgresDAO (JDBC)",
+        "pool": "20 (commons-dbcp2, postgres variant only)",
+        "server": "FOAM3 Jetty HttpServer with NanoRouter at /service/*"
+      },
+      "language": "java",
+      "name": "foam3",
+      "notes": "Keeps its notes in memory and writes every change to a file on disk; it uses no database.",
+      "path": "java/foam3",
+      "pgbouncer": false,
+      "runtime": "java 25",
+      "scenarios": {
+        "db_mixed": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 3,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "embedded",
+      "version": "91f2eae"
+    },
+    "java-foam3-embedded-gzip": {
+      "api_style": "foam_rpc",
+      "db": "none",
+      "framework": "foam3",
+      "history": false,
+      "image_digest": "sha256:c0cdae8fc158e93078065d561dca1b6933e1ff5b661a928c4edd49185ba6d237",
+      "implementation": {
+        "concurrency": "Jetty thread pool (FOAM defaults), ZGC, heap 75% of container",
+        "db_access": "embedded: in-memory MDAO + journal file; postgres: FOAM PostgresDAO (JDBC)",
+        "pool": "20 (commons-dbcp2, postgres variant only)",
+        "server": "FOAM3 Jetty HttpServer with NanoRouter at /service/*"
+      },
+      "language": "java",
+      "name": "foam3",
+      "notes": "Like embedded, with FOAM's default gzip left on: replies are compressed when the client asks for it.",
+      "path": "java/foam3",
+      "pgbouncer": false,
+      "runtime": "java 25",
+      "scenarios": {
+        "db_mixed": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 3,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "embedded-gzip",
+      "version": "91f2eae"
+    },
+    "java-foam3-postgres": {
+      "api_style": "foam_rpc",
+      "db": "postgres",
+      "framework": "foam3",
+      "history": false,
+      "image_digest": "sha256:fad916e07c1e561564cb19923063cfed71b86b5c14db2cc9806ac997415004d8",
+      "implementation": {
+        "concurrency": "Jetty thread pool (FOAM defaults), ZGC, heap 75% of container",
+        "db_access": "embedded: in-memory MDAO + journal file; postgres: FOAM PostgresDAO (JDBC)",
+        "pool": "20 (commons-dbcp2, postgres variant only)",
+        "server": "FOAM3 Jetty HttpServer with NanoRouter at /service/*"
+      },
+      "language": "java",
+      "name": "foam3",
+      "notes": "Keeps its notes in PostgreSQL, through FOAM's own database layer.",
+      "path": "java/foam3",
+      "pgbouncer": false,
+      "runtime": "java 25",
+      "scenarios": {
+        "db_mixed": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 3,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "91f2eae"
+    },
+    "zig-http-zig": {
+      "api_style": "rest",
+      "db": "postgres",
+      "framework": "http.zig",
+      "history": false,
+      "image_digest": "sha256:433935677e1a41ca8a03db52ee7b9b93517d33d7123ca68cf77aa5644a725ad3",
+      "implementation": {
+        "concurrency": "2 event-loop workers (one per core) + 20 handler threads",
+        "db_access": "pg.zig, hand-written SQL",
+        "pool": "20 (pg.Pool)",
+        "server": "http.zig (ReleaseFast build)"
+      },
+      "language": "zig",
+      "name": "zig http.zig",
+      "notes": null,
+      "path": "zig/http-zig",
+      "pgbouncer": false,
+      "runtime": "zig 0.17.1",
+      "scenarios": {
+        "db_mixed": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 3,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 3,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "78059fc"
+    }
+  },
+  "machine": {
+    "cores": 10,
+    "cpu": "Apple M2 Pro",
+    "os": "Darwin 27.2.0",
+    "ram_gb": 32,
+    "slug": "m2pro-10c-32g"
+  },
+  "methodology": "v3",
+  "params": {
+    "cpusets": {
+      "app": "0-1",
+      "db": "2-4",
+      "k6": "5-8",
+      "k6_cores": 4
+    },
+    "images": {
+      "db": "postgres:18.6",
+      "k6": "grafana/k6:2.3.0",
+      "pgbouncer": "edoburu/pgbouncer:v1.26.0-p0",
+      "vegeta": "bench-vegeta:12.12.0"
+    },
+    "memory": {
+      "app": "2g",
+      "db": "2g"
+    },
+    "near_miss_p90_ratio": 0.5,
+    "recovery_timeout_s": 30.0,
+    "refine_steps": 4,
+    "refine_tolerance": 0.06,
+    "reps": 3,
+    "seed_rows": 10000,
+    "slo": {
+      "achieved_ratio": 0.95,
+      "error_rate": 0.01,
+      "p99_ms": 100.0
+    },
+    "start_fraction": 4,
+    "step_seconds": 30,
+    "steps": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000,
+      32000,
+      64000,
+      80000
+    ],
+    "warmup_seconds": 30
+  },
+  "plan": [
+    {
+      "key": "dart-server-pod-relic-2.0.1",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed"
+      ]
+    },
+    {
+      "key": "dart-server-pod-relic-native-2.0.1",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed"
+      ]
+    },
+    {
+      "key": "java-foam3-embedded",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed"
+      ]
+    },
+    {
+      "key": "java-foam3-postgres",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed"
+      ]
+    },
+    {
+      "key": "java-foam3-embedded-gzip",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed"
+      ]
+    },
+    {
+      "key": "zig-http-zig",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed"
+      ]
+    }
+  ],
+  "started_at": "2026-11-30T23:18:36+00:00"
+}

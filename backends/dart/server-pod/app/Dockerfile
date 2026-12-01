@@ -10,7 +10,7 @@ RUN if [ -n "$FRAMEWORK_VERSION" ]; then \
     fi && \
     dart pub get
 COPY . .
-# The Relic 2.0.0 variants (see tool/relic2.sh and backend.yaml) change the
+# The Relic 2.0.1 variants (see tool/relic2.sh and backend.yaml) change the
 # dependencies here, after the sources are in; other variants are untouched.
 ARG BENCH_VARIANT=postgres
 RUN sh tool/relic2.sh "$BENCH_VARIANT" && \

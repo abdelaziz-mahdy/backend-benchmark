@@ -10,7 +10,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 ARG FOAM3_REPO=https://github.com/foam-foundation/foam3.git
-ARG FOAM3_SHA=a0e878e2c74f53016bd990ed04d2b2aaa965aa26
+ARG FOAM3_SHA=91f2eae0ae6c495524dc5c022df6191f2d559cd9
 
 WORKDIR /app
 RUN git init -q foam3 \
