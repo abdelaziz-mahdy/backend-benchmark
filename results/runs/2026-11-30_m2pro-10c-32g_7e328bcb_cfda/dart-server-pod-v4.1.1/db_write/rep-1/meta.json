@@ -1,0 +1,21 @@
+{
+  "finished_at": "2026-12-01T01:59:02+00:00",
+  "framework_version": "4.1.1",
+  "image_digest": "sha256:45b94fcdfe107049e46bba830d6eb7e551551dc026f62645a9ce3ae4d43aa558",
+  "ladder_from": null,
+  "retried_steps": [
+    {
+      "achieved_rps": 4000.0,
+      "app_cpu": 62.77290909090905,
+      "error_rate": 0.0,
+      "p50_ms": 0.572708,
+      "p90_ms": 0.835292,
+      "p99_ms": 104.257125,
+      "reason": "near miss",
+      "refine": false,
+      "target_rps": 4000
+    }
+  ],
+  "runtime": "dart 3.14",
+  "status": "ok"
+}

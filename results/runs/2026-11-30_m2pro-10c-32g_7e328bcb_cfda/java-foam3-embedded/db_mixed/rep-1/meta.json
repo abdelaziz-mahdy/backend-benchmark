@@ -1,0 +1,24 @@
+{
+  "finished_at": "2026-12-01T06:08:30+00:00",
+  "framework_version": "91f2eae",
+  "image_digest": "sha256:8bdf8c1d2282771a5017224c89b7ab0af58ce7dbe9cc4b440c06816d27287b24",
+  "ladder_from": {
+    "rate": 16000,
+    "source": "2026-11-20_m2pro-10c-32g_e8e0c48_r3a1"
+  },
+  "retried_steps": [
+    {
+      "achieved_rps": 12000.066666666668,
+      "app_cpu": 139.80381818181823,
+      "error_rate": 0.0,
+      "p50_ms": 0.177334,
+      "p90_ms": 4.150333,
+      "p99_ms": 527.371792,
+      "reason": "near miss",
+      "refine": true,
+      "target_rps": 12000
+    }
+  ],
+  "runtime": "java 25",
+  "status": "ok"
+}

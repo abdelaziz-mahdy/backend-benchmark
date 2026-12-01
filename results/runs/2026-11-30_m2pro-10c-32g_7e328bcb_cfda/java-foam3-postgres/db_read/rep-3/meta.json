@@ -1,0 +1,11 @@
+{
+  "finished_at": "2026-12-01T06:48:41+00:00",
+  "framework_version": "91f2eae",
+  "image_digest": "sha256:fad916e07c1e561564cb19923063cfed71b86b5c14db2cc9806ac997415004d8",
+  "ladder_from": {
+    "rate": 11500,
+    "source": "rep 1"
+  },
+  "runtime": "java 25",
+  "status": "ok"
+}

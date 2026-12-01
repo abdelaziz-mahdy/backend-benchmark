@@ -1,0 +1,11 @@
+{
+  "finished_at": "2026-12-01T00:07:36+00:00",
+  "framework_version": "4.1.2",
+  "image_digest": "sha256:d3479c41b64161b94b59688d0e5716aad09095e9107db6321b029df7349920d3",
+  "ladder_from": {
+    "rate": 5750,
+    "source": "2026-11-20_m2pro-10c-32g_e8e0c48_r3a1"
+  },
+  "runtime": "dart 3.14",
+  "status": "ok"
+}

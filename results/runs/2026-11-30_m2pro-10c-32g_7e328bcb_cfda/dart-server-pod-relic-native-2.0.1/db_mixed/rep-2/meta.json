@@ -1,0 +1,11 @@
+{
+  "finished_at": "2026-12-01T05:14:29+00:00",
+  "framework_version": "4.1.2",
+  "image_digest": "sha256:82a46db677554f72994d27457faef9acf1b0cd4a62f3b4a4222de866fbaebb11",
+  "ladder_from": {
+    "rate": 7750,
+    "source": "rep 1"
+  },
+  "runtime": "dart 3.14",
+  "status": "ok"
+}

@@ -1,0 +1,11 @@
+{
+  "finished_at": "2026-12-01T05:24:59+00:00",
+  "framework_version": "91f2eae",
+  "image_digest": "sha256:8bdf8c1d2282771a5017224c89b7ab0af58ce7dbe9cc4b440c06816d27287b24",
+  "ladder_from": {
+    "rate": 16000,
+    "source": "2026-11-20_m2pro-10c-32g_e8e0c48_r3a1"
+  },
+  "runtime": "java 25",
+  "status": "ok"
+}

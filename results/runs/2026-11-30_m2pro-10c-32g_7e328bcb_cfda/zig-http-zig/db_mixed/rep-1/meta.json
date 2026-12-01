@@ -1,0 +1,21 @@
+{
+  "finished_at": "2026-12-01T09:14:07+00:00",
+  "framework_version": "78059fc",
+  "image_digest": "sha256:433935677e1a41ca8a03db52ee7b9b93517d33d7123ca68cf77aa5644a725ad3",
+  "ladder_from": null,
+  "retried_steps": [
+    {
+      "achieved_rps": 32000.0,
+      "app_cpu": 154.6038181818182,
+      "error_rate": 0.0,
+      "p50_ms": 0.505208,
+      "p90_ms": 36.081625,
+      "p99_ms": 391.849333,
+      "reason": "near miss",
+      "refine": false,
+      "target_rps": 32000
+    }
+  ],
+  "runtime": "zig 0.17.1",
+  "status": "ok"
+}
