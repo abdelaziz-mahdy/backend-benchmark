@@ -17,17 +17,9 @@
    "backends": [
     "c_sharp-dot-net",
     "dart-relic-io",
-    "dart-relic-io-v1.2.0",
-    "dart-relic-native",
     "dart-relic-native-fixed",
     "dart-server-pod",
-    "dart-server-pod-relic-2.0.0",
-    "dart-server-pod-relic-2.0.1",
-    "dart-server-pod-relic-native-2.0.0",
     "dart-server-pod-relic-native-2.0.1",
-    "dart-server-pod-relic-native-fixed-2.0.0",
-    "dart-server-pod-v4.0.3",
-    "dart-server-pod-v4.1.1",
     "go-mux",
     "java-foam3-embedded",
     "java-foam3-embedded-gzip",
@@ -44,17 +36,9 @@
    "names": {
     "c_sharp-dot-net": "asp.net core",
     "dart-relic-io": "relic (io)",
-    "dart-relic-io-v1.2.0": "relic 1.2.0 (io)",
-    "dart-relic-native": "relic (native)",
-    "dart-relic-native-fixed": "relic (native-fixed)",
+    "dart-relic-native-fixed": "relic (native)",
     "dart-server-pod": "serverpod",
-    "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
-    "dart-server-pod-relic-2.0.1": "serverpod (relic-2.0.1)",
-    "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
-    "dart-server-pod-relic-native-2.0.1": "serverpod (relic-native-2.0.1)",
-    "dart-server-pod-relic-native-fixed-2.0.0": "serverpod (relic-native-fixed-2.0.0)",
-    "dart-server-pod-v4.0.3": "serverpod 4.0.3",
-    "dart-server-pod-v4.1.1": "serverpod 4.1.1",
+    "dart-server-pod-relic-native-2.0.1": "serverpod (relic native)",
     "go-mux": "go mux",
     "java-foam3-embedded": "foam3 (embedded)",
     "java-foam3-embedded-gzip": "foam3 (embedded-gzip)",
@@ -67,6 +51,21 @@
     "python-fast-api": "fastapi",
     "rust-actix-web": "rust actix-web",
     "zig-http-zig": "zig http.zig"
+   },
+   "versions": {
+    "c_sharp-dot-net": "10.0",
+    "dart-relic-io": "2.0.0",
+    "dart-relic-native-fixed": "2.0.0",
+    "dart-server-pod": "4.1.2",
+    "dart-server-pod-relic-native-2.0.1": "4.1.2",
+    "go-mux": "1.8.1",
+    "java-spring-boot": "4.1.1",
+    "javascript-express-bun": "5.2.1",
+    "javascript-express-node": "5.2.1",
+    "python-django-async": "6.1.1",
+    "python-django-sync": "6.1.1",
+    "python-fast-api": "0.142.2",
+    "rust-actix-web": "4.15.0"
    },
    "scenarios": [
     "db_mixed",
@@ -175,99 +174,6 @@
       "bytes_out": 136.0
      }
     },
-    "dart-relic-io-v1.2.0": {
-     "db_mixed": {
-      "sustainable_rps": 10500.0,
-      "peak_rps": 11500.066666666668,
-      "p50_ms": 0.700833,
-      "p99_ms": 5.768125,
-      "error_rate": 0.0,
-      "app_cpu": 135.2344444444444,
-      "app_mem_mb": 59.403703703703705,
-      "bytes_in": 718.0107873015874,
-      "bytes_out": 158.81914228299138
-     },
-     "db_read": {
-      "sustainable_rps": 14000.0,
-      "peak_rps": 14000.066666666668,
-      "p50_ms": 0.606666,
-      "p99_ms": 9.090625,
-      "error_rate": 0.0,
-      "app_cpu": 174.06927272727282,
-      "app_mem_mb": 58.90185185185186,
-      "bytes_in": 842.5697364066447,
-      "bytes_out": 138.60000000098486
-     },
-     "db_write": {
-      "sustainable_rps": 11500.0,
-      "peak_rps": 13140.466666666667,
-      "p50_ms": 1.278625,
-      "p99_ms": 10.022084,
-      "error_rate": 0.0,
-      "app_cpu": 138.9356363636364,
-      "app_mem_mb": 52.37290909090912,
-      "bytes_in": 200.0,
-      "bytes_out": 239.0
-     },
-     "no_db": {
-      "sustainable_rps": 48000.0,
-      "peak_rps": 49059.066666666666,
-      "p50_ms": 2.267167,
-      "p99_ms": 13.17275,
-      "error_rate": 0.0,
-      "app_cpu": 181.06327272727282,
-      "app_mem_mb": 61.154363636363605,
-      "bytes_in": 151.0,
-      "bytes_out": 136.0
-     }
-    },
-    "dart-relic-native": {
-     "db_mixed": {
-      "sustainable_rps": 1750.0,
-      "peak_rps": 1999.9666666666667,
-      "p50_ms": 4.576417,
-      "p99_ms": 28.369084,
-      "error_rate": 0.0,
-      "app_cpu": 23.39618181818183,
-      "app_mem_mb": 229.2854545454546,
-      "bytes_in": 717.7977222222222,
-      "bytes_out": 158.80485891880232
-     },
-     "db_read": {
-      "sustainable_rps": 1750.0,
-      "peak_rps": 1999.9666666666667,
-      "p50_ms": 5.282708,
-      "p99_ms": 32.208917,
-      "error_rate": 0.0,
-      "app_cpu": 24.451111111111114,
-      "app_mem_mb": 183.0345454545454,
-      "bytes_in": 842.5233523809524,
-      "bytes_out": 138.5999999998801
-     },
-     "db_write": {
-      "sustainable_rps": 2400.0,
-      "peak_rps": 3999.9333333333334,
-      "p50_ms": 4.457709,
-      "p99_ms": 29.28975,
-      "error_rate": 0.0,
-      "app_cpu": 24.680185185185184,
-      "app_mem_mb": 244.05999999999997,
-      "bytes_in": 199.0,
-      "bytes_out": 239.0
-     },
-     "no_db": {
-      "sustainable_rps": 80000.0,
-      "peak_rps": 80000.0,
-      "p50_ms": 0.099667,
-      "p99_ms": 10.005167,
-      "error_rate": 0.0,
-      "app_cpu": 104.73490909090911,
-      "app_mem_mb": 79.94181818181819,
-      "bytes_in": 151.0,
-      "bytes_out": 136.0,
-      "loadgen_bound": 1.0
-     }
-    },
     "dart-relic-native-fixed": {
      "db_mixed": {
       "sustainable_rps": 19000.0,
@@ -361,144 +267,6 @@
       "bytes_out": 192.0
      }
     },
-    "dart-server-pod-relic-2.0.0": {
-     "db_mixed": {
-      "sustainable_rps": 6000.0,
-      "peak_rps": 6188.133333333333,
-      "p50_ms": 0.476709,
-      "p99_ms": 10.603,
-      "error_rate": 0.0,
-      "app_cpu": 91.99818181818178,
-      "app_mem_mb": 313.3145454545454,
-      "bytes_in": 983.0357053571925,
-      "bytes_out": 214.77271792934485
-     },
-     "db_read": {
-      "sustainable_rps": 5750.0,
-      "peak_rps": 5749.966666666666,
-      "p50_ms": 0.467166,
-      "p99_ms": 4.723833,
-      "error_rate": 0.0,
-      "app_cpu": 93.34054545454542,
-      "app_mem_mb": 57.53890909090907,
-      "bytes_in": 1151.7438736451463,
-      "bytes_out": 204.151129715946
-     },
-     "db_write": {
-      "sustainable_rps": 6000.0,
-      "peak_rps": 6000.0,
-      "p50_ms": 0.767,
-      "p99_ms": 13.601417,
-      "error_rate": 0.0,
-      "app_cpu": 86.49381818181816,
-      "app_mem_mb": 302.76,
-      "bytes_in": 285.0,
-      "bytes_out": 257.0
-     },
-     "no_db": {
-      "sustainable_rps": 21000.0,
-      "peak_rps": 21142.2,
-      "p50_ms": 0.216958,
-      "p99_ms": 5.550959,
-      "error_rate": 0.0,
-      "app_cpu": 107.2732142857143,
-      "app_mem_mb": 67.52839285714285,
-      "bytes_in": 219.0,
-      "bytes_out": 192.0
-     }
-    },
-    "dart-server-pod-relic-2.0.1": {
-     "db_mixed": {
-      "sustainable_rps": 6000.0,
-      "peak_rps": 6249.9,
-      "p50_ms": 0.474125,
-      "p99_ms": 6.942833,
-      "error_rate": 0.0,
-      "app_cpu": 91.6547272727273,
-      "app_mem_mb": 309.989090909091,
-      "bytes_in": 983.057392,
-      "bytes_out": 214.77271792934485
-     },
-     "db_read": {
-      "sustainable_rps": 6000.0,
-      "peak_rps": 6250.0,
-      "p50_ms": 0.469709,
-      "p99_ms": 10.69275,
-      "error_rate": 0.0,
-      "app_cpu": 93.06618181818185,
-      "app_mem_mb": 295.46363636363645,
-      "bytes_in": 1151.7438736451463,
-      "bytes_out": 204.151129715946
-     },
-     "db_write": {
-      "sustainable_rps": 6250.0,
-      "peak_rps": 6250.0,
-      "p50_ms": 0.773125,
-      "p99_ms": 22.900708,
-      "error_rate": 0.0,
-      "app_cpu": 88.45727272727274,
-      "app_mem_mb": 302.5563636363636,
-      "bytes_in": 285.3464426666667,
-      "bytes_out": 257.0
-     },
-     "no_db": {
-      "sustainable_rps": 22000.0,
-      "peak_rps": 22303.333333333332,
-      "p50_ms": 0.205375,
-      "p99_ms": 24.687792,
-      "error_rate": 0.0,
-      "app_cpu": 106.33563636363635,
-      "app_mem_mb": 66.48814814814813,
-      "bytes_in": 219.0,
-      "bytes_out": 192.0
-     }
-    },
-    "dart-server-pod-relic-native-2.0.0": {
-     "db_mixed": {
-      "sustainable_rps": 700.0,
-      "peak_rps": 1000.0,
-      "p50_ms": 5.184209,
-      "p99_ms": 27.100042,
-      "error_rate": 0.0,
-      "app_cpu": 13.951481481481482,
-      "app_mem_mb": 230.0370370370371,
-      "bytes_in": 981.1124761904762,
-      "bytes_out": 214.7102857142857
-     },
-     "db_read": {
-      "sustainable_rps": 650.0,
-      "peak_rps": 897.9333333333333,
-      "p50_ms": 3.559292,
-      "p99_ms": 22.846292,
-      "error_rate": 0.0,
-      "app_cpu": 14.665555555555557,
-      "app_mem_mb": 153.96181818181813,
-      "bytes_in": 1150.3453333333334,
-      "bytes_out": 204.1422564102564
-     },
-     "db_write": {
-      "sustainable_rps": 800.0,
-      "peak_rps": 1000.0,
-      "p50_ms": 4.21875,
-      "p99_ms": 21.993125,
-      "error_rate": 0.0,
-      "app_cpu": 11.646727272727274,
-      "app_mem_mb": 330.04181818181814,
-      "bytes_in": 284.72225925925926,
-      "bytes_out": 257.0
-     },
-     "no_db": {
-      "sustainable_rps": 44000.0,
-      "peak_rps": 48718.066666666666,
-      "p50_ms": 0.303959,
-      "p99_ms": 42.538375,
-      "error_rate": 0.0,
-      "app_cpu": 93.42722222222223,
-      "app_mem_mb": 238.02222222222224,
-      "bytes_in": 219.0,
-      "bytes_out": 192.0
-     }
-    },
     "dart-server-pod-relic-native-2.0.1": {
      "db_mixed": {
       "sustainable_rps": 8000.0,
@@ -541,133 +309,6 @@
       "error_rate": 0.0,
       "app_cpu": 94.04018181818182,
       "app_mem_mb": 242.99272727272725,
-      "bytes_in": 219.0,
-      "bytes_out": 192.0
-     }
-    },
-    "dart-server-pod-relic-native-fixed-2.0.0": {
-     "db_mixed": {
-      "sustainable_rps": 8000.0,
-      "peak_rps": 8401.033333333333,
-      "p50_ms": 0.612375,
-      "p99_ms": 16.494333,
-      "error_rate": 0.0,
-      "app_cpu": 97.5314814814815,
-      "app_mem_mb": 175.7018181818182,
-      "bytes_in": 983.4257265622648,
-      "bytes_out": 214.77943442915463
-     },
-     "db_read": {
-      "sustainable_rps": 7750.0,
-      "peak_rps": 7990.5,
-      "p50_ms": 0.639875,
-      "p99_ms": 14.470166,
-      "error_rate": 0.0,
-      "app_cpu": 93.8323636363636,
-      "app_mem_mb": 173.69636363636354,
-      "bytes_in": 1151.7873677419354,
-      "bytes_out": 204.15152688172043
-     },
-     "db_write": {
-      "sustainable_rps": 9000.0,
-      "peak_rps": 9000.0,
-      "p50_ms": 1.026958,
-      "p99_ms": 22.551916,
-      "error_rate": 0.0,
-      "app_cpu": 99.21581818181824,
-      "app_mem_mb": 405.07818181818175,
-      "bytes_in": 286.0,
-      "bytes_out": 257.0
-     },
-     "no_db": {
-      "sustainable_rps": 42000.0,
-      "peak_rps": 48235.333333333336,
-      "p50_ms": 0.219,
-      "p99_ms": 20.2165,
-      "error_rate": 0.0,
-      "app_cpu": 91.54472727272724,
-      "app_mem_mb": 248.98,
-      "bytes_in": 219.0,
-      "bytes_out": 192.0
-     }
-    },
-    "dart-server-pod-v4.0.3": {
-     "db_mixed": {
-      "sustainable_rps": 6000.0,
-      "peak_rps": 6000.033333333334,
-      "p50_ms": 0.47975,
-      "p99_ms": 6.153666,
-      "error_rate": 0.0,
-      "app_cpu": 92.26145454545454,
-      "app_mem_mb": 302.8363636363636,
-      "bytes_in": 983.0353164704641,
-      "bytes_out": 214.77271792934485
-     },
-     "db_read": {
-      "sustainable_rps": 5750.0,
-      "peak_rps": 5822.2,
-      "p50_ms": 0.499458,
-      "p99_ms": 8.183458,
-      "error_rate": 0.0,
-      "app_cpu": 94.05345454545454,
-      "app_mem_mb": 275.38363636363647,
-      "bytes_in": 1151.7202144927537,
-      "bytes_out": 204.15088695652173
-     },
-     "db_write": {
-      "sustainable_rps": 6000.0,
-      "peak_rps": 6036.333333333333,
-      "p50_ms": 0.856583,
-      "p99_ms": 28.002042,
-      "error_rate": 0.0,
-      "app_cpu": 90.38462962962966,
-      "app_mem_mb": 305.84814814814814,
-      "bytes_in": 285.0,
-      "bytes_out": 257.0
-     },
-     "no_db": {
-      "sustainable_rps": 22000.0,
-      "peak_rps": 22000.266666666666,
-      "p50_ms": 0.251125,
-      "p99_ms": 25.617375,
-      "error_rate": 0.0,
-      "app_cpu": 107.01927272727274,
-      "app_mem_mb": 62.8873214285714,
-      "bytes_in": 219.0,
-      "bytes_out": 192.0
-     }
-    },
-    "dart-server-pod-v4.1.1": {
-     "db_read": {
-      "sustainable_rps": 6000.0,
-      "peak_rps": 6249.966666666666,
-      "p50_ms": 0.49525,
-      "p99_ms": 6.320042,
-      "error_rate": 0.0,
-      "app_cpu": 95.01109090909088,
-      "app_mem_mb": 305.37818181818176,
-      "bytes_in": 1151.7487166666667,
-      "bytes_out": 204.15118333333334
-     },
-     "db_write": {
-      "sustainable_rps": 6250.0,
-      "peak_rps": 6250.0,
-      "p50_ms": 0.798125,
-      "p99_ms": 12.718084,
-      "error_rate": 0.0,
-      "app_cpu": 86.98425925925923,
-      "app_mem_mb": 301.42962962962963,
-      "bytes_in": 286.0,
-      "bytes_out": 257.0
-     },
-     "no_db": {
-      "sustainable_rps": 22000.0,
-      "peak_rps": 22701.833333333332,
-      "p50_ms": 0.19525,
-      "p99_ms": 10.191541,
-      "error_rate": 0.0,
-      "app_cpu": 105.34018181818179,
-      "app_mem_mb": 55.88,
       "bytes_in": 219.0,
       "bytes_out": 192.0
      }
@@ -1251,13 +892,8 @@
    "backends": [
     "c_sharp-dot-net",
     "dart-relic-io",
-    "dart-relic-io-v1.2.0",
-    "dart-relic-native",
     "dart-relic-native-fixed",
     "dart-server-pod",
-    "dart-server-pod-relic-2.0.0",
-    "dart-server-pod-relic-native-2.0.0",
-    "dart-server-pod-relic-native-fixed-2.0.0",
     "go-mux",
     "java-foam3-embedded",
     "java-foam3-postgres",
@@ -1272,13 +908,8 @@
    "names": {
     "c_sharp-dot-net": "asp.net core",
     "dart-relic-io": "relic (io)",
-    "dart-relic-io-v1.2.0": "relic 1.2.0 (io)",
-    "dart-relic-native": "relic (native)",
-    "dart-relic-native-fixed": "relic (native-fixed)",
+    "dart-relic-native-fixed": "relic (native)",
     "dart-server-pod": "serverpod",
-    "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
-    "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
-    "dart-server-pod-relic-native-fixed-2.0.0": "serverpod (relic-native-fixed-2.0.0)",
     "go-mux": "go mux",
     "java-foam3-embedded": "foam3 (embedded)",
     "java-foam3-postgres": "foam3 (postgres)",
@@ -1289,6 +920,20 @@
     "python-django-sync": "django (sync)",
     "python-fast-api": "fastapi",
     "rust-actix-web": "rust actix-web"
+   },
+   "versions": {
+    "c_sharp-dot-net": "10.0",
+    "dart-relic-io": "2.0.0",
+    "dart-relic-native-fixed": "2.0.0",
+    "dart-server-pod": "4.0.3",
+    "go-mux": "1.8.1",
+    "java-spring-boot": "4.1.1",
+    "javascript-express-bun": "5.2.1",
+    "javascript-express-node": "5.2.1",
+    "python-django-async": "6.1.1",
+    "python-django-sync": "6.1.1",
+    "python-fast-api": "0.142.2",
+    "rust-actix-web": "4.15.0"
    },
    "scenarios": [
     "db_mixed",
@@ -1401,100 +1046,6 @@
       "loadgen_bound": 1.0
      }
     },
-    "dart-relic-io-v1.2.0": {
-     "db_mixed": {
-      "sustainable_rps": 10500.0,
-      "peak_rps": 11282.9,
-      "p50_ms": 0.573208,
-      "p99_ms": 10.125368509999994,
-      "error_rate": 0.0,
-      "app_cpu": 140.06018181818186,
-      "app_mem_mb": 66.33436363636362,
-      "bytes_in": 716.3393462217881,
-      "bytes_out": 107.61444504991246
-     },
-     "db_read": {
-      "sustainable_rps": 11500.0,
-      "peak_rps": 11500.1,
-      "p50_ms": 0.47475,
-      "p99_ms": 9.46995898,
-      "error_rate": 0.0,
-      "app_cpu": 154.80472727272726,
-      "app_mem_mb": 66.32109090909088,
-      "bytes_in": 844.3007104286049,
-      "bytes_out": 87.66991301524914
-     },
-     "db_write": {
-      "sustainable_rps": 6750.0,
-      "peak_rps": 7960.333333333333,
-      "p50_ms": 0.704,
-      "p99_ms": 8.465658659999999,
-      "error_rate": 0.0,
-      "app_cpu": 97.70982142857137,
-      "app_mem_mb": 48.99107142857141,
-      "bytes_in": 199.95458810283355,
-      "bytes_out": 188.0
-     },
-     "no_db": {
-      "sustainable_rps": 46000.0,
-      "peak_rps": 45687.23333333333,
-      "p50_ms": 11.381458,
-      "p99_ms": 61.68544148,
-      "error_rate": 0.0,
-      "app_cpu": 180.20767857142854,
-      "app_mem_mb": 67.98910714285712,
-      "bytes_in": 151.0,
-      "bytes_out": 85.0,
-      "loadgen_bound": 1.0
-     }
-    },
-    "dart-relic-native": {
-     "db_mixed": {
-      "sustainable_rps": 2250.0,
-      "peak_rps": 2528.6666666666665,
-      "p50_ms": 9.5878125,
-      "p99_ms": 62.050557250000004,
-      "error_rate": 0.0,
-      "app_cpu": 33.79345454545455,
-      "app_mem_mb": 219.29454545454544,
-      "bytes_in": 713.2930074074075,
-      "bytes_out": 108.01431111111111
-     },
-     "db_read": {
-      "sustainable_rps": 2250.0,
-      "peak_rps": 2909.1,
-      "p50_ms": 10.349959,
-      "p99_ms": 86.99410144,
-      "error_rate": 0.0,
-      "app_cpu": 36.158035714285724,
-      "app_mem_mb": 214.93928571428575,
-      "bytes_in": 842.6698525598281,
-      "bytes_out": 87.64891457360895
-     },
-     "db_write": {
-      "sustainable_rps": 4000.0,
-      "peak_rps": 4981.733333333334,
-      "p50_ms": 8.486125,
-      "p99_ms": 69.31989331999999,
-      "error_rate": 0.0,
-      "app_cpu": 35.92818181818182,
-      "app_mem_mb": 60.9309090909091,
-      "bytes_in": 199.0,
-      "bytes_out": 188.0
-     },
-     "no_db": {
-      "sustainable_rps": 48000.0,
-      "peak_rps": 57068.833333333336,
-      "p50_ms": 0.108375,
-      "p99_ms": 62.15107824,
-      "error_rate": 0.0,
-      "app_cpu": 80.15142857142858,
-      "app_mem_mb": 189.91071428571428,
-      "bytes_in": 151.0,
-      "bytes_out": 85.0,
-      "loadgen_bound": 1.0
-     }
-    },
     "dart-relic-native-fixed": {
      "db_mixed": {
       "sustainable_rps": 17000.0,
@@ -1584,145 +1135,6 @@
       "error_rate": 0.0,
       "app_cpu": 110.97636363636369,
       "app_mem_mb": 60.66927272727274,
-      "bytes_in": 219.0,
-      "bytes_out": 141.0
-     }
-    },
-    "dart-server-pod-relic-2.0.0": {
-     "db_mixed": {
-      "sustainable_rps": 5750.0,
-      "peak_rps": 5750.033333333334,
-      "p50_ms": 0.44675,
-      "p99_ms": 11.771458,
-      "error_rate": 0.0,
-      "app_cpu": 88.55199999999998,
-      "app_mem_mb": 55.31181818181819,
-      "bytes_in": 977.4522060741676,
-      "bytes_out": 163.65141651352747
-     },
-     "db_read": {
-      "sustainable_rps": 5750.0,
-      "peak_rps": 5750.033333333334,
-      "p50_ms": 0.471417,
-      "p99_ms": 9.993792,
-      "error_rate": 0.0,
-      "app_cpu": 93.39818181818183,
-      "app_mem_mb": 56.147272727272714,
-      "bytes_in": 1152.3431864163106,
-      "bytes_out": 153.15230636344137
-     },
-     "db_write": {
-      "sustainable_rps": 6000.0,
-      "peak_rps": 6000.1,
-      "p50_ms": 0.838167,
-      "p99_ms": 19.91265447999998,
-      "error_rate": 0.0,
-      "app_cpu": 89.81781818181823,
-      "app_mem_mb": 151.1756363636364,
-      "bytes_in": 285.0,
-      "bytes_out": 206.0
-     },
-     "no_db": {
-      "sustainable_rps": 21000.0,
-      "peak_rps": 21466.1,
-      "p50_ms": 51.817792,
-      "p99_ms": 84.92719699999999,
-      "error_rate": 0.0,
-      "app_cpu": 112.92107142857142,
-      "app_mem_mb": 72.53571428571429,
-      "bytes_in": 219.0,
-      "bytes_out": 141.0
-     }
-    },
-    "dart-server-pod-relic-native-2.0.0": {
-     "db_mixed": {
-      "sustainable_rps": 800.0,
-      "peak_rps": 898.4333333333333,
-      "p50_ms": 6.294584,
-      "p99_ms": 28.205667,
-      "error_rate": 0.0,
-      "app_cpu": 17.321454545454536,
-      "app_mem_mb": 151.25090909090903,
-      "bytes_in": 978.9970417899254,
-      "bytes_out": 163.6330986208908
-     },
-     "db_read": {
-      "sustainable_rps": 800.0,
-      "peak_rps": 893.9666666666667,
-      "p50_ms": 11.689625,
-      "p99_ms": 86.24254499999999,
-      "error_rate": 0.0,
-      "app_cpu": 17.939272727272726,
-      "app_mem_mb": 158.9945454545454,
-      "bytes_in": 1149.686325178177,
-      "bytes_out": 153.12641187012878
-     },
-     "db_write": {
-      "sustainable_rps": 950.0,
-      "peak_rps": 998.5666666666667,
-      "p50_ms": 5.066646,
-      "p99_ms": 41.627459169999995,
-      "error_rate": 0.0,
-      "app_cpu": 16.6070909090909,
-      "app_mem_mb": 51.60236363636362,
-      "bytes_in": 285.0,
-      "bytes_out": 206.0
-     },
-     "no_db": {
-      "sustainable_rps": 34000.0,
-      "peak_rps": 42527.03333333333,
-      "p50_ms": 0.225917,
-      "p99_ms": 86.67014642000001,
-      "error_rate": 0.0,
-      "app_cpu": 89.52499999999999,
-      "app_mem_mb": 242.61071428571432,
-      "bytes_in": 219.0,
-      "bytes_out": 141.0,
-      "loadgen_bound": 1.0
-     }
-    },
-    "dart-server-pod-relic-native-fixed-2.0.0": {
-     "db_mixed": {
-      "sustainable_rps": 8000.0,
-      "peak_rps": 8000.033333333334,
-      "p50_ms": 0.637834,
-      "p99_ms": 24.103959,
-      "error_rate": 0.0,
-      "app_cpu": 97.38400000000001,
-      "app_mem_mb": 80.49436363636366,
-      "bytes_in": 974.9496377098429,
-      "bytes_out": 163.75507185386726
-     },
-     "db_read": {
-      "sustainable_rps": 8000.0,
-      "peak_rps": 8000.033333333334,
-      "p50_ms": 0.669709,
-      "p99_ms": 11.356583,
-      "error_rate": 0.0,
-      "app_cpu": 95.15309090909096,
-      "app_mem_mb": 79.5914545454546,
-      "bytes_in": 1154.0930204457482,
-      "bytes_out": 153.16634514022857
-     },
-     "db_write": {
-      "sustainable_rps": 9000.0,
-      "peak_rps": 8993.8,
-      "p50_ms": 1.139375,
-      "p99_ms": 96.60393807999999,
-      "error_rate": 0.0,
-      "app_cpu": 101.378,
-      "app_mem_mb": 372.8690909090909,
-      "bytes_in": 286.0,
-      "bytes_out": 206.0
-     },
-     "no_db": {
-      "sustainable_rps": 34000.0,
-      "peak_rps": 42292.63333333333,
-      "p50_ms": 0.221875,
-      "p99_ms": 86.71846641999994,
-      "error_rate": 0.0,
-      "app_cpu": 89.54982142857143,
-      "app_mem_mb": 268.29285714285714,
       "bytes_in": 219.0,
       "bytes_out": 141.0
      }
@@ -2238,6 +1650,18 @@
     "python-django-sync": "django (sync)",
     "python-fast-api": "fastapi",
     "rust-actix-web": "rust actix-web"
+   },
+   "versions": {
+    "c_sharp-dot-net": "10.0",
+    "dart-server-pod": "4.0.3",
+    "go-mux": "1.8.1",
+    "java-spring-boot": "4.1.1",
+    "javascript-express-bun": "5.2.1",
+    "javascript-express-node": "5.2.1",
+    "python-django-async": "6.1.1",
+    "python-django-sync": "6.1.1",
+    "python-fast-api": "0.142.2",
+    "rust-actix-web": "4.15.0"
    },
    "scenarios": [
     "db_mixed",
@@ -2841,13 +2265,20 @@
    "names": {
     "dart-server-pod": "serverpod",
     "dart-server-pod-relic-2.0.1": "serverpod (relic-2.0.1)",
-    "dart-server-pod-relic-native-2.0.1": "serverpod (relic-native-2.0.1)",
+    "dart-server-pod-relic-native-2.0.1": "serverpod (relic native)",
     "dart-server-pod-v4.0.3": "serverpod 4.0.3",
     "dart-server-pod-v4.1.1": "serverpod 4.1.1",
     "java-foam3-embedded": "foam3 (embedded)",
     "java-foam3-embedded-gzip": "foam3 (embedded-gzip)",
     "java-foam3-postgres": "foam3 (postgres)",
     "zig-http-zig": "zig http.zig"
+   },
+   "versions": {
+    "dart-server-pod": "4.1.2",
+    "dart-server-pod-relic-2.0.1": "4.1.2",
+    "dart-server-pod-relic-native-2.0.1": "4.1.2",
+    "dart-server-pod-v4.0.3": "4.0.3",
+    "dart-server-pod-v4.1.1": "4.1.1"
    },
    "scenarios": [
     "db_mixed",
@@ -3307,7 +2738,7 @@
     "dart-relic-io": "relic (io)",
     "dart-relic-io-v1.2.0": "relic 1.2.0 (io)",
     "dart-relic-native": "relic (native)",
-    "dart-relic-native-fixed": "relic (native-fixed)",
+    "dart-relic-native-fixed": "relic (native)",
     "dart-server-pod": "serverpod",
     "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
     "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
@@ -3324,6 +2755,26 @@
     "python-django-sync": "django (sync)",
     "python-fast-api": "fastapi",
     "rust-actix-web": "rust actix-web"
+   },
+   "versions": {
+    "c_sharp-dot-net": "10.0",
+    "dart-relic-io": "2.0.0",
+    "dart-relic-io-v1.2.0": "1.2.0",
+    "dart-relic-native": "2.0.0",
+    "dart-relic-native-fixed": "2.0.0",
+    "dart-server-pod": "4.1.1",
+    "dart-server-pod-relic-2.0.0": "4.1.1",
+    "dart-server-pod-relic-native-2.0.0": "4.1.1",
+    "dart-server-pod-relic-native-fixed-2.0.0": "4.1.1",
+    "dart-server-pod-v4.0.3": "4.0.3",
+    "go-mux": "1.8.1",
+    "java-spring-boot": "4.1.1",
+    "javascript-express-bun": "5.2.1",
+    "javascript-express-node": "5.2.1",
+    "python-django-async": "6.1.1",
+    "python-django-sync": "6.1.1",
+    "python-fast-api": "0.142.2",
+    "rust-actix-web": "4.15.0"
    },
    "scenarios": [
     "db_mixed",
@@ -4337,12 +3788,19 @@
    "names": {
     "c_sharp-dot-net": "asp.net core",
     "dart-relic-io-v1.2.0": "relic 1.2.0 (io)",
-    "dart-relic-native-fixed": "relic (native-fixed)",
+    "dart-relic-native-fixed": "relic (native)",
     "go-mux": "go mux",
     "java-foam3-embedded": "foam3 (embedded)",
     "java-foam3-embedded-gzip": "foam3 (embedded-gzip)",
     "java-foam3-postgres": "foam3 (postgres)",
     "java-spring-boot": "spring boot"
+   },
+   "versions": {
+    "c_sharp-dot-net": "10.0",
+    "dart-relic-io-v1.2.0": "1.2.0",
+    "dart-relic-native-fixed": "2.0.0",
+    "go-mux": "1.8.1",
+    "java-spring-boot": "4.1.1"
    },
    "scenarios": [
     "db_mixed",
@@ -4536,9 +3994,15 @@
    ],
    "names": {
     "dart-relic-native": "relic (native)",
-    "dart-relic-native-fixed": "relic (native-fixed)",
+    "dart-relic-native-fixed": "relic (native)",
     "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
     "dart-server-pod-relic-native-fixed-2.0.0": "serverpod (relic-native-fixed-2.0.0)"
+   },
+   "versions": {
+    "dart-relic-native": "2.0.0",
+    "dart-relic-native-fixed": "2.0.0",
+    "dart-server-pod-relic-2.0.0": "4.1.1",
+    "dart-server-pod-relic-native-fixed-2.0.0": "4.1.1"
    },
    "scenarios": [
     "db_mixed",
@@ -4757,6 +4221,9 @@
    "names": {
     "rust-actix-web": "rust actix-web"
    },
+   "versions": {
+    "rust-actix-web": "4.15.0"
+   },
    "scenarios": [
     "db_mixed",
     "db_read",
@@ -4857,7 +4324,7 @@
     "dart-relic-io": "relic (io)",
     "dart-relic-io-v1.2.0": "relic 1.2.0 (io)",
     "dart-relic-native": "relic (native)",
-    "dart-relic-native-fixed": "relic (native-fixed)",
+    "dart-relic-native-fixed": "relic (native)",
     "dart-server-pod": "serverpod",
     "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
     "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
@@ -4874,6 +4341,26 @@
     "python-django-sync": "django (sync)",
     "python-fast-api": "fastapi",
     "rust-actix-web": "rust actix-web"
+   },
+   "versions": {
+    "c_sharp-dot-net": "10.0",
+    "dart-relic-io": "2.0.0",
+    "dart-relic-io-v1.2.0": "1.2.0",
+    "dart-relic-native": "2.0.0",
+    "dart-relic-native-fixed": "2.0.0",
+    "dart-server-pod": "4.1.1",
+    "dart-server-pod-relic-2.0.0": "4.1.1",
+    "dart-server-pod-relic-native-2.0.0": "4.1.1",
+    "dart-server-pod-relic-native-fixed-2.0.0": "4.1.1",
+    "dart-server-pod-v4.0.3": "4.0.3",
+    "go-mux": "1.8.1",
+    "java-spring-boot": "4.1.1",
+    "javascript-express-bun": "5.2.1",
+    "javascript-express-node": "5.2.1",
+    "python-django-async": "6.1.1",
+    "python-django-sync": "6.1.1",
+    "python-fast-api": "0.142.2",
+    "rust-actix-web": "4.15.0"
    },
    "scenarios": [
     "db_mixed",
@@ -5881,6 +5368,10 @@
     "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
     "dart-server-pod-relic-native-fixed-2.0.0": "serverpod (relic-native-fixed-2.0.0)"
    },
+   "versions": {
+    "dart-server-pod-relic-native-2.0.0": "4.1.1",
+    "dart-server-pod-relic-native-fixed-2.0.0": "4.1.1"
+   },
    "scenarios": [
     "db_mixed",
     "db_read",
@@ -6006,10 +5497,16 @@
     "dart-server-pod-relic-native-fixed-2.0.0"
    ],
    "names": {
-    "dart-relic-native-fixed": "relic (native-fixed)",
+    "dart-relic-native-fixed": "relic (native)",
     "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
     "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
     "dart-server-pod-relic-native-fixed-2.0.0": "serverpod (relic-native-fixed-2.0.0)"
+   },
+   "versions": {
+    "dart-relic-native-fixed": "2.0.0",
+    "dart-server-pod-relic-2.0.0": "4.1.1",
+    "dart-server-pod-relic-native-2.0.0": "4.1.1",
+    "dart-server-pod-relic-native-fixed-2.0.0": "4.1.1"
    },
    "scenarios": [
     "db_mixed",
@@ -6229,6 +5726,9 @@
    "names": {
     "dart-relic-native": "relic (native)"
    },
+   "versions": {
+    "dart-relic-native": "2.0.0"
+   },
    "scenarios": [
     "db_mixed",
     "db_read",
@@ -6308,6 +5808,10 @@
    "names": {
     "dart-relic-io": "relic (io)",
     "dart-relic-io-v1.2.0": "relic 1.2.0 (io)"
+   },
+   "versions": {
+    "dart-relic-io": "2.0.0",
+    "dart-relic-io-v1.2.0": "1.2.0"
    },
    "scenarios": [
     "db_mixed",
@@ -6434,6 +5938,9 @@
    "names": {
     "dart-relic-io-v1.2.0": "relic 1.2.0 (io)"
    },
+   "versions": {
+    "dart-relic-io-v1.2.0": "1.2.0"
+   },
    "scenarios": [
     "db_mixed",
     "db_read",
@@ -6514,6 +6021,7 @@
     "java-foam3-embedded": "foam3 (embedded)",
     "java-foam3-postgres": "foam3 (postgres)"
    },
+   "versions": {},
    "scenarios": [
     "db_mixed",
     "db_read",
@@ -6654,6 +6162,18 @@
     "python-django-sync": "django (sync)",
     "python-fast-api": "fastapi",
     "rust-actix-web": "rust actix-web"
+   },
+   "versions": {
+    "c_sharp-dot-net": "10.0",
+    "dart-server-pod": "4.0.3",
+    "go-mux": "1.8.1",
+    "java-spring-boot": "4.1.1",
+    "javascript-express-bun": "5.2.1",
+    "javascript-express-node": "5.2.1",
+    "python-django-async": "6.1.1",
+    "python-django-sync": "6.1.1",
+    "python-fast-api": "0.142.2",
+    "rust-actix-web": "4.15.0"
    },
    "scenarios": [
     "db_mixed",
@@ -7175,6 +6695,18 @@
     "python-django-sync": "django (sync)",
     "python-fast-api": "fastapi",
     "rust-actix-web": "rust actix-web"
+   },
+   "versions": {
+    "c_sharp-dot-net": "10.0",
+    "dart-server-pod": "4.0.3",
+    "go-mux": "1.8.1",
+    "java-spring-boot": "4.1.1",
+    "javascript-express-bun": "5.2.1",
+    "javascript-express-node": "5.2.1",
+    "python-django-async": "6.1.1",
+    "python-django-sync": "6.1.1",
+    "python-fast-api": "0.142.2",
+    "rust-actix-web": "4.15.0"
    },
    "scenarios": [
     "db_mixed",
@@ -7769,6 +7301,7 @@
     "java-foam3-embedded": "foam3 (embedded)",
     "java-foam3-postgres": "foam3 (postgres)"
    },
+   "versions": {},
    "scenarios": [
     "db_mixed",
     "db_read",
@@ -7909,6 +7442,7 @@
     "python-fast-api": "python fast api",
     "rust-actix-web": "rust actix web"
    },
+   "versions": {},
    "scenarios": [
     "db_test",
     "no_db_test"
