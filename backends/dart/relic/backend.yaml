@@ -3,22 +3,18 @@ language: dart
 framework: relic
 version: "2.0.0"
 runtime: dart 3.14
-# Older releases benchmarked alongside, for the version history.
-history:
-  - version: "1.2.0"
 variants:
   - id: io
     db: postgres
     notes: "Serves through relic_io, Relic's dart:io adapter (app.serve)."
-  - id: native
-    db: postgres
-    # relic_native arrived in 2.0, so there is no 1.x build of this variant.
-    history: false
-    notes: "Serves through relic_native, the native HTTP adapter new in Relic 2.0 (app.serveNative)."
+  # relic_native 2.0.0 lingers in the kernel while handlers wait on the
+  # database, which held replies; Relic 2.0.1 fixes it. Until Relic is next
+  # measured (on 2.0.1, dropping the patch), the native row is this build:
+  # 2.0.0 with that fix patched in (app/patches/).
   - id: native-fixed
+    label: native
     db: postgres
-    history: false
-    notes: "relic_native with a fix: while handlers wait on their own I/O, its drain gives the event loop a few turns and then parks, instead of lingering 1 ms in the kernel, which held database replies (app/patches/)."
+    notes: "Serves through relic_native, the native HTTP adapter new in Relic 2.0 (app.serveNative), with the database-wait fix that Relic 2.0.1 ships."
 # How this backend is run and talks to the database; shown on the dashboard.
 implementation:
   server: "Relic router; relic_io (app.serve) or relic_native (app.serveNative)"

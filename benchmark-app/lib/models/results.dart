@@ -69,6 +69,9 @@ class RunIndexEntry {
   final List<String> scenarios;
   final List<String> runs;
   final Map<String, String> names;
+
+  /// backend key -> the release it was measured on ("4.1.2").
+  final Map<String, String> versions;
   final String file;
 
   /// backend key -> scenario -> metric -> median.
@@ -86,6 +89,7 @@ class RunIndexEntry {
     required this.scenarios,
     required this.runs,
     required this.names,
+    this.versions = const {},
     required this.file,
     required this.headline,
   });
@@ -121,6 +125,7 @@ class RunIndexEntry {
       scenarios: [...?(json['scenarios'] as List?)?.cast<String>()],
       runs: [...?(json['runs'] as List?)?.cast<String>()],
       names: {...?(json['names'] as Map?)?.cast<String, String>()},
+      versions: {...?(json['versions'] as Map?)?.cast<String, String>()},
       file: json['file'] as String,
       headline: headline,
     );

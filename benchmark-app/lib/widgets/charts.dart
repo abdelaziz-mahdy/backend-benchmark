@@ -518,7 +518,12 @@ class HistoryChart extends StatelessWidget {
     this.highlight,
     this.top,
     this.capped = const {},
+    this.versions = const {},
   });
+
+  /// Per framework, the release each point was measured on (one entry per
+  /// label, null where unknown): its tooltip reads "serverpod 4.1.2: ...".
+  final Map<String, List<String?>> versions;
 
   /// A fixed top for the value axis (100 for a share of cores).
   final double? top;
@@ -651,7 +656,12 @@ class HistoryChart extends StatelessWidget {
           lineTouchData: _touch(
             p,
             (s) =>
-                '${names[s.barIndex]}: ${format(s.y)}'
+                '${names[s.barIndex]}'
+                '${switch (versions[keys[s.barIndex]]?.elementAtOrNull(s.x.round())) {
+                  final v? => ' $v',
+                  null => '',
+                }}'
+                ': ${format(s.y)}'
                 '${capped.contains(keys[s.barIndex]) && s.spotIndex == lastSpot[s.barIndex] ? '+' : ''}',
           ),
         ),

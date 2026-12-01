@@ -14,6 +14,9 @@ class Variant:
     db: str = "postgres"  # "postgres" or "none"
     pgbouncer: bool = False
     notes: str | None = None  # this variant's own note, over the shared one
+    # Plain name on the dashboard ("relic native"), over the variant id; the
+    # id stays the results key, so earlier results stay linked.
+    label: str | None = None
     # False when the variant did not exist in the releases under `history:`
     # (Relic's native adapter is new in 2.0), so only the current version runs.
     history: bool = True

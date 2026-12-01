@@ -5,6 +5,8 @@
 import 'dart:convert';
 
 import 'package:benchmark_app/main.dart';
+import 'package:benchmark_app/models/metrics.dart';
+import 'package:benchmark_app/screens/history_screen.dart';
 import 'package:benchmark_app/services/results_service.dart';
 import 'package:benchmark_app/state/dashboard_state.dart';
 import 'package:benchmark_app/widgets/calm.dart';
@@ -286,6 +288,60 @@ void main() {
     expect(dimmedIn('mB'), findsNothing);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets(
+    'History: only today\'s frameworks, each point with its release',
+    (t) async {
+      // The combined view lists go mux only (foam3 since removed); the runs
+      // still hold foam3 and record go mux's release.
+      final files = Map<String, String>.of(_twoGroups().files);
+      final index = jsonDecode(files['assets/results/index.json']!) as Map;
+      final runs = [
+        for (final r in (index['runs'] as List).cast<Map<String, dynamic>>())
+          {
+            ...r,
+            'versions': {
+              'go-mux': r['date'] == '2026-10-04' ? '1.8.0' : '1.8.1',
+            },
+          },
+      ];
+      final a2 = runs.firstWhere((r) => r['id'] == 'a2');
+      files['assets/results/index.json'] = jsonEncode({
+        'runs': [
+          {
+            ...a2,
+            'id': 'latest_mA_v2',
+            'kind': 'latest',
+            'backends': ['go-mux'],
+            'file': 'runs/latest_mA_v2.json',
+          },
+          ...runs,
+        ],
+      });
+      final run = jsonDecode(files['assets/results/runs/a2.json']!) as Map;
+      files['assets/results/runs/latest_mA_v2.json'] = jsonEncode({
+        ...run,
+        'id': 'latest_mA_v2',
+        'kind': 'latest',
+        'backends': [(run['backends'] as List).first],
+      });
+      final state = await _pump(
+        t,
+        const Size(1440, 1400),
+        bundle: MapBundle(files),
+      );
+      final g = HistoryGroup.build(
+        state: state,
+        groupKey: 'mA|v2',
+        scenario: 'no_db',
+        metric: Metrics.sustainable,
+        names: const {},
+      );
+      expect([for (final l in g.lines) l.$1], ['go-mux']);
+      expect(g.versions['go-mux'], ['1.8.0', '1.8.1']);
+      expect(t.takeException(), isNull);
+    },
+  );
 
   // Screenshots of the pages with everything open, for review. Skipped in a
   // normal run (tag "tour"); generate with:
