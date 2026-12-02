@@ -1,0 +1,35 @@
+{
+  "finished_at": "2026-12-01T23:46:47+00:00",
+  "framework_version": "2.0.1",
+  "image_digest": "sha256:a5d18a07283b267c73506230310d34e4b36087f8aa0d80c3bc39ab2044cbbdd6",
+  "ladder_from": {
+    "rate": 13500,
+    "source": "rep 1"
+  },
+  "retried_steps": [
+    {
+      "achieved_rps": 12000.066666666668,
+      "app_cpu": 131.70290909090912,
+      "error_rate": 0.0,
+      "p50_ms": 5.060458,
+      "p90_ms": 12.669125,
+      "p99_ms": 210.121917,
+      "reason": "near miss",
+      "refine": true,
+      "target_rps": 12000
+    },
+    {
+      "achieved_rps": 11000.033333333333,
+      "app_cpu": 124.08796296296299,
+      "error_rate": 0.0,
+      "p50_ms": 1.218167,
+      "p90_ms": 2.715083,
+      "p99_ms": 116.750375,
+      "reason": "near miss",
+      "refine": true,
+      "target_rps": 11000
+    }
+  ],
+  "runtime": "dart 3.14",
+  "status": "ok"
+}
