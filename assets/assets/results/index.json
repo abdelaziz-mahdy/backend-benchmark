@@ -3,7 +3,7 @@
   {
    "id": "latest_m2pro-10c-32g_v3",
    "kind": "latest",
-   "date": "2026-11-30",
+   "date": "2026-12-01",
    "machine": {
     "cores": 10,
     "cpu": "Apple M2 Pro",
@@ -17,7 +17,7 @@
    "backends": [
     "c_sharp-dot-net",
     "dart-relic-io",
-    "dart-relic-native-fixed",
+    "dart-relic-native",
     "dart-server-pod",
     "dart-server-pod-relic-native-2.0.1",
     "go-mux",
@@ -36,7 +36,7 @@
    "names": {
     "c_sharp-dot-net": "asp.net core",
     "dart-relic-io": "relic (io)",
-    "dart-relic-native-fixed": "relic (native)",
+    "dart-relic-native": "relic (native)",
     "dart-server-pod": "serverpod",
     "dart-server-pod-relic-native-2.0.1": "serverpod (relic native)",
     "go-mux": "go mux",
@@ -54,8 +54,8 @@
    },
    "versions": {
     "c_sharp-dot-net": "10.0",
-    "dart-relic-io": "2.0.0",
-    "dart-relic-native-fixed": "2.0.0",
+    "dart-relic-io": "2.0.1",
+    "dart-relic-native": "2.0.1",
     "dart-server-pod": "4.1.2",
     "dart-server-pod-relic-native-2.0.1": "4.1.2",
     "go-mux": "1.8.1",
@@ -78,7 +78,8 @@
     "2026-11-18_m2pro-10c-32g_82ec170_566a",
     "2026-11-19_m2pro-10c-32g_e8e0c48_f1x5",
     "2026-11-20_m2pro-10c-32g_e8e0c48_r3a1",
-    "2026-11-30_m2pro-10c-32g_7e328bcb_cfda"
+    "2026-11-30_m2pro-10c-32g_7e328bcb_cfda",
+    "2026-12-01_m2pro-10c-32g_fca98171_c0fa"
    ],
    "headline": {
     "c_sharp-dot-net": {
@@ -130,92 +131,92 @@
     },
     "dart-relic-io": {
      "db_mixed": {
-      "sustainable_rps": 13000.0,
-      "peak_rps": 15478.366666666667,
-      "p50_ms": 1.273208,
-      "p99_ms": 15.868584,
+      "sustainable_rps": 15000.0,
+      "peak_rps": 15000.166666666666,
+      "p50_ms": 1.087166,
+      "p99_ms": 13.550667,
       "error_rate": 0.0,
-      "app_cpu": 150.0435185185186,
-      "app_mem_mb": 60.65127272727275,
+      "app_cpu": 176.66454545454548,
+      "app_mem_mb": 56.16545454545455,
       "bytes_in": 717.8292833333334,
-      "bytes_out": 158.82133076923077
+      "bytes_out": 158.81783091298985
      },
      "db_read": {
-      "sustainable_rps": 14500.0,
-      "peak_rps": 15659.4,
-      "p50_ms": 0.65075,
-      "p99_ms": 7.949,
+      "sustainable_rps": 13500.0,
+      "peak_rps": 13500.033333333333,
+      "p50_ms": 0.509167,
+      "p99_ms": 10.581375,
       "error_rate": 0.0,
-      "app_cpu": 169.6390740740742,
-      "app_mem_mb": 55.23854545454546,
-      "bytes_in": 842.655325,
-      "bytes_out": 138.6000000010023
+      "app_cpu": 165.08218181818185,
+      "app_mem_mb": 57.19181818181817,
+      "bytes_in": 842.525090061506,
+      "bytes_out": 138.60000000096616
      },
      "db_write": {
-      "sustainable_rps": 11000.0,
-      "peak_rps": 14313.466666666667,
-      "p50_ms": 0.821542,
-      "p99_ms": 5.831792,
+      "sustainable_rps": 13000.0,
+      "peak_rps": 14287.666666666666,
+      "p50_ms": 0.985833,
+      "p99_ms": 27.205333,
       "error_rate": 0.0,
-      "app_cpu": 123.60703703703706,
-      "app_mem_mb": 144.2555555555556,
+      "app_cpu": 143.15272727272722,
+      "app_mem_mb": 59.282000000000004,
       "bytes_in": 200.0,
       "bytes_out": 239.0
      },
      "no_db": {
-      "sustainable_rps": 60000.0,
-      "peak_rps": 63163.833333333336,
-      "p50_ms": 0.817833,
-      "p99_ms": 9.894625,
+      "sustainable_rps": 58000.0,
+      "peak_rps": 59887.53333333333,
+      "p50_ms": 2.989375,
+      "p99_ms": 24.274,
       "error_rate": 0.0,
-      "app_cpu": 172.80740740740737,
-      "app_mem_mb": 53.34527272727272,
+      "app_cpu": 172.37199999999996,
+      "app_mem_mb": 70.15777777777777,
       "bytes_in": 151.0,
       "bytes_out": 136.0
      }
     },
-    "dart-relic-native-fixed": {
+    "dart-relic-native": {
      "db_mixed": {
-      "sustainable_rps": 19000.0,
-      "peak_rps": 19000.133333333335,
-      "p50_ms": 0.722458,
-      "p99_ms": 11.341875,
+      "sustainable_rps": 21000.0,
+      "peak_rps": 21000.0,
+      "p50_ms": 0.643958,
+      "p99_ms": 7.354833,
       "error_rate": 0.0,
-      "app_cpu": 169.20444444444442,
-      "app_mem_mb": 246.11818181818182,
-      "bytes_in": 717.996249049027,
-      "bytes_out": 158.81741918586656
+      "app_cpu": 180.46763636363642,
+      "app_mem_mb": 248.0618181818181,
+      "bytes_in": 717.9042063492063,
+      "bytes_out": 158.81741904761904
      },
      "db_read": {
-      "sustainable_rps": 19000.0,
-      "peak_rps": 19492.533333333333,
-      "p50_ms": 0.670584,
-      "p99_ms": 8.420667,
+      "sustainable_rps": 21000.0,
+      "peak_rps": 21000.033333333333,
+      "p50_ms": 0.547417,
+      "p99_ms": 5.12475,
       "error_rate": 0.0,
-      "app_cpu": 170.53563636363634,
-      "app_mem_mb": 247.07818181818186,
-      "bytes_in": 842.5736821976063,
-      "bytes_out": 138.59999999999616
+      "app_cpu": 185.29000000000002,
+      "app_mem_mb": 239.82363636363652,
+      "bytes_in": 842.6089829350295,
+      "bytes_out": 138.5999999994289
      },
      "db_write": {
-      "sustainable_rps": 13000.0,
-      "peak_rps": 16000.0,
-      "p50_ms": 0.80175,
-      "p99_ms": 8.853209,
+      "sustainable_rps": 17000.0,
+      "peak_rps": 17158.566666666666,
+      "p50_ms": 1.379,
+      "p99_ms": 21.983708,
       "error_rate": 0.0,
-      "app_cpu": 122.3,
-      "app_mem_mb": 131.08363636363637,
+      "app_cpu": 135.53981818181816,
+      "app_mem_mb": 318.96727272727276,
       "bytes_in": 200.0,
       "bytes_out": 239.0
      },
      "no_db": {
       "sustainable_rps": 80000.0,
       "peak_rps": 80000.0,
-      "p50_ms": 0.126916,
-      "p99_ms": 14.992208,
+      "p50_ms": 0.102375,
+      "p99_ms": 12.53725,
       "error_rate": 0.0,
-      "app_cpu": 105.21363636363635,
-      "app_mem_mb": 101.05818181818184,
+      "app_cpu": 101.32218181818182,
+      "app_mem_mb": 87.19963636363639,
       "bytes_in": 151.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
@@ -892,7 +893,7 @@
    "backends": [
     "c_sharp-dot-net",
     "dart-relic-io",
-    "dart-relic-native-fixed",
+    "dart-relic-native",
     "dart-server-pod",
     "go-mux",
     "java-foam3-embedded",
@@ -908,7 +909,7 @@
    "names": {
     "c_sharp-dot-net": "asp.net core",
     "dart-relic-io": "relic (io)",
-    "dart-relic-native-fixed": "relic (native)",
+    "dart-relic-native": "relic (native)",
     "dart-server-pod": "serverpod",
     "go-mux": "go mux",
     "java-foam3-embedded": "foam3 (embedded)",
@@ -924,7 +925,7 @@
    "versions": {
     "c_sharp-dot-net": "10.0",
     "dart-relic-io": "2.0.0",
-    "dart-relic-native-fixed": "2.0.0",
+    "dart-relic-native": "2.0.0",
     "dart-server-pod": "4.0.3",
     "go-mux": "1.8.1",
     "java-spring-boot": "4.1.1",
@@ -1046,48 +1047,48 @@
       "loadgen_bound": 1.0
      }
     },
-    "dart-relic-native-fixed": {
+    "dart-relic-native": {
      "db_mixed": {
-      "sustainable_rps": 17000.0,
-      "peak_rps": 17476.1,
-      "p50_ms": 0.691708,
-      "p99_ms": 98.42179211999999,
+      "sustainable_rps": 2250.0,
+      "peak_rps": 2528.6666666666665,
+      "p50_ms": 9.5878125,
+      "p99_ms": 62.050557250000004,
       "error_rate": 0.0,
-      "app_cpu": 166.42254545454546,
-      "app_mem_mb": 273.42909090909086,
-      "bytes_in": 714.8418591112737,
-      "bytes_out": 107.73895779002396
+      "app_cpu": 33.79345454545455,
+      "app_mem_mb": 219.29454545454544,
+      "bytes_in": 713.2930074074075,
+      "bytes_out": 108.01431111111111
      },
      "db_read": {
-      "sustainable_rps": 18000.0,
-      "peak_rps": 17994.6,
-      "p50_ms": 0.7067915,
-      "p99_ms": 93.72039375,
+      "sustainable_rps": 2250.0,
+      "peak_rps": 2909.1,
+      "p50_ms": 10.349959,
+      "p99_ms": 86.99410144,
       "error_rate": 0.0,
-      "app_cpu": 168.9207272727273,
-      "app_mem_mb": 345.0290909090909,
-      "bytes_in": 843.8252698031632,
-      "bytes_out": 87.66271733371863
+      "app_cpu": 36.158035714285724,
+      "app_mem_mb": 214.93928571428575,
+      "bytes_in": 842.6698525598281,
+      "bytes_out": 87.64891457360895
      },
      "db_write": {
-      "sustainable_rps": 14000.0,
-      "peak_rps": 15441.666666666666,
-      "p50_ms": 0.931041,
-      "p99_ms": 95.17448339999999,
+      "sustainable_rps": 4000.0,
+      "peak_rps": 4981.733333333334,
+      "p50_ms": 8.486125,
+      "p99_ms": 69.31989331999999,
       "error_rate": 0.0,
-      "app_cpu": 127.51127272727274,
-      "app_mem_mb": 165.8309090909091,
-      "bytes_in": 200.0,
+      "app_cpu": 35.92818181818182,
+      "app_mem_mb": 60.9309090909091,
+      "bytes_in": 199.0,
       "bytes_out": 188.0
      },
      "no_db": {
       "sustainable_rps": 48000.0,
-      "peak_rps": 57330.3,
-      "p50_ms": 0.107417,
-      "p99_ms": 62.40676,
+      "peak_rps": 57068.833333333336,
+      "p50_ms": 0.108375,
+      "p99_ms": 62.15107824,
       "error_rate": 0.0,
-      "app_cpu": 80.23517857142858,
-      "app_mem_mb": 188.90357142857138,
+      "app_cpu": 80.15142857142858,
+      "app_mem_mb": 189.91071428571428,
       "bytes_in": 151.0,
       "bytes_out": 85.0,
       "loadgen_bound": 1.0
@@ -2238,6 +2239,136 @@
    "file": "runs/latest_m2pro-10c-32g_v2.json"
   },
   {
+   "id": "2026-12-01_m2pro-10c-32g_fca98171_c0fa",
+   "kind": "run",
+   "date": "2026-12-01",
+   "machine": {
+    "cores": 10,
+    "cpu": "Apple M2 Pro",
+    "os": "Darwin 27.2.0",
+    "ram_gb": 32,
+    "slug": "m2pro-10c-32g"
+   },
+   "methodology": "v3",
+   "dirty": false,
+   "contributor": null,
+   "backends": [
+    "dart-relic-io",
+    "dart-relic-native"
+   ],
+   "names": {
+    "dart-relic-io": "relic (io)",
+    "dart-relic-native": "relic (native)"
+   },
+   "versions": {
+    "dart-relic-io": "2.0.1",
+    "dart-relic-native": "2.0.1"
+   },
+   "scenarios": [
+    "db_mixed",
+    "db_read",
+    "db_write",
+    "no_db"
+   ],
+   "runs": null,
+   "headline": {
+    "dart-relic-io": {
+     "db_mixed": {
+      "sustainable_rps": 15000.0,
+      "peak_rps": 15000.166666666666,
+      "p50_ms": 1.087166,
+      "p99_ms": 13.550667,
+      "error_rate": 0.0,
+      "app_cpu": 176.66454545454548,
+      "app_mem_mb": 56.16545454545455,
+      "bytes_in": 717.8292833333334,
+      "bytes_out": 158.81783091298985
+     },
+     "db_read": {
+      "sustainable_rps": 13500.0,
+      "peak_rps": 13500.033333333333,
+      "p50_ms": 0.509167,
+      "p99_ms": 10.581375,
+      "error_rate": 0.0,
+      "app_cpu": 165.08218181818185,
+      "app_mem_mb": 57.19181818181817,
+      "bytes_in": 842.525090061506,
+      "bytes_out": 138.60000000096616
+     },
+     "db_write": {
+      "sustainable_rps": 13000.0,
+      "peak_rps": 14287.666666666666,
+      "p50_ms": 0.985833,
+      "p99_ms": 27.205333,
+      "error_rate": 0.0,
+      "app_cpu": 143.15272727272722,
+      "app_mem_mb": 59.282000000000004,
+      "bytes_in": 200.0,
+      "bytes_out": 239.0
+     },
+     "no_db": {
+      "sustainable_rps": 58000.0,
+      "peak_rps": 59887.53333333333,
+      "p50_ms": 2.989375,
+      "p99_ms": 24.274,
+      "error_rate": 0.0,
+      "app_cpu": 172.37199999999996,
+      "app_mem_mb": 70.15777777777777,
+      "bytes_in": 151.0,
+      "bytes_out": 136.0
+     }
+    },
+    "dart-relic-native": {
+     "db_mixed": {
+      "sustainable_rps": 21000.0,
+      "peak_rps": 21000.0,
+      "p50_ms": 0.643958,
+      "p99_ms": 7.354833,
+      "error_rate": 0.0,
+      "app_cpu": 180.46763636363642,
+      "app_mem_mb": 248.0618181818181,
+      "bytes_in": 717.9042063492063,
+      "bytes_out": 158.81741904761904
+     },
+     "db_read": {
+      "sustainable_rps": 21000.0,
+      "peak_rps": 21000.033333333333,
+      "p50_ms": 0.547417,
+      "p99_ms": 5.12475,
+      "error_rate": 0.0,
+      "app_cpu": 185.29000000000002,
+      "app_mem_mb": 239.82363636363652,
+      "bytes_in": 842.6089829350295,
+      "bytes_out": 138.5999999994289
+     },
+     "db_write": {
+      "sustainable_rps": 17000.0,
+      "peak_rps": 17158.566666666666,
+      "p50_ms": 1.379,
+      "p99_ms": 21.983708,
+      "error_rate": 0.0,
+      "app_cpu": 135.53981818181816,
+      "app_mem_mb": 318.96727272727276,
+      "bytes_in": 200.0,
+      "bytes_out": 239.0
+     },
+     "no_db": {
+      "sustainable_rps": 80000.0,
+      "peak_rps": 80000.0,
+      "p50_ms": 0.102375,
+      "p99_ms": 12.53725,
+      "error_rate": 0.0,
+      "app_cpu": 101.32218181818182,
+      "app_mem_mb": 87.19963636363639,
+      "bytes_in": 151.0,
+      "bytes_out": 136.0,
+      "loadgen_bound": 1.0
+     }
+    }
+   },
+   "file": "runs/2026-12-01_m2pro-10c-32g_fca98171_c0fa.json"
+  },
+  {
    "id": "2026-11-30_m2pro-10c-32g_7e328bcb_cfda",
    "kind": "run",
    "date": "2026-11-30",
@@ -2738,7 +2869,7 @@
     "dart-relic-io": "relic (io)",
     "dart-relic-io-v1.2.0": "relic 1.2.0 (io)",
     "dart-relic-native": "relic (native)",
-    "dart-relic-native-fixed": "relic (native)",
+    "dart-relic-native-fixed": "relic (native-fixed)",
     "dart-server-pod": "serverpod",
     "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
     "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
@@ -3788,7 +3919,7 @@
    "names": {
     "c_sharp-dot-net": "asp.net core",
     "dart-relic-io-v1.2.0": "relic 1.2.0 (io)",
-    "dart-relic-native-fixed": "relic (native)",
+    "dart-relic-native-fixed": "relic (native-fixed)",
     "go-mux": "go mux",
     "java-foam3-embedded": "foam3 (embedded)",
     "java-foam3-embedded-gzip": "foam3 (embedded-gzip)",
@@ -3994,7 +4125,7 @@
    ],
    "names": {
     "dart-relic-native": "relic (native)",
-    "dart-relic-native-fixed": "relic (native)",
+    "dart-relic-native-fixed": "relic (native-fixed)",
     "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
     "dart-server-pod-relic-native-fixed-2.0.0": "serverpod (relic-native-fixed-2.0.0)"
    },
@@ -4324,7 +4455,7 @@
     "dart-relic-io": "relic (io)",
     "dart-relic-io-v1.2.0": "relic 1.2.0 (io)",
     "dart-relic-native": "relic (native)",
-    "dart-relic-native-fixed": "relic (native)",
+    "dart-relic-native-fixed": "relic (native-fixed)",
     "dart-server-pod": "serverpod",
     "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
     "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
@@ -5497,7 +5628,7 @@
     "dart-server-pod-relic-native-fixed-2.0.0"
    ],
    "names": {
-    "dart-relic-native-fixed": "relic (native)",
+    "dart-relic-native-fixed": "relic (native-fixed)",
     "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
     "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
     "dart-server-pod-relic-native-fixed-2.0.0": "serverpod (relic-native-fixed-2.0.0)"
