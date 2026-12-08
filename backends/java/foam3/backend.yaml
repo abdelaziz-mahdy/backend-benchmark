@@ -1,6 +1,7 @@
 name: foam3
 language: java
 framework: foam3
+kind: framework
 version: "91f2eae"
 runtime: java 25
 variants:

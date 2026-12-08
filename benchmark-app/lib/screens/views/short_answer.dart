@@ -19,7 +19,9 @@ class ShortAnswerView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<DashboardState>();
-    final run = state.run!;
+    // Only the picked kind, when one is picked.
+    final run = state.shownRun!;
+    final shown = state.shownKind?.id ?? 'all';
     final nav = HomeNav.of(context);
     final t = Txt.of(context);
     final tests = testsOf(run);
@@ -36,7 +38,7 @@ class ShortAnswerView extends StatelessWidget {
         return Text('Not measured in this test.', style: t.muted);
       }
       return SpeedBars(
-        key: ValueKey('bars-${run.id}-$id'),
+        key: ValueKey('bars-${run.id}-$shown-$id'),
         test: id,
         results: rs,
         unit: unit,
@@ -52,16 +54,21 @@ class ShortAnswerView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: MeasurePicker(run: run),
+        Wrap(
+          spacing: 24,
+          runSpacing: 14,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          children: [
+            MeasurePicker(run: run),
+            const KindPicker(),
+          ],
         ),
         const SizedBox(height: 22),
         // One ranking across the tests, built from the result, so only
         // while the bars show the result.
         if (m == Measure.load && hasOverallScores(run)) ...[
           OverallScoreBars(
-            key: ValueKey('overall-${run.id}'),
+            key: ValueKey('overall-${run.id}-$shown'),
             run: run,
             mine: state.selectedKey,
             onOpen: nav.open,
@@ -149,6 +156,49 @@ class MeasurePicker extends StatelessWidget {
           child: InfoTip(measureMeaning(state.measure, run)),
         ),
       ],
+    );
+  }
+}
+
+/// "Show": all backends, only web servers or only frameworks, for the bars
+/// and the table of every number. Hidden when the run has one kind.
+class KindPicker extends StatelessWidget {
+  const KindPicker({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<DashboardState>();
+    final kinds = state.runKinds;
+    if (kinds.isEmpty) return const SizedBox.shrink();
+    final t = Txt.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Show', style: t.small),
+              const SizedBox(width: 2),
+              const InfoTip(
+                'Web servers route requests on an HTTP server and leave the '
+                'rest to you (Relic, Express, FastAPI, actix-web). Frameworks '
+                'bring the whole stack: database layer, RPC, dependency '
+                'injection (Serverpod, Spring Boot, Django, FOAM3).',
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          SegmentSwitch<BackendKind?>(
+            label: 'Show',
+            options: [(null, 'All'), for (final k in kinds) (k, k.plural)],
+            selected: state.shownKind,
+            onSelected: state.setShownKind,
+          ),
+        ],
+      ),
     );
   }
 }

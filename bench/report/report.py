@@ -282,11 +282,16 @@ def describe_backend(backends_dir, key, item):
     impl, source = implementation_for(backends_dir, key, item)
     path = backend_path_for(backends_dir, key, item)
     api_style = item.get("api_style")
-    if not api_style and path:
-        api_style = current_manifest(backends_dir, path).get("api_style")
+    kind = item.get("kind")
+    manifest = current_manifest(backends_dir, path) if path and not (api_style and kind) else {}
+    api_style = api_style or manifest.get("api_style")
+    # "web_server" or "framework"; runs before the field read it from the
+    # current backend.yaml.
+    kind = kind or manifest.get("kind")
     return {
         "path": path,
         "api_style": api_style or "rest",
+        "kind": kind,
         "implementation": impl,
         "implementation_from": source,
         "notes": notes_for(backends_dir, item, path),

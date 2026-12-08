@@ -1,6 +1,7 @@
 name: express (node)
 language: javascript
 framework: express
+kind: web_server
 version: "5.2.1"
 runtime: node 24.21 (LTS)
 variants:

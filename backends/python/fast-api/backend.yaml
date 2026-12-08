@@ -1,6 +1,7 @@
 name: fastapi
 language: python
 framework: fastapi
+kind: web_server
 version: "0.142.2"
 runtime: python 3.14
 variants:

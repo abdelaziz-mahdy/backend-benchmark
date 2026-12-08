@@ -646,6 +646,7 @@ def main():
             path=item.path,
             language=item.manifest.get("language"),
             framework=item.manifest.get("framework"),
+            kind=item.manifest.get("kind"),
             version=item.version,
             # True for an older release benchmarked for the version history.
             history=bool(item.history_version),

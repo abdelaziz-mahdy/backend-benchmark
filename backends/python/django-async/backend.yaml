@@ -1,6 +1,7 @@
 name: django (async)
 language: python
 framework: django
+kind: framework
 version: "6.1.1"
 runtime: python 3.14
 variants:

@@ -1,6 +1,7 @@
 name: relic
 language: dart
 framework: relic
+kind: web_server
 version: "2.0.1"
 runtime: dart 3.14
 variants:
