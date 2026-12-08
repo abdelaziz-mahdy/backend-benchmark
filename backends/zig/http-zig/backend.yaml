@@ -1,6 +1,7 @@
 name: zig http.zig
 language: zig
 framework: http.zig
+kind: web_server
 # http.zig has no releases; this is the pinned master commit (build.zig.zon).
 version: "78059fc"
 runtime: zig 0.17.1

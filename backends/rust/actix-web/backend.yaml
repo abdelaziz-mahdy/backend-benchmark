@@ -1,6 +1,7 @@
 name: rust actix-web
 language: rust
 framework: actix-web
+kind: web_server
 version: "4.15.0"
 runtime: rust 1.99
 variants:

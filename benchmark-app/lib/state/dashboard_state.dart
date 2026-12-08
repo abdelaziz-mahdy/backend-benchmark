@@ -129,6 +129,10 @@ class DashboardState extends ChangeNotifier {
   bool sortDesc = true;
   bool showRange = false;
 
+  /// Which backends the result views show: all of them (null), or one
+  /// kind. Kept across runs; Compare and One framework ignore it.
+  BackendKind? shownKind;
+
   Future<void> load() async {
     try {
       index = await _service.loadIndex();
@@ -347,6 +351,35 @@ class DashboardState extends ChangeNotifier {
       sortDesc = test == sortByName || measure.higherIsBetter;
     }
     notifyListeners();
+  }
+
+  void setShownKind(BackendKind? next) {
+    if (shownKind == next) return;
+    shownKind = next;
+    notifyListeners();
+  }
+
+  /// Every kind the run has, in declaration order; empty when the run
+  /// predates `kind` or holds only one kind (then there is nothing to pick).
+  List<BackendKind> get runKinds {
+    final have = {...?run?.backends.map((b) => b.kind)};
+    final kinds = [
+      for (final k in BackendKind.values)
+        if (have.contains(k)) k,
+    ];
+    return kinds.length > 1 ? kinds : const [];
+  }
+
+  /// The run as the result views show it: only [shownKind] when one is
+  /// picked and the run has more than one kind.
+  RunSummary? get shownRun {
+    final r = run;
+    final k = shownKind;
+    if (r == null || k == null || runKinds.isEmpty) return r;
+    return r.withBackends([
+      for (final b in r.backends)
+        if (b.kind == k) b,
+    ]);
   }
 
   void setShowRange(bool next) {

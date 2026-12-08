@@ -8,12 +8,12 @@ import '../../utils/colors.dart';
 import '../../utils/theme_constants.dart';
 import '../../widgets/calm.dart';
 import 'home_nav.dart';
-import 'short_answer.dart' show MeasurePicker;
+import 'short_answer.dart' show KindPicker, MeasurePicker;
 
 /// Rows of the Every number table for [state]: sorted by the chosen test
 /// column (or by name), missing values last, name order among equals.
 List<BackendResult> everyNumberRows(DashboardState state) {
-  final run = state.run;
+  final run = state.shownRun;
   if (run == null) return const [];
   final rows = [...run.backends];
   final test = state.sortTest;
@@ -46,7 +46,8 @@ class EveryNumberView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<DashboardState>();
-    final run = state.run!;
+    // Only the picked kind, when one is picked.
+    final run = state.shownRun!;
     final t = Txt.of(context);
     final tests = testsOf(run);
     final m = state.measure;
@@ -64,7 +65,8 @@ class EveryNumberView extends StatelessWidget {
         Semantics(header: true, child: Text('All results', style: t.h2)),
         const SizedBox(height: 4),
         Text(
-          'All ${run.backends.length} frameworks across the '
+          'All ${run.backends.length} '
+          '${state.shownKind?.plural.toLowerCase() ?? 'frameworks'} across the '
           '${kindsOfWork(tests.length)}.',
           style: t.muted,
         ),
@@ -75,6 +77,7 @@ class EveryNumberView extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             MeasurePicker(run: run),
+            const KindPicker(),
             if (m == Measure.load && !legacy)
               _Check(
                 value: state.showRange,

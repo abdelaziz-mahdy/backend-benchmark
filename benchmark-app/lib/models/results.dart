@@ -337,6 +337,21 @@ class OverallScore {
   }
 }
 
+/// What a backend is: routing on an HTTP server, or a full framework
+/// (ORM, RPC, dependency injection and so on). From `kind` in backend.yaml.
+enum BackendKind {
+  webServer('web_server', 'Web servers'),
+  framework('framework', 'Frameworks');
+
+  final String id;
+  final String plural;
+
+  const BackendKind(this.id, this.plural);
+
+  static BackendKind? parse(String? s) =>
+      values.where((k) => k.id == s).firstOrNull;
+}
+
 class BackendResult {
   final String key;
   final String name;
@@ -353,6 +368,10 @@ class BackendResult {
   /// `backends/<lang>/<fw>` folder, when the backend still exists.
   final String? path;
   final String apiStyle;
+
+  /// Null in results made before backend.yaml had `kind`, for backends
+  /// that no longer exist.
+  final BackendKind? kind;
   final Implementation? implementation;
 
   /// "run" when recorded with the run, "manifest" when report.py filled it
@@ -384,6 +403,7 @@ class BackendResult {
     required this.implementation,
     required this.implementationFrom,
     required this.scenarios,
+    this.kind,
     this.overall,
     this.formerName,
   });
@@ -405,6 +425,7 @@ class BackendResult {
           status: status,
           path: path,
           apiStyle: apiStyle,
+          kind: kind,
           implementation: implementation,
           implementationFrom: implementationFrom,
           scenarios: scenarios,
@@ -436,6 +457,7 @@ class BackendResult {
       status: j['status'] as String? ?? 'unknown',
       path: j['path'] as String?,
       apiStyle: j['api_style'] as String? ?? 'rest',
+      kind: BackendKind.parse(j['kind'] as String?),
       implementation: Implementation.fromJson(j['implementation']),
       implementationFrom: j['implementation_from'] as String?,
       scenarios: scenarios,

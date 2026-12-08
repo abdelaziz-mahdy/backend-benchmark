@@ -182,7 +182,7 @@ def test_without_pyyaml_the_fallback_is_skipped(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "_load_yaml", lambda path: None)
     report._manifests.clear()
     assert report.describe_backend(backends, "go-mux", {}) == {
-        "path": "go/mux", "api_style": "rest", "implementation": None, "implementation_from": None,
+        "path": "go/mux", "api_style": "rest", "kind": None, "implementation": None, "implementation_from": None,
         "notes": None,
     }
     report._manifests.clear()
@@ -201,6 +201,25 @@ def test_todays_manifest_note_wins_and_a_variant_note_beats_the_shared_one(tmp_p
     report._manifests.clear()
     assert own["notes"] == "own"
     assert shared["notes"] == "shared"
+
+
+def test_kind_from_run_else_current_manifest(tmp_path):
+    backends = tmp_path / "backends"
+    write_manifest(backends, "go/mux", manifest_yaml(IMPL, "kind: web_server"))
+    write_manifest(backends, "java/foam3", manifest_yaml(IMPL, "kind: framework"))
+    report._manifests.clear()
+    # Recorded in the run: the run wins over today's manifest.
+    assert report.describe_backend(backends, "java-foam3", {"path": "java/foam3", "kind": "web_server"})["kind"] == "web_server"
+    # Older run without the field: today's manifest.
+    assert report.describe_backend(backends, "go-mux", {"path": "go/mux"})["kind"] == "web_server"
+    assert report.describe_backend(backends, "gone", {})["kind"] is None
+    report._manifests.clear()
+
+
+def test_every_backend_declares_its_kind():
+    import yaml
+    for p in sorted(report.BACKENDS.glob("*/*/backend.yaml")):
+        assert yaml.safe_load(p.read_text()).get("kind") in ("web_server", "framework"), p
 
 
 def test_variant_names_are_distinct():

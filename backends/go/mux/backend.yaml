@@ -1,6 +1,7 @@
 name: go mux
 language: go
 framework: gorilla/mux
+kind: web_server
 version: "1.8.1"
 runtime: go 1.27
 variants:

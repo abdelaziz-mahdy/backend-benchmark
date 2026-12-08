@@ -1,6 +1,7 @@
 name: spring boot
 language: java
 framework: spring-boot
+kind: framework
 version: "4.1.1"
 runtime: java 25
 variants:
