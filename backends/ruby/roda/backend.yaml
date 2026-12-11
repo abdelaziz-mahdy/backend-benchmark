@@ -1,0 +1,15 @@
+name: roda
+language: ruby
+framework: roda
+kind: web_server
+version: "3.110.0"
+runtime: ruby 4.0.10 (YJIT)
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Puma 8.2 cluster mode (preload_app!), RACK_ENV=production, YJIT on"
+  concurrency: "2 worker processes (one per core) x 10 threads"
+  db_access: "pg gem 1.7, hand-written SQL, prepared statements per connection"
+  pool: "connection_pool of 10 per worker, 20 in total"

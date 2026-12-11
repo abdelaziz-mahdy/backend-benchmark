@@ -1,0 +1,49 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    connection_pool (3.0.3)
+    nio4r (2.7.5)
+    pg (1.7.1-aarch64-linux)
+    pg (1.7.1-aarch64-linux-musl)
+    pg (1.7.1-arm64-darwin)
+    pg (1.7.1-x86_64-darwin)
+    pg (1.7.1-x86_64-linux)
+    pg (1.7.1-x86_64-linux-musl)
+    puma (8.2.0)
+      nio4r (~> 2.0)
+    rack (3.2.9)
+    roda (3.110.0)
+      rack
+
+PLATFORMS
+  aarch64-linux
+  aarch64-linux-musl
+  arm64-darwin
+  x86_64-darwin
+  x86_64-linux
+  x86_64-linux-musl
+
+DEPENDENCIES
+  connection_pool (= 3.0.3)
+  pg (= 1.7.1)
+  puma (= 8.2.0)
+  roda (= 3.110.0)
+
+CHECKSUMS
+  connection_pool (3.0.3) sha256=e0f8ee3ee0039396753e06e8a2dde0ef028e40f7df29e97f57da7577c489cb5e
+  nio4r (2.7.5) sha256=6c90168e48fb5f8e768419c93abb94ba2b892a1d0602cb06eef16d8b7df1dca1
+  pg (1.7.1-aarch64-linux) sha256=0f948a6a3d9d2efe22bbcd85a41d43b7dc2e576da18f6348c014fece0fed6c5b
+  pg (1.7.1-aarch64-linux-musl) sha256=6b4c95bba9eedd44d59675406b51bc52533bdc8cdccbe2efb06266117d053993
+  pg (1.7.1-arm64-darwin) sha256=5b50373b222910a1020da446e1536c6628824b6588644dcc29e070cb245d5502
+  pg (1.7.1-x86_64-darwin) sha256=b4a1ad7059381df54bfa1d9fce9080933f2a056a0c98f954fb7fa133b8ccb4a0
+  pg (1.7.1-x86_64-linux) sha256=38fb454ea0858eb76585c93807bfc4c7660d8edca7f098cdb422368511ba5c2f
+  pg (1.7.1-x86_64-linux-musl) sha256=989fede0ee7968e1254533c7e72aead89bdf82b7e8bc0d2e437b75d82b24b968
+  puma (8.2.0) sha256=236da0618bbdfeca3e386cbe62ec186f712ec6f1227a8569a531392dcd9f8fde
+  rack (3.2.9) sha256=8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc
+  roda (3.110.0) sha256=474afda2668759c668b87de5bd6ddb996669a6fe75cca5c90c999c6abd8e7b30
+
+RUBY VERSION
+  ruby 4.0.10
+
+BUNDLED WITH
+  4.0.20

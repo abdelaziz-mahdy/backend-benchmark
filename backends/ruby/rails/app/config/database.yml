@@ -1,0 +1,13 @@
+# One pool per Puma worker, sized to its thread count: 2 workers x 10 = 20.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV.fetch("DATABASE_HOST", "db") %>
+  port: <%= ENV.fetch("DATABASE_PORT", "5432") %>
+  database: <%= ENV.fetch("DATABASE_NAME", "postgres") %>
+  username: <%= ENV.fetch("DATABASE_USER", "postgres") %>
+  password: <%= ENV.fetch("DATABASE_PASSWORD", "postgres") %>
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 10) %>
+
+production:
+  <<: *default

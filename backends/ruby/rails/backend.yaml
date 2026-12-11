@@ -1,0 +1,15 @@
+name: rails
+language: ruby
+framework: rails
+kind: framework
+version: "8.1.4.1"
+runtime: ruby 4.0.10 (YJIT)
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Rails 8.1 API mode on Puma 8.2 cluster (preload_app!), RAILS_ENV=production, YJIT on"
+  concurrency: "2 worker processes (one per core) x 10 threads"
+  db_access: "ActiveRecord model + migration (pg adapter), db:prepare before Puma starts"
+  pool: "ActiveRecord pool of 10 per worker, 20 in total"
