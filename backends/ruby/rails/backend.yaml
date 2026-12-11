@@ -13,3 +13,54 @@ implementation:
   concurrency: "2 worker processes (one per core) x 10 threads"
   db_access: "ActiveRecord model + migration (pg adapter), db:prepare before Puma starts"
   pool: "ActiveRecord pool of 10 per worker, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "the API-mode middleware stack (executor, request id, remote IP, exception pages, callbacks, Rack::Head, ConditionalGet, ETag) runs on every request"
+    source: "https://guides.rubyonrails.org/api_app.html"
+  validation:
+    status: built_in
+    note: "Active Record validations; the Note model declares none and params go straight to create!"
+    source: "https://guides.rubyonrails.org/active_record_validations.html"
+  serialization:
+    status: used
+    note: "render json: calls the model's as_json"
+    source: "https://guides.rubyonrails.org/layouts_and_rendering.html"
+  orm:
+    status: used
+    note: "Active Record model for every note query"
+    source: "https://guides.rubyonrails.org/active_record_basics.html"
+  migrations:
+    status: used
+    note: "db:prepare runs the migration before Puma starts"
+    source: "https://guides.rubyonrails.org/active_record_migrations.html"
+  dependency_injection: none
+  authentication:
+    status: built_in
+    note: "Rails 8 authentication generator and HTTP basic/token helpers"
+    source: "https://guides.rubyonrails.org/security.html#authentication"
+  permissions:
+    status: none
+    note: "Pundit and CanCanCan are third-party"
+  sessions:
+    status: built_in
+    note: "API mode leaves the session and cookie middleware out"
+    source: "https://guides.rubyonrails.org/api_app.html#using-session-middlewares"
+  admin_ui: none
+  api_docs: none
+  generated_client: none
+  background_jobs:
+    status: built_in
+    note: "Active Job (Solid Queue), not loaded here"
+    source: "https://guides.rubyonrails.org/active_job_basics.html"
+  caching:
+    status: used
+    note: "Rack::ETag hashes each 200 reply and the Active Record query cache is on per request; Rails.cache is not used"
+    source: "https://guides.rubyonrails.org/caching_with_rails.html#sql-caching"
+  realtime:
+    status: built_in
+    note: "Action Cable, not loaded here"
+    source: "https://guides.rubyonrails.org/action_cable_overview.html"

@@ -14,3 +14,52 @@ implementation:
   concurrency: "Netty event loops; blocking JDBC calls on Dispatchers.IO"
   db_access: "plain JDBC, hand-written SQL (PostgreSQL JDBC 42.7)"
   pool: "20 (HikariCP maximumPoolSize)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: built_in
+    note: "the RequestValidation plugin; the app does not install it"
+    source: "https://ktor.io/docs/server-request-validation.html"
+  serialization:
+    status: used
+    note: "the ContentNegotiation plugin with kotlinx.serialization reads and writes the @Serializable classes"
+    source: "https://ktor.io/docs/server-serialization.html"
+  orm:
+    status: none
+    note: "hand-written SQL through JDBC; Ktor's tutorials use Exposed, a separate JetBrains library"
+  migrations:
+    status: none
+    note: "CREATE TABLE IF NOT EXISTS on start"
+  dependency_injection:
+    status: built_in
+    note: "the DI plugin; the app passes the pool directly"
+    source: "https://ktor.io/docs/server-dependency-injection.html"
+  authentication:
+    status: built_in
+    note: "the Authentication plugin; not installed"
+    source: "https://ktor.io/docs/server-auth.html"
+  permissions:
+    status: built_in
+    note: "role checks in the type-safe authentication API; not used"
+    source: "https://ktor.io/docs/server-typed-auth.html#roles"
+  sessions:
+    status: built_in
+    note: "the Sessions plugin; not installed"
+    source: "https://ktor.io/docs/server-sessions.html"
+  admin_ui: none
+  api_docs:
+    status: built_in
+    note: "the OpenAPI and Swagger UI plugins; not installed"
+    source: "https://ktor.io/docs/server-openapi.html"
+  generated_client: none
+  background_jobs: none
+  caching:
+    status: none
+    note: "the CachingHeaders plugin only sets Cache-Control headers"
+  realtime:
+    status: built_in
+    note: "the WebSockets and server-sent events plugins"
+    source: "https://ktor.io/docs/server-websockets.html"

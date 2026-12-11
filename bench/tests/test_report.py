@@ -182,7 +182,7 @@ def test_without_pyyaml_the_fallback_is_skipped(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "_load_yaml", lambda path: None)
     report._manifests.clear()
     assert report.describe_backend(backends, "go-mux", {}) == {
-        "path": "go/mux", "api_style": "rest", "kind": None, "implementation": None, "implementation_from": None,
+        "path": "go/mux", "api_style": "rest", "kind": None, "features": None, "implementation": None, "implementation_from": None,
         "notes": None,
     }
     report._manifests.clear()
@@ -220,6 +220,28 @@ def test_every_backend_declares_its_kind():
     import yaml
     for p in sorted(report.BACKENDS.glob("*/*/backend.yaml")):
         assert yaml.safe_load(p.read_text()).get("kind") in ("web_server", "framework"), p
+
+
+def test_every_backend_lists_its_features():
+    import yaml
+    from benchlib import manifest
+    bad = {}
+    for p in sorted(report.BACKENDS.glob("*/*/backend.yaml")):
+        problems = manifest.feature_problems(yaml.safe_load(p.read_text()).get("features"))
+        if problems:
+            bad[str(p.relative_to(report.BACKENDS))] = problems
+    assert not bad, bad
+
+
+def test_feature_entries_normalize():
+    from benchlib import manifest
+    raw = {"routing": "used", "orm": {"status": "none", "note": "hand-written SQL"}}
+    assert manifest.normalize_features(raw) == {
+        "routing": {"status": "used", "note": None, "source": None},
+        "orm": {"status": "none", "note": "hand-written SQL", "source": None},
+    }
+    assert "orm: status 'maybe' is not one of used, built_in, none" in manifest.feature_problems(
+        {**{f: "none" for f in manifest.FEATURES}, "orm": "maybe"})
 
 
 def test_variant_names_are_distinct():

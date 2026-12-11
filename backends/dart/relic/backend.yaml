@@ -19,3 +19,33 @@ implementation:
   concurrency: "one Dart isolate per core (2, noOfIsolates)"
   db_access: "package:postgres, hand-written SQL"
   pool: "10 per isolate, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: none
+    note: "fields checked by hand in the handler"
+  serialization:
+    status: none
+    note: "jsonEncode and jsonDecode from dart:convert"
+  orm:
+    status: none
+    note: "hand-written SQL through package:postgres"
+  migrations:
+    status: none
+    note: "migration.sql run by the first /health call"
+  dependency_injection: none
+  authentication: none
+  permissions: none
+  sessions: none
+  admin_ui: none
+  api_docs: none
+  generated_client: none
+  background_jobs: none
+  caching: none
+  realtime:
+    status: built_in
+    note: "a handler can upgrade the connection to a WebSocket"
+    source: "https://docs.dartrelic.dev/reference/handlers"

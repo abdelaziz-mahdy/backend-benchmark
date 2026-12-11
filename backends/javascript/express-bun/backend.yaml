@@ -13,3 +13,35 @@ implementation:
   concurrency: "node:cluster, one worker process per core (2)"
   db_access: "pg (node-postgres), hand-written SQL"
   pool: "10 per worker, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: none
+    note: "fields read from req.body with no checks"
+  serialization:
+    status: none
+    note: "express.json() parses bodies and res.json calls JSON.stringify; no schemas"
+  orm:
+    status: none
+    note: "hand-written SQL through pg"
+  migrations:
+    status: none
+    note: "migration.sql (CREATE TABLE IF NOT EXISTS) runs on each /health check"
+  dependency_injection: none
+  authentication:
+    status: none
+    note: "Express's docs point to Passport, a third-party library"
+  permissions: none
+  sessions:
+    status: built_in
+    note: "express-session and cookie-session are maintained by the Express team; not added here"
+    source: "https://expressjs.com/en/resources/middleware/session.html"
+  admin_ui: none
+  api_docs: none
+  generated_client: none
+  background_jobs: none
+  caching: none
+  realtime: none

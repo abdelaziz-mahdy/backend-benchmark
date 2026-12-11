@@ -14,3 +14,56 @@ implementation:
   concurrency: "asyncio event loop per worker, async views"
   db_access: "Django ORM async API (psycopg 3) through PgBouncer"
   pool: "no app-side pool; PgBouncer transaction mode, 50 server connections"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "URLconf; CommonMiddleware is the only middleware in settings.py"
+  validation:
+    status: built_in
+    note: "Django forms are not used; the view reads the JSON body by hand"
+    source: "https://docs.djangoproject.com/en/6.1/ref/forms/validation/"
+  serialization:
+    status: built_in
+    note: "Django's serializers are not used; views build dicts and JsonResponse calls json.dumps"
+    source: "https://docs.djangoproject.com/en/6.1/topics/serialization/"
+  orm:
+    status: used
+    note: "Django ORM async API (acreate, afirst, async for); Django runs these queries in a thread via sync_to_async"
+    source: "https://docs.djangoproject.com/en/6.1/topics/db/queries/"
+  migrations:
+    status: used
+    note: "manage.py migrate runs at container start"
+    source: "https://docs.djangoproject.com/en/6.1/topics/migrations/"
+  dependency_injection: none
+  authentication:
+    status: built_in
+    note: "django.contrib.auth is not in INSTALLED_APPS"
+    source: "https://docs.djangoproject.com/en/6.1/topics/auth/"
+  permissions:
+    status: built_in
+    note: "part of django.contrib.auth, not installed here"
+    source: "https://docs.djangoproject.com/en/6.1/topics/auth/default/#permissions-and-authorization"
+  sessions:
+    status: built_in
+    note: "SessionMiddleware is not in MIDDLEWARE"
+    source: "https://docs.djangoproject.com/en/6.1/topics/http/sessions/"
+  admin_ui:
+    status: built_in
+    note: "django.contrib.admin is not installed"
+    source: "https://docs.djangoproject.com/en/6.1/ref/contrib/admin/"
+  api_docs: none
+  generated_client: none
+  background_jobs:
+    status: built_in
+    note: "the Tasks framework (Django 6.0+) defines and queues tasks; a production worker backend is third-party"
+    source: "https://docs.djangoproject.com/en/6.1/topics/tasks/"
+  caching:
+    status: built_in
+    note: "the cache framework is not used by any view"
+    source: "https://docs.djangoproject.com/en/6.1/topics/cache/"
+  realtime:
+    status: none
+    note: "WebSockets need Django Channels, a separate project"

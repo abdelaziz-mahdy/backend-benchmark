@@ -14,3 +14,36 @@ implementation:
   concurrency: "tokio multi-thread runtime, one worker thread per core (2)"
   db_access: "tokio-postgres, hand-written SQL"
   pool: "20 (deadpool-postgres)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: none
+    note: "serde only checks the JSON shape; no field rules"
+  serialization:
+    status: used
+    note: "Json and Query extractors and Json responses, over serde"
+    source: "https://docs.rs/axum/latest/axum/struct.Json.html"
+  orm:
+    status: none
+    note: "hand-written SQL through tokio-postgres"
+  migrations:
+    status: none
+    note: "CREATE TABLE IF NOT EXISTS on each /health call"
+  dependency_injection:
+    status: none
+    note: "the pool is shared router state (State extractor), not a DI container"
+  authentication: none
+  permissions: none
+  sessions: none
+  admin_ui: none
+  api_docs: none
+  generated_client: none
+  background_jobs: none
+  caching: none
+  realtime:
+    status: built_in
+    note: "WebSockets (ws feature) and server-sent events"
+    source: "https://docs.rs/axum/latest/axum/extract/ws/index.html"

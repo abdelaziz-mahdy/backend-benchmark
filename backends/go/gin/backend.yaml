@@ -13,3 +13,44 @@ implementation:
   concurrency: "goroutine per request, Go scheduler on both cores"
   db_access: "database/sql with lib/pq, hand-written SQL"
   pool: "20 (SetMaxOpenConns / SetMaxIdleConns)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "gin.New() plus the Recovery middleware; no request logger"
+  validation:
+    status: used
+    note: "ShouldBindJSON checks the binding:\"required\" tags with go-playground/validator"
+    source: "https://gin-gonic.com/en/docs/binding/binding-and-validation/"
+  serialization:
+    status: used
+    note: "ShouldBindJSON and c.JSON, over encoding/json"
+    source: "https://gin-gonic.com/en/docs/rendering/rendering/"
+  orm:
+    status: none
+    note: "hand-written SQL through database/sql"
+  migrations:
+    status: none
+    note: "CREATE TABLE IF NOT EXISTS on the first /health call"
+  dependency_injection:
+    status: none
+    note: "the docs show closure and struct patterns, not a container"
+  authentication:
+    status: built_in
+    note: "gin.BasicAuth middleware"
+    source: "https://gin-gonic.com/en/docs/middleware/using-basicauth-middleware/"
+  permissions: none
+  sessions:
+    status: built_in
+    note: "gin-contrib/sessions middleware"
+    source: "https://gin-gonic.com/en/docs/middleware/session-management/"
+  admin_ui: none
+  api_docs: none
+  generated_client: none
+  background_jobs: none
+  caching: none
+  realtime:
+    status: none
+    note: "the docs use the third-party gorilla/websocket"

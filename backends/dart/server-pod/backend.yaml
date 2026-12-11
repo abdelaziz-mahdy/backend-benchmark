@@ -26,3 +26,63 @@ implementation:
   concurrency: "one Dart isolate, single-threaded event loop (uses one core)"
   db_access: "Serverpod ORM over its own Postgres driver"
   pool: "20 (database.maxConnectionCount)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "POST /note/<method> is dispatched to the generated endpoint method"
+  validation:
+    status: none
+    note: "the generated code rejects missing or mistyped arguments; any other rule is your own code"
+  serialization:
+    status: used
+    note: "Note and the call arguments are read and written by code generated from note.spy.yaml"
+    source: "https://docs.serverpod.dev/concepts/data-and-the-database/models"
+  orm:
+    status: used
+    note: "Note.db.insertRow, find and findById, generated from the model"
+    source: "https://docs.serverpod.dev/concepts/data-and-the-database/database/crud"
+  migrations:
+    status: used
+    note: "Serverpod migrations applied at start (--apply-migrations)"
+    source: "https://docs.serverpod.dev/concepts/data-and-the-database/database/migrations"
+  dependency_injection:
+    status: none
+    note: "endpoints reach the database, cache and logs through the Session passed to each call"
+  authentication:
+    status: built_in
+    note: "the serverpod_auth_idp module; every call still runs the endpoint's login and scope check, which passes at once as this endpoint requires neither"
+    source: "https://docs.serverpod.dev/concepts/authentication/setup"
+  permissions:
+    status: built_in
+    note: "scopes per endpoint (requiredScopes); none are set here"
+    source: "https://docs.serverpod.dev/concepts/authentication/basics#authorization-on-endpoints"
+  sessions:
+    status: built_in
+    note: "user sessions come from the auth module's server-side sessions; the Session object each call gets is a request context, not a user session"
+    source: "https://docs.serverpod.dev/concepts/authentication/token-managers/server-side-sessions-token-manager"
+  admin_ui:
+    status: built_in
+    note: "Serverpod Insights, a desktop app for logs, health and the database; its server (port 8081) starts but gets no traffic in the run"
+    source: "https://docs.serverpod.dev/tools/insights"
+  api_docs:
+    status: none
+    note: "no OpenAPI output; the generated client is the typed interface"
+  generated_client:
+    status: built_in
+    note: "serverpod generate writes a typed Dart client; k6 posts the RPC JSON directly"
+    source: "https://docs.serverpod.dev/concepts/endpoints-and-apis"
+  background_jobs:
+    status: built_in
+    note: "future calls; their scanner polls the database every 5 s in the background, though the app schedules none"
+    source: "https://docs.serverpod.dev/concepts/scheduling/overview"
+  caching:
+    status: built_in
+    note: "session.caches, in memory or in Redis"
+    source: "https://docs.serverpod.dev/concepts/endpoints-and-apis/caching"
+  realtime:
+    status: built_in
+    note: "streaming endpoint methods over a WebSocket"
+    source: "https://docs.serverpod.dev/concepts/endpoints-and-apis/streaming"

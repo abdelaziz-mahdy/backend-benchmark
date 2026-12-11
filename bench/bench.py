@@ -325,6 +325,7 @@ def main():
             language=item.manifest.get("language"),
             framework=item.manifest.get("framework"),
             kind=item.manifest.get("kind"),
+            features=manifest.normalize_features(item.manifest.get("features")) or None,
             version=item.version,
             # True for an older release benchmarked for the version history.
             history=bool(item.history_version),

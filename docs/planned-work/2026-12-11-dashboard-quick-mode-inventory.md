@@ -25,6 +25,7 @@ rate, a burst and a recovery time instead of a ladder of steps.
 | What to show (Measure picker: replies a second, most at any speed, median, p99, processor, memory, bytes) | change: "Replies a second" becomes the sustained rate; "Most at any speed" becomes the probe peak; add **Burst** (what got through and p99) and **Recovery** (seconds) |
 | (new) Language filter | add: chips per language, so "all Rust" or "web servers in Python" is one tap |
 | More about <name>, Find a framework, Compare frameworks, See all results | keep |
+| (new) "Does more per request" marker | add: rows whose request path runs features beyond routing and JSON (ORM, validation, auth, permissions, sessions) get a short marker naming them |
 
 ## Find a framework (`/one/<key>`)
 
@@ -32,6 +33,7 @@ rate, a burst and a recovery time instead of a ladder of steps.
 |---|---|
 | Framework picker | keep; group by language, mark web server / framework |
 | Implementation card (server, concurrency, DB access, pool; code links) | keep |
+| (new) Features table | add: the 15 features from `backend.yaml` `features:`, each marked used here / built in / not included, with its note and docs link |
 | Step charts (load vs replies, load vs p99) | change: for quick runs, one chart of the phases: probe peak, sustained (pass/fail), fallback, burst, with p99 per phase |
 | CPU / memory over time charts | keep (time axis marked by phase) |
 | History chart per test | keep (per method) |
@@ -54,6 +56,7 @@ rate, a burst and a recovery time instead of a ladder of steps.
 | Race replay animation | change: replay the phases (probe, hold, burst) instead of the ladder; or drop if it no longer reads well. Your call. |
 | Step charts side by side | change: phase charts side by side |
 | Show over time (CPU, memory) | keep |
+| (new) Features side by side | add: one row per feature, so the trade-off sits next to the numbers |
 
 ## History (`/history`)
 

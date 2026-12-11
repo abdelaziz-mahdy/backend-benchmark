@@ -13,3 +13,47 @@ implementation:
   concurrency: "node:cluster, one Bun.serve worker per core (2), reusePort"
   db_access: "pg (node-postgres), hand-written SQL"
   pool: "10 per worker, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: built_in
+    note: "hono/validator ships in the package; the POST body is read with c.req.json() and not checked"
+    source: "https://hono.dev/docs/guides/validation"
+  serialization:
+    status: none
+    note: "c.json calls JSON.stringify; no schemas"
+  orm:
+    status: none
+    note: "hand-written SQL through pg"
+  migrations:
+    status: none
+    note: "migration.sql (CREATE TABLE IF NOT EXISTS) runs once in the primary before forking"
+  dependency_injection: none
+  authentication:
+    status: built_in
+    note: "built-in Basic, Bearer, JWT and JWK middleware; not used"
+    source: "https://hono.dev/docs/middleware/builtin/jwt"
+  permissions: none
+  sessions:
+    status: none
+    note: "only a cookie helper is built in"
+  admin_ui: none
+  api_docs:
+    status: none
+    note: "OpenAPI comes from @hono/zod-openapi, which Hono lists as third-party middleware"
+  generated_client:
+    status: built_in
+    note: "the hc RPC client is typed from the server's routes (TypeScript); not used"
+    source: "https://hono.dev/docs/guides/rpc"
+  background_jobs: none
+  caching:
+    status: built_in
+    note: "the Cache middleware needs the Web Cache API (Cloudflare Workers, Deno), so not on Bun"
+    source: "https://hono.dev/docs/middleware/builtin/cache"
+  realtime:
+    status: built_in
+    note: "WebSocket helper (Bun adapter included) and SSE streaming helper; not used"
+    source: "https://hono.dev/docs/helpers/websocket"

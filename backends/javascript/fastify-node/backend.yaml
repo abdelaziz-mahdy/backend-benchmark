@@ -13,3 +13,55 @@ implementation:
   concurrency: "node:cluster, one worker process per core (2)"
   db_access: "pg (node-postgres), hand-written SQL"
   pool: "10 per worker, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: built_in
+    note: "Fastify validates with JSON Schema (Ajv), but no route here has a body or querystring schema"
+    source: "https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/"
+  serialization:
+    status: used
+    note: "response schemas compile fast-json-stringify serializers for every JSON reply"
+    source: "https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/"
+  orm:
+    status: none
+    note: "hand-written SQL through pg"
+  migrations:
+    status: none
+    note: "migration.sql (CREATE TABLE IF NOT EXISTS) runs once in the primary before forking"
+  dependency_injection:
+    status: built_in
+    note: "the @fastify/awilix core plugin wraps the third-party awilix container; not used"
+    source: "https://github.com/fastify/fastify-awilix"
+  authentication:
+    status: built_in
+    note: "core plugins @fastify/jwt, @fastify/basic-auth, @fastify/bearer-auth; not used"
+    source: "https://github.com/fastify/fastify-jwt"
+  permissions:
+    status: none
+    note: "@fastify/auth only chains auth checks; roles are your own code"
+  sessions:
+    status: built_in
+    note: "core plugin @fastify/session; not used"
+    source: "https://github.com/fastify/session"
+  admin_ui: none
+  api_docs:
+    status: built_in
+    note: "core plugin @fastify/swagger builds OpenAPI from route schemas; not registered"
+    source: "https://github.com/fastify/fastify-swagger"
+  generated_client: none
+  background_jobs:
+    status: built_in
+    note: "core plugin @fastify/schedule runs periodic in-process jobs; no queue"
+    source: "https://github.com/fastify/fastify-schedule"
+  caching:
+    status: built_in
+    note: "core plugin @fastify/caching; not used"
+    source: "https://github.com/fastify/fastify-caching"
+  realtime:
+    status: built_in
+    note: "core plugin @fastify/websocket; not used"
+    source: "https://github.com/fastify/fastify-websocket"

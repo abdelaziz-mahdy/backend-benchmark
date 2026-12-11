@@ -14,3 +14,41 @@ implementation:
   concurrency: "one Dart isolate per core (2), shared port via custom entrypoint"
   db_access: "package:postgres, hand-written SQL"
   pool: "10 per isolate, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "file-based routes under routes/"
+  validation:
+    status: none
+    note: "fields checked by hand in the handler"
+  serialization:
+    status: none
+    note: "Response.json and request.json() only wrap jsonEncode and jsonDecode from dart:convert"
+  orm:
+    status: none
+    note: "hand-written SQL through package:postgres"
+  migrations:
+    status: none
+    note: "CREATE TABLE IF NOT EXISTS run by the first /health call"
+  dependency_injection:
+    status: built_in
+    note: "provider middleware; the app uses a top-level pool instead"
+    source: "https://dart-frog.dev/basics/dependency-injection"
+  authentication:
+    status: built_in
+    note: "the dart_frog_auth package (basic, bearer and cookie)"
+    source: "https://dart-frog.dev/advanced/authentication"
+  permissions: none
+  sessions: none
+  admin_ui: none
+  api_docs: none
+  generated_client: none
+  background_jobs: none
+  caching: none
+  realtime:
+    status: built_in
+    note: "the dart_frog_web_socket package"
+    source: "https://dart-frog.dev/advanced/web-sockets"

@@ -13,3 +13,54 @@ implementation:
   concurrency: "NIO event loop group of 2 threads (from BENCH_CPUS), Swift async route handlers"
   db_access: "Fluent 4 model + migration (FluentPostgresDriver 2.14), autoMigrate before serving"
   pool: "10 per event loop, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "Vapor's default RouteLoggingMiddleware (info, filtered out at warning) and ErrorMiddleware run on every request"
+    source: "https://docs.vapor.codes/advanced/middleware/"
+  validation:
+    status: built_in
+    note: "Validatable; NoteInput does not use it"
+    source: "https://docs.vapor.codes/basics/validation/"
+  serialization:
+    status: used
+    note: "Content (Codable) decoding and encoding"
+    source: "https://docs.vapor.codes/basics/content/"
+  orm:
+    status: used
+    note: "Fluent model for every note query"
+    source: "https://docs.vapor.codes/fluent/overview/"
+  migrations:
+    status: used
+    note: "Fluent migration through autoMigrate before serving"
+    source: "https://docs.vapor.codes/fluent/migration/"
+  dependency_injection:
+    status: none
+    note: "services are extensions on Application and Request, not a container"
+  authentication:
+    status: built_in
+    note: "authenticators for basic, bearer and session; JWT package"
+    source: "https://docs.vapor.codes/security/authentication/"
+  permissions: none
+  sessions:
+    status: built_in
+    note: "SessionsMiddleware"
+    source: "https://docs.vapor.codes/advanced/sessions/"
+  admin_ui: none
+  api_docs: none
+  generated_client: none
+  background_jobs:
+    status: built_in
+    note: "Vapor Queues"
+    source: "https://docs.vapor.codes/advanced/queues/"
+  caching:
+    status: built_in
+    note: "app.cache with an in-memory driver; in the API, not the guides"
+    source: "https://github.com/vapor/vapor/blob/main/Sources/Vapor/Cache/Cache.swift"
+  realtime:
+    status: built_in
+    note: "WebSockets"
+    source: "https://docs.vapor.codes/advanced/websockets/"

@@ -13,3 +13,42 @@ implementation:
   concurrency: "one BEAM VM, 2 schedulers (+S 2:2), a lightweight process per connection"
   db_access: "Postgrex 0.23, hand-written SQL, named prepared statements cached per connection"
   pool: "20 (Postgrex pool_size)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "Plug.Router with the match, Plug.Parsers and dispatch plugs"
+    source: "https://hexdocs.pm/plug/Plug.Router.html"
+  validation:
+    status: none
+    note: "fields checked by pattern matching in the route"
+  serialization:
+    status: none
+    note: "Plug.Parsers decodes bodies into plain maps (with Jason); replies are encoded with Jason by hand"
+  orm:
+    status: none
+    note: "hand-written SQL through Postgrex"
+  migrations:
+    status: none
+    note: "CREATE TABLE IF NOT EXISTS before the server starts"
+  dependency_injection: none
+  authentication:
+    status: built_in
+    note: "Plug.BasicAuth"
+    source: "https://hexdocs.pm/plug/Plug.BasicAuth.html"
+  permissions: none
+  sessions:
+    status: built_in
+    note: "Plug.Session with a cookie store"
+    source: "https://hexdocs.pm/plug/Plug.Session.html"
+  admin_ui: none
+  api_docs: none
+  generated_client: none
+  background_jobs: none
+  caching: none
+  realtime:
+    status: built_in
+    note: "Bandit serves WebSocket upgrades through WebSock"
+    source: "https://hexdocs.pm/bandit/Bandit.html"

@@ -13,3 +13,57 @@ implementation:
   concurrency: "asyncio event loop per worker, async handlers"
   db_access: "asyncpg, hand-written SQL"
   pool: "10 per worker, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: used
+    note: "msgspec decodes and checks the POST body; query and path params are parsed as int"
+    source: "https://docs.litestar.dev/latest/usage/requests.html"
+  serialization:
+    status: used
+    note: "returned msgspec Structs are encoded by Litestar"
+    source: "https://docs.litestar.dev/latest/usage/responses.html#json-responses"
+  orm:
+    status: built_in
+    note: "SQLAlchemy plugin (Advanced Alchemy) is not used; hand-written SQL through asyncpg"
+    source: "https://docs.litestar.dev/latest/usage/databases/sqlalchemy/index.html"
+  migrations:
+    status: none
+    note: "CREATE TABLE IF NOT EXISTS runs from the first /health check"
+  dependency_injection:
+    status: built_in
+    note: "Provide() dependencies are not used; the pool is a module global"
+    source: "https://docs.litestar.dev/latest/usage/dependency-injection.html"
+  authentication:
+    status: built_in
+    note: "session and JWT security backends; not used"
+    source: "https://docs.litestar.dev/latest/usage/security/security-backends.html"
+  permissions:
+    status: built_in
+    note: "guards; none on these routes"
+    source: "https://docs.litestar.dev/latest/usage/security/guards.html"
+  sessions:
+    status: built_in
+    note: "client- and server-side session middleware; not added"
+    source: "https://docs.litestar.dev/latest/usage/middleware/builtin-middleware.html#session-middleware"
+  admin_ui: none
+  api_docs:
+    status: built_in
+    note: "OpenAPI schema and UI served under /schema by default; the benchmark never requests it"
+    source: "https://docs.litestar.dev/latest/usage/openapi/index.html"
+  generated_client: none
+  background_jobs:
+    status: built_in
+    note: "background tasks run after the reply in the same process; no queue"
+    source: "https://docs.litestar.dev/latest/usage/responses.html#background-tasks"
+  caching:
+    status: built_in
+    note: "response caching backed by stores; not used"
+    source: "https://docs.litestar.dev/latest/usage/caching.html"
+  realtime:
+    status: built_in
+    note: "WebSockets, channels and server-sent events; not used"
+    source: "https://docs.litestar.dev/latest/usage/websockets.html"

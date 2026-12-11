@@ -13,3 +13,30 @@ implementation:
   concurrency: "goroutine per request, Go scheduler on both cores"
   db_access: "database/sql with lib/pq, hand-written SQL"
   pool: "20 (SetMaxOpenConns / SetMaxIdleConns)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: none
+    note: "fields checked by hand in the handler"
+  serialization:
+    status: none
+    note: "encoding/json from the standard library"
+  orm:
+    status: none
+    note: "hand-written SQL through database/sql"
+  migrations:
+    status: none
+    note: "CREATE TABLE IF NOT EXISTS on start"
+  dependency_injection: none
+  authentication: none
+  permissions: none
+  sessions: none
+  admin_ui: none
+  api_docs: none
+  generated_client: none
+  background_jobs: none
+  caching: none
+  realtime: none

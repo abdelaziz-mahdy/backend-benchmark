@@ -13,3 +13,55 @@ implementation:
   concurrency: "asyncio event loop per worker, async endpoints"
   db_access: "SQLAlchemy 2 async with asyncpg"
   pool: "10 per worker, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: used
+    note: "Pydantic checks the POST body and the int query and path params"
+    source: "https://fastapi.tiangolo.com/tutorial/body/"
+  serialization:
+    status: used
+    note: "response_model runs every notes reply through Pydantic before JSON encoding"
+    source: "https://fastapi.tiangolo.com/tutorial/response-model/"
+  orm:
+    status: none
+    note: "SQLAlchemy 2 async, a separate library (FastAPI's docs suggest SQLModel, also separate)"
+  migrations:
+    status: none
+    note: "SQLAlchemy create_all runs on each /health check; the docs point to Alembic"
+  dependency_injection:
+    status: used
+    note: "Depends(get_session) opens an SQLAlchemy session for every notes request"
+    source: "https://fastapi.tiangolo.com/tutorial/dependencies/"
+  authentication:
+    status: built_in
+    note: "fastapi.security reads OAuth2, HTTP Basic and API key credentials; checking them is your code"
+    source: "https://fastapi.tiangolo.com/tutorial/security/"
+  permissions:
+    status: built_in
+    note: "OAuth2 scopes declared with Security(); enforcing them is your code"
+    source: "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/"
+  sessions:
+    status: built_in
+    note: "Starlette's SessionMiddleware (signed cookies), which FastAPI builds on; not added"
+    source: "https://starlette.dev/middleware/#sessionmiddleware"
+  admin_ui: none
+  api_docs:
+    status: built_in
+    note: "OpenAPI with /docs is on by default; the benchmark never requests it"
+    source: "https://fastapi.tiangolo.com/tutorial/first-steps/"
+  generated_client:
+    status: none
+    note: "the docs point to third-party generators fed by /openapi.json"
+  background_jobs:
+    status: built_in
+    note: "BackgroundTasks run after the reply in the same process; no queue"
+    source: "https://fastapi.tiangolo.com/tutorial/background-tasks/"
+  caching: none
+  realtime:
+    status: built_in
+    note: "WebSocket routes; not used"
+    source: "https://fastapi.tiangolo.com/advanced/websockets/"

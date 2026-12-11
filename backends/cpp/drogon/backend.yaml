@@ -13,3 +13,47 @@ implementation:
   concurrency: "2 IO threads (setThreadNum from BENCH_CPUS), async non-blocking handlers"
   db_access: "Drogon's async Postgres DbClient (fast mode, on the IO loops), hand-written SQL"
   pool: "10 per IO thread, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "registerHandler lambdas; no filters or middleware"
+  validation:
+    status: none
+    note: "fields checked by hand in the handler"
+  serialization:
+    status: none
+    note: "getJsonObject and newHttpJsonResponse hand over untyped jsoncpp values; fields are read by hand"
+  orm:
+    status: built_in
+    note: "drogon_ctl model mappers; the app uses Drogon's DbClient with hand-written SQL"
+    source: "https://github.com/drogonframework/drogon/wiki/ENG-08-3-Database-ORM"
+  migrations:
+    status: none
+    note: "CREATE TABLE IF NOT EXISTS before the server starts"
+  dependency_injection:
+    status: built_in
+    note: "plugins: framework-created singletons with declared dependencies, fetched by getPlugin"
+    source: "https://github.com/drogonframework/drogon/wiki/ENG-10-Plugins"
+  authentication:
+    status: none
+    note: "write a filter or middleware yourself"
+  permissions: none
+  sessions:
+    status: built_in
+    note: "enableSession, off here"
+    source: "https://github.com/drogonframework/drogon/wiki/ENG-07-Session"
+  admin_ui: none
+  api_docs: none
+  generated_client: none
+  background_jobs: none
+  caching:
+    status: built_in
+    note: "async Redis client; nothing is cached here"
+    source: "https://github.com/drogonframework/drogon/wiki/ENG-18-Redis"
+  realtime:
+    status: built_in
+    note: "WebSocketController"
+    source: "https://github.com/drogonframework/drogon/wiki/ENG-04-3-Controller-WebSocketController"

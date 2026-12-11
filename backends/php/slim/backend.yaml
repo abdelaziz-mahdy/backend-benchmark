@@ -13,3 +13,39 @@ implementation:
   concurrency: "20 PHP worker threads, one blocking request each, on 2 cores"
   db_access: "PDO pgsql, hand-written SQL, native prepared statements cached per worker"
   pool: "one persistent connection per worker thread, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "Slim's routing and error middleware run on every request"
+  validation:
+    status: none
+    note: "fields checked by hand in the handler"
+  serialization:
+    status: none
+    note: "json_encode written to the PSR-7 body"
+  orm:
+    status: none
+    note: "hand-written SQL through PDO"
+  migrations:
+    status: none
+    note: "bin/migrate.php runs CREATE TABLE IF NOT EXISTS at start"
+  dependency_injection:
+    status: none
+    note: "Slim 4 accepts any PSR-11 container, such as PHP-DI; none is set here"
+  authentication: none
+  permissions: none
+  sessions: none
+  admin_ui: none
+  api_docs:
+    status: none
+    note: "Slim's cookbook uses third-party swagger-php"
+  generated_client: none
+  background_jobs: none
+  caching:
+    status: built_in
+    note: "first-party Slim-HttpCache sets HTTP cache headers only; no server-side cache"
+    source: "https://www.slimframework.com/docs/v4/"
+  realtime: none

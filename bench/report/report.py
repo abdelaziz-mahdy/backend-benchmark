@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "bench"))
 
-from benchlib import slo  # noqa: E402
+from benchlib import manifest as bench_manifest, slo  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import contributions  # noqa: E402
@@ -290,15 +290,20 @@ def describe_backend(backends_dir, key, item):
     path = backend_path_for(backends_dir, key, item)
     api_style = item.get("api_style")
     kind = item.get("kind")
-    manifest = current_manifest(backends_dir, path) if path and not (api_style and kind) else {}
+    features = item.get("features")
+    manifest = current_manifest(backends_dir, path) if path and not (api_style and kind and features) else {}
     api_style = api_style or manifest.get("api_style")
     # "web_server" or "framework"; runs before the field read it from the
     # current backend.yaml.
     kind = kind or manifest.get("kind")
+    # What the backend gives you (see benchlib/manifest.FEATURES); runs made
+    # before the field read it from the current backend.yaml.
+    features = features or bench_manifest.normalize_features(manifest.get("features")) or None
     return {
         "path": path,
         "api_style": api_style or "rest",
         "kind": kind,
+        "features": features,
         "implementation": impl,
         "implementation_from": source,
         "notes": notes_for(backends_dir, item, path),

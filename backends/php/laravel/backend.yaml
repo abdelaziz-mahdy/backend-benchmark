@@ -13,3 +13,60 @@ implementation:
   concurrency: "20 Octane workers (PHP threads), one blocking request each, on 2 cores"
   db_access: "Eloquent ORM (PDO pgsql), api route group (no session or cookies)"
   pool: "one persistent connection per worker, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "the api group adds only SubstituteBindings; Laravel's default global middleware (proxies, CORS, maintenance, post size, trim strings) runs on every request"
+    source: "https://laravel.com/php/docs/13.x/middleware"
+  validation:
+    status: used
+    note: "$request->validate checks the POST body"
+    source: "https://laravel.com/php/docs/13.x/validation"
+  serialization:
+    status: used
+    note: "Eloquent models and collections are turned into JSON by their own toArray; API Resources are not used"
+    source: "https://laravel.com/php/docs/13.x/eloquent-serialization"
+  orm:
+    status: used
+    note: "Eloquent model queries on every notes request"
+    source: "https://laravel.com/php/docs/13.x/eloquent"
+  migrations:
+    status: used
+    note: "php artisan migrate runs at container start"
+    source: "https://laravel.com/php/docs/13.x/migrations"
+  dependency_injection:
+    status: used
+    note: "the service container builds the controller and injects Request into each action"
+    source: "https://laravel.com/php/docs/13.x/container"
+  authentication:
+    status: built_in
+    note: "no auth middleware on the api routes"
+    source: "https://laravel.com/php/docs/13.x/authentication"
+  permissions:
+    status: built_in
+    note: "gates and policies; not used"
+    source: "https://laravel.com/php/docs/13.x/authorization"
+  sessions:
+    status: built_in
+    note: "the api group has no StartSession; SESSION_DRIVER=array"
+    source: "https://laravel.com/php/docs/13.x/session"
+  admin_ui:
+    status: none
+    note: "Laravel Nova is a paid first-party product, outside the framework"
+  api_docs: none
+  generated_client: none
+  background_jobs:
+    status: built_in
+    note: "queues; QUEUE_CONNECTION=sync and no jobs are dispatched"
+    source: "https://laravel.com/php/docs/13.x/queues"
+  caching:
+    status: built_in
+    note: "the cache is not used by any route; CACHE_STORE=array"
+    source: "https://laravel.com/php/docs/13.x/cache"
+  realtime:
+    status: built_in
+    note: "broadcasting with Reverb, the first-party WebSocket server; BROADCAST_CONNECTION=null"
+    source: "https://laravel.com/php/docs/13.x/broadcasting"
