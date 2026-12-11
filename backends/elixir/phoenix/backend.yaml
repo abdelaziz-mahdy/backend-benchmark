@@ -1,0 +1,15 @@
+name: phoenix
+language: elixir
+framework: phoenix
+kind: framework
+version: "1.8.18"
+runtime: elixir 1.20.5 (OTP 29.2)
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Phoenix 1.8 API-only endpoint on Bandit 1.15, mix release (MIX_ENV=prod)"
+  concurrency: "one BEAM VM, 2 schedulers (+S 2:2), a lightweight process per connection"
+  db_access: "Ecto 3.15 schema + migration (ecto_sql, Postgrex 0.23)"
+  pool: "20 (Repo pool_size)"

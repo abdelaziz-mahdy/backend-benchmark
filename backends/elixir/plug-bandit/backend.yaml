@@ -1,0 +1,15 @@
+name: plug bandit
+language: elixir
+framework: plug-bandit
+kind: web_server
+version: "1.15.0"
+runtime: elixir 1.20.5 (OTP 29.2)
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Plug.Router 1.20 on Bandit 1.15, mix release (MIX_ENV=prod)"
+  concurrency: "one BEAM VM, 2 schedulers (+S 2:2), a lightweight process per connection"
+  db_access: "Postgrex 0.23, hand-written SQL, named prepared statements cached per connection"
+  pool: "20 (Postgrex pool_size)"
