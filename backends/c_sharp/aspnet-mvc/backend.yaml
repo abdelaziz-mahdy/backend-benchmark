@@ -1,0 +1,16 @@
+name: asp.net core mvc
+language: c_sharp
+framework: aspnetcore-mvc
+kind: framework
+version: "10.0 (EF Core 10.0.12)"
+runtime: .NET 10
+variants:
+  - id: postgres
+    db: postgres
+notes: "MVC controllers ([ApiController]) and EF Core migrations; same EF Core / Npgsql versions as asp.net core minimal API."
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Kestrel, ASP.NET Core MVC controllers (Release, Production, server GC)"
+  concurrency: ".NET thread pool with async actions on both cores"
+  db_access: "EF Core 10 with Npgsql, DbContext + migrations; reads use AsNoTracking"
+  pool: "20 (Npgsql Maximum Pool Size), pooled DbContext"

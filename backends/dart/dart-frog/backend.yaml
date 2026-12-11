@@ -1,0 +1,16 @@
+name: dart frog
+language: dart
+framework: dart_frog
+kind: framework
+version: "1.2.8"
+runtime: dart 3.14
+variants:
+  - id: postgres
+    db: postgres
+notes: "dart_frog build production server, AOT-compiled; a custom entrypoint (main.dart) adds a second isolate on the shared port."
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "dart_frog build production server (dart:io via shelf), AOT-compiled"
+  concurrency: "one Dart isolate per core (2), shared port via custom entrypoint"
+  db_access: "package:postgres, hand-written SQL"
+  pool: "10 per isolate, 20 in total"

@@ -1,0 +1,10 @@
+name: dart_frog_bench
+description: Dart Frog backend for the benchmark suite.
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  dart_frog: 1.2.8
+  postgres: 3.7.1

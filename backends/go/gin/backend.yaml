@@ -1,0 +1,15 @@
+name: go gin
+language: go
+framework: gin
+kind: web_server
+version: "1.12.0"
+runtime: go 1.27
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "net/http with Gin router (release mode, no request logger)"
+  concurrency: "goroutine per request, Go scheduler on both cores"
+  db_access: "database/sql with lib/pq, hand-written SQL"
+  pool: "20 (SetMaxOpenConns / SetMaxIdleConns)"
