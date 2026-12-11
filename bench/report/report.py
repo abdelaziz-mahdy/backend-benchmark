@@ -138,7 +138,7 @@ def rep_bytes(rep_dir, steps):
 
 
 def scenario_summary(sdir, problems):
-    reps, rep_steps, rep_dirs = [], [], []
+    reps, rep_steps, rep_dirs, quicks = [], [], [], []
     for rep_dir in sorted(sdir.glob("rep-*")):
         meta_path = rep_dir / "meta.json"
         if not meta_path.exists():
@@ -159,6 +159,7 @@ def scenario_summary(sdir, problems):
         reps.append(rep)
         rep_steps.append(steps)
         rep_dirs.append(rep_dir)
+        quicks.append(meta.get("quick"))
     if not reps:
         return None
     out = slo.aggregate(reps)
@@ -168,6 +169,9 @@ def scenario_summary(sdir, problems):
     mid = slo.median_rep_index(reps)
     out["steps"] = [{k: s.get(k) for k in STEP_FIELDS} for s in rep_steps[mid]]
     out["timeseries"] = read_timeseries(rep_dirs[mid] / "timeseries.csv")
+    if quicks[mid]:
+        # Quick runs (v4-quick): capacity probe, sustained and burst phases.
+        out["quick"] = quicks[mid]
     return out
 
 

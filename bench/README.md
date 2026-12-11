@@ -7,9 +7,10 @@ otherwise `pip install pyyaml` first.
 ```bash
 bench/run.sh --list                          # discovered backends
 bench/run.sh --smoke                         # build + check every endpoint, no load
-bench/run.sh                                 # full run: every backend, scenario, 3 reps
+bench/run.sh                                 # quick run: every backend and scenario, ~8 min per variant
 bench/run.sh --only go/mux,python            # substring of backend path or key
-bench/run.sh --scenario db_read --reps 1     # subset
+bench/run.sh --scenario db_read              # subset
+bench/run.sh --mode deep                     # the step search: 3 reps, about 1.5 h per variant
 bench/run.sh --run-id <id>                   # resume / append to an existing run
 bench/run.sh --force                         # ignore results cached from earlier runs
 bench/run.sh --contributor <handle>          # optional, stored in run.json
@@ -18,6 +19,34 @@ python3 bench/report/report.py --check       # validate results/, exit 1 on prob
 ```
 
 ## What a run does
+
+### Quick mode (default, methodology v4-quick)
+
+One container per variant, seeded once (10,000 notes through the API, then
+`VACUUM ANALYZE`). Scenarios run in the order `no_db`, `db_read`, `db_mixed`,
+`db_write` (writes last, so the reads see the seeded table). Per scenario,
+about two minutes:
+
+| Phase | Load | Records |
+|---|---|---|
+| warm-up | closed loop, 256 workers, 20 s (10 s after the first scenario) | |
+| probe | closed loop, 256 workers, 20 s | peak: successful replies per second |
+| sustained | fixed rate, 80% of peak, 60 s | pass/fail against the SLO below; the headline |
+| fallback | only if sustained failed: 50% of peak, 30 s | |
+| burst | fixed rate, 2× peak, 10 s | errors, p99, what got through |
+| recovery | health path polled after the burst | seconds until it answers fast again |
+
+In a closed loop each worker sends its next request as soon as the reply
+arrives, so the rate settles at what the app can answer without stepping.
+The headline is the highest sustained rate that met the SLO, the same meaning
+the step search's result has. Output per scenario in `rep-1/`: `phases.csv`
+(every phase), `steps.csv` (the sustained phases, for the step charts),
+`timeseries.csv`, `vg-<phase>.json`, and `meta.json` with a `quick` summary.
+
+All backends (35 variants) take about 5 h. Quick and deep results are never
+compared: the report groups runs by machine and methodology.
+
+### Deep mode (`--mode deep`, methodology v3)
 
 For each backend × variant × scenario × rep:
 
