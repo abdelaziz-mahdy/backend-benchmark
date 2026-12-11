@@ -1,0 +1,15 @@
+name: nestjs
+language: javascript
+framework: nestjs
+kind: framework
+version: "12.6.3"
+runtime: node 24.21 (LTS)
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "NestJS 12 on its default Express adapter, compiled TS on Node (NODE_ENV=production)"
+  concurrency: "node:cluster, one worker process per core (2)"
+  db_access: "TypeORM 1.1 entity + repository (pg driver), migrations"
+  pool: "10 per worker, 20 in total"

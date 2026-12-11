@@ -1,0 +1,15 @@
+name: hono (bun)
+language: javascript
+framework: hono
+kind: web_server
+version: "5.0.1"
+runtime: bun 1.4.5
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Hono 5 on Bun.serve (NODE_ENV=production)"
+  concurrency: "node:cluster, one Bun.serve worker per core (2), reusePort"
+  db_access: "pg (node-postgres), hand-written SQL"
+  pool: "10 per worker, 20 in total"
