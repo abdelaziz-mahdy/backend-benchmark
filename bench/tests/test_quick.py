@@ -108,3 +108,39 @@ def test_run_scenario_stops_at_first_passing_fallback(tmp_path, monkeypatch):
     assert [c[0] for c in stack.calls] == [0, 0, 8_000, 6_500, 20_000]
     assert result["quick"]["sustained_rps"] == 6_500
     assert result["quick"]["recovery_s"] == 6.0 - recovery.SETTLE_S
+
+
+class FakeWatch:
+    def __init__(self, lost_on):
+        self.lost_on = list(lost_on)
+        self.lost = False
+
+    def reset(self):
+        self.lost = False
+
+
+def test_measure_again_when_charger_pulled(tmp_path):
+    watch = FakeWatch([True, False])
+    calls = []
+
+    rep = tmp_path / "rep-1"
+
+    def measure():
+        calls.append(1)
+        rep.mkdir(exist_ok=True)
+        (rep / "phases.csv").write_text("x")
+        watch.lost = watch.lost_on.pop(0)
+        return {"status": "ok"}
+
+    result = quick.measured_on_ac(measure, watch, rep, "db_read", wait=lambda: 0.0)
+    assert len(calls) == 2
+    assert result["power_retries"] == 1
+
+
+def test_wait_for_ac_blocks_until_mains():
+    from benchlib import power
+    states = iter([False, False, True])
+    slept = []
+    waited = power.wait_for_ac(lambda m: None, check=lambda: next(states), sleep=slept.append, settle_s=10)
+    assert slept == [power.POLL_S, 10]  # one poll on battery, then the settle
+    assert waited >= 0

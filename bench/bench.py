@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from benchlib import deep, foam_rpc, machine, manifest, quick, recovery, slo
+from benchlib import deep, foam_rpc, machine, manifest, power, quick, recovery, slo
 # Re-exported: tests and older scripts reach these through bench.
 from benchlib.deep import climb, run_rep, try_twice  # noqa: F401
 from benchlib.stack import BENCH, PORT, Stack, log, vacuum_db, wait_healthy  # noqa: F401
@@ -408,7 +408,14 @@ def main():
                     best, best_from = 0, None
                 else:
                     best, best_from = earlier_best(run_meta, item.key, scenario)
-                result = deep.run_rep(stack, item, scenario, steps, rep_dir, digest, cpus["k6_cores"], best, best_from)
+                watch = power.PowerWatch().start()
+                try:
+                    result = quick.measured_on_ac(
+                        lambda: deep.run_rep(stack, item, scenario, steps, rep_dir, digest, cpus["k6_cores"],
+                                             best, best_from),
+                        watch, rep_dir, f"{scenario} rep {rep}")
+                finally:
+                    watch.stop()
                 result["ladder_from"] = {"rate": best, "source": best_from} if best else None
                 finish(rep_dir, result)
                 entry["scenarios"][scenario].update(status="running")

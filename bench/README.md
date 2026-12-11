@@ -44,7 +44,12 @@ the step search's result has. Output per scenario in `rep-1/`: `phases.csv`
 `timeseries.csv`, the load generator's summaries (`vg-<rate>.json` for fixed rates,
 `vg-warmup.json` and `vg-probe.json` for the closed loops), and `meta.json` with a `quick` summary.
 
-All backends (35 variants) take about 5 h. Quick and deep results are never
+On a laptop the runner only measures on mains power: before each scenario
+it waits for the charger, and a scenario during which the charger was pulled,
+even for a moment, is thrown away and measured again (`power_retries` in its
+`meta.json`). Deep mode does the same per rep.
+
+All backends (38 variants) take about 5.5 h. Quick and deep results are never
 compared: the report groups runs by machine and methodology.
 
 ### Deep mode (`--mode deep`, methodology v3)

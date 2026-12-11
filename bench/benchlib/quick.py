@@ -19,9 +19,10 @@ request as soon as a reply arrives, so the rate settles at what the app can
 answer (the method `hotpath ab` uses, noise about 2%). The fixed-rate phases
 then check that rate holds under the SLO and what a burst above it does.
 """
+import shutil
 import time
 
-from . import recovery, slo
+from . import power, recovery, slo
 from .stack import (PROJECT, health_probe, log, needs_seed, read_summary, start, usage_fields,
                     wait_healthy, write_csv, write_timeseries)
 from .stats import Sampler
@@ -115,17 +116,41 @@ def run_variant(stack, item, scenarios, run_dir, digest, k6_cores, on_done=lambd
         return results
     sampler = Sampler(PROJECT)
     sampler.start()
+    watch = power.PowerWatch().start()
     results = {}
     try:
         for i, scenario in enumerate(scenarios):
             rep_dir = run_dir / item.key / scenario / "rep-1"
-            results[scenario] = run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler,
-                                             FIRST_WARMUP_S if i == 0 else WARMUP_S)
+            results[scenario] = measured_on_ac(
+                lambda: run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler,
+                                     FIRST_WARMUP_S if i == 0 else WARMUP_S),
+                watch, rep_dir, scenario)
             on_done(scenario, results[scenario])
     finally:
+        watch.stop()
         sampler.stop()
         stack.down()
     return results
+
+
+def measured_on_ac(measure, watch, rep_dir, what, wait=None):
+    """Run measure() on mains power. If the charger was pulled at any moment
+    while it ran, discard what it wrote and measure again once the charger
+    is back. The result records how many tries were thrown away."""
+    wait = wait or (lambda: power.wait_for_ac(log))
+    thrown = 0
+    while True:
+        wait()
+        watch.reset()
+        result = measure()
+        if not watch.lost:
+            break
+        thrown += 1
+        log(f"    the charger was pulled during {what}; measuring it again")
+        shutil.rmtree(rep_dir, ignore_errors=True)
+    if thrown:
+        result["power_retries"] = thrown
+    return result
 
 
 def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s):
