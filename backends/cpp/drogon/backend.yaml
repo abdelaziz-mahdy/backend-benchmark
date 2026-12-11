@@ -1,0 +1,15 @@
+name: cpp drogon
+language: cpp
+framework: drogon
+kind: web_server
+version: "1.9.14"
+runtime: g++ 14 (C++17, Release)
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Drogon 1.9 HTTP server (CMake Release build)"
+  concurrency: "2 IO threads (setThreadNum from BENCH_CPUS), async non-blocking handlers"
+  db_access: "Drogon's async Postgres DbClient (fast mode, on the IO loops), hand-written SQL"
+  pool: "10 per IO thread, 20 in total"

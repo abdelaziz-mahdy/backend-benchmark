@@ -1,0 +1,15 @@
+name: swift hummingbird
+language: swift
+framework: hummingbird
+kind: web_server
+version: "2.29.0"
+runtime: swift 6.4.3
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Hummingbird 2 HTTP/1.1 server on SwiftNIO (swift build -c release, static stdlib)"
+  concurrency: "NIO event loop group of 2 threads (from BENCH_CPUS), Swift async handlers"
+  db_access: "PostgresNIO 1.33 PostgresClient, hand-written SQL"
+  pool: "20 (PostgresClient maximumConnections)"

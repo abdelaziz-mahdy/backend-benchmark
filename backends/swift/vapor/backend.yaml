@@ -1,0 +1,15 @@
+name: swift vapor
+language: swift
+framework: vapor
+kind: framework
+version: "4.122.4"
+runtime: swift 6.4.3
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Vapor 4 HTTP server on SwiftNIO (swift build -c release, static stdlib), --env production, log level warning"
+  concurrency: "NIO event loop group of 2 threads (from BENCH_CPUS), Swift async route handlers"
+  db_access: "Fluent 4 model + migration (FluentPostgresDriver 2.14), autoMigrate before serving"
+  pool: "10 per event loop, 20 in total"
