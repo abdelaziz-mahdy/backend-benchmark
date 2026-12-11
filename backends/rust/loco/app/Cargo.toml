@@ -1,0 +1,30 @@
+[workspace]
+
+[package]
+name = "loco_app"
+version = "0.1.0"
+edition = "2021"
+publish = false
+default-run = "loco_app-cli"
+
+[workspace.dependencies]
+loco-rs = { version = "1.4.0", default-features = false }
+
+[dependencies]
+loco-rs = { workspace = true, features = ["cli", "with-db", "db-postgres"] }
+migration = { path = "migration" }
+sea-orm = { version = "2.0.4", features = ["sqlx-postgres", "runtime-tokio-rustls", "macros"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1" }
+tokio = { version = "1.45", default-features = false, features = ["rt-multi-thread"] }
+async-trait = { version = "0.1" }
+axum = { version = "0.8" }
+chrono = { version = "0.4" }
+
+[[bin]]
+name = "loco_app-cli"
+path = "src/bin/main.rs"
+
+[profile.release]
+codegen-units = 1
+lto = true

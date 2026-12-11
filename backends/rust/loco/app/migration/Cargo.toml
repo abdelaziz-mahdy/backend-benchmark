@@ -1,0 +1,18 @@
+[package]
+name = "migration"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "migration"
+path = "src/lib.rs"
+
+[dependencies]
+loco-rs = { workspace = true }
+async-trait = { version = "0.1" }
+
+[dependencies.sea-orm-migration]
+version = "2.0.4"
+default-features = false
+features = ["runtime-tokio-rustls", "sqlx-postgres"]

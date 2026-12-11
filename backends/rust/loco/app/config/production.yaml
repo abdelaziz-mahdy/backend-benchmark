@@ -1,0 +1,33 @@
+# Loco production configuration, based on the `loco new` starter's
+# config/production.yaml. Database settings come from the benchmark's
+# DATABASE_* variables.
+
+logger:
+  enable: true
+  pretty_backtrace: false
+  # `info` logs boot and errors only: the request logger middleware emits its
+  # per-request events at debug level.
+  level: <%= get_env(name="LOG_LEVEL", default="info") %>
+  format: json
+
+server:
+  port: <%= get_env(name="PORT", default="8000") %>
+  binding: <%= get_env(name="BINDING", default="0.0.0.0") %>
+  host: <%= get_env(name="HOST", default="http://localhost:8000") %>
+  middlewares:
+
+# No background jobs are defined; the starter's in-process mode needs no queue.
+workers:
+  mode: BackgroundAsync
+
+database:
+  uri: postgres://<%= get_env(name="DATABASE_USER", default="postgres") %>:<%= get_env(name="DATABASE_PASSWORD", default="postgres") %>@<%= get_env(name="DATABASE_HOST", default="db") %>:<%= get_env(name="DATABASE_PORT", default="5432") %>/<%= get_env(name="DATABASE_NAME", default="postgres") %>
+  enable_logging: false
+  connect_timeout: <%= get_env(name="DB_CONNECT_TIMEOUT", default="500") %>
+  idle_timeout: <%= get_env(name="DB_IDLE_TIMEOUT", default="500") %>
+  min_connections: <%= get_env(name="DB_MIN_CONNECTIONS", default="1") %>
+  max_connections: <%= get_env(name="DB_MAX_CONNECTIONS", default="20") %>
+  # One process runs the migrations once at boot, before the server binds.
+  auto_migrate: true
+  dangerously_truncate: false
+  dangerously_recreate: false

@@ -1,0 +1,16 @@
+name: rust loco
+language: rust
+framework: loco
+kind: framework
+version: "1.4.0"
+runtime: rust 1.99
+variants:
+  - id: postgres
+    db: postgres
+notes: "Loco starter layout: SeaORM 2 entity, Loco migration run at boot (auto_migrate), Loco controllers and default middleware stack."
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Loco 1.4 `start` on axum 0.8 (release build, LTO, production environment)"
+  concurrency: "one process, tokio multi-thread runtime, one worker thread per core (2)"
+  db_access: "SeaORM 2.0 entities over sqlx-postgres, Loco migrations"
+  pool: "20 (database.max_connections)"

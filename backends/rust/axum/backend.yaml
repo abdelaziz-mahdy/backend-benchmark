@@ -1,0 +1,16 @@
+name: rust axum
+language: rust
+framework: axum
+kind: web_server
+version: "0.8.9"
+runtime: rust 1.99
+variants:
+  - id: postgres
+    db: postgres
+notes: "Same DB stack, pool and SQL as rust actix-web; only the HTTP layer differs."
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "axum 0.8 on hyper via axum::serve (release build, LTO)"
+  concurrency: "tokio multi-thread runtime, one worker thread per core (2)"
+  db_access: "tokio-postgres, hand-written SQL"
+  pool: "20 (deadpool-postgres)"
