@@ -1,0 +1,16 @@
+name: ktor
+language: kotlin
+framework: ktor
+kind: web_server
+version: "3.6.2"
+runtime: kotlin 2.5 on java 25
+variants:
+  - id: postgres
+    db: postgres
+notes: "fat jar (buildFatJar); same JDK (Temurin 25) and JVM flags as spring-boot"
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Ktor 3.6 on the Netty engine, coroutine handlers, kotlinx.serialization"
+  concurrency: "Netty event loops; blocking JDBC calls on Dispatchers.IO"
+  db_access: "plain JDBC, hand-written SQL (PostgreSQL JDBC 42.7)"
+  pool: "20 (HikariCP maximumPoolSize)"

@@ -1,0 +1,16 @@
+name: javalin
+language: java
+framework: javalin
+kind: web_server
+version: "7.3.0"
+runtime: java 25
+variants:
+  - id: postgres
+    db: postgres
+notes: "same JDK (Temurin 25) and JVM flags as spring-boot; fat jar"
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Javalin 7.3 on embedded Jetty 12.1 (blocking handlers)"
+  concurrency: "Jetty QueuedThreadPool (Javalin default, 250 threads)"
+  db_access: "plain JDBC, hand-written SQL (PostgreSQL JDBC 42.7)"
+  pool: "20 (HikariCP maximumPoolSize)"

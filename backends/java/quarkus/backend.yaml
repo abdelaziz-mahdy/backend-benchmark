@@ -1,0 +1,16 @@
+name: quarkus
+language: java
+framework: quarkus
+kind: framework
+version: "4.0.2"
+runtime: java 25
+variants:
+  - id: postgres
+    db: postgres
+notes: "JVM mode fast-jar (not native image), prod profile; same JDK (Temurin 25) and JVM flags as spring-boot"
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Quarkus REST (RESTEasy Reactive) on Vert.x, blocking resource methods"
+  concurrency: "Vert.x event loops hand requests to the Quarkus worker pool"
+  db_access: "Hibernate ORM with Panache entity, Flyway migration at start"
+  pool: "20 (Agroal quarkus.datasource.jdbc.max-size)"
