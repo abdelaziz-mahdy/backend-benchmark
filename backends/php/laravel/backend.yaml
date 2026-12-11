@@ -1,0 +1,15 @@
+name: laravel
+language: php
+framework: laravel
+kind: framework
+version: "13.46.0"
+runtime: php 8.5 (FrankenPHP 1.14)
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Laravel Octane 2.27 on FrankenPHP 1.14 worker mode, php artisan optimize, OPcache on"
+  concurrency: "20 Octane workers (PHP threads), one blocking request each, on 2 cores"
+  db_access: "Eloquent ORM (PDO pgsql), api route group (no session or cookies)"
+  pool: "one persistent connection per worker, 20 in total"

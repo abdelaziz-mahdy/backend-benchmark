@@ -1,0 +1,27 @@
+# FrankenPHP worker mode: 20 worker threads keep the Slim app booted, each
+# with its own persistent PostgreSQL connection (20 in total). One extra
+# non-worker thread is the minimum FrankenPHP allows.
+{
+	auto_https off
+	admin off
+	log {
+		level WARN
+	}
+	frankenphp {
+		num_threads 1
+	}
+}
+
+:8000 {
+	route {
+		# Every request goes straight to the worker: no file server, no try_files.
+		php {
+			root /app/public
+			worker {
+				file /app/public/index.php
+				num 20
+				match *
+			}
+		}
+	}
+}

@@ -1,0 +1,15 @@
+name: slim
+language: php
+framework: slim
+kind: web_server
+version: "4.16.1"
+runtime: php 8.5 (FrankenPHP 1.14)
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "FrankenPHP 1.14 worker mode (Caddy), app booted once per worker, OPcache on"
+  concurrency: "20 PHP worker threads, one blocking request each, on 2 cores"
+  db_access: "PDO pgsql, hand-written SQL, native prepared statements cached per worker"
+  pool: "one persistent connection per worker thread, 20 in total"
