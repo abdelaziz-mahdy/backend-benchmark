@@ -45,8 +45,8 @@ Per scenario:
    already warm).
 2. Capacity probe: closed loop, 256 workers, 20 s. Result: peak req/s.
 3. Sustained: open loop at 80% of peak for 60 s. Pass = the existing SLO
-   (p99 < 100 ms, errors < 1%, achieved >= 95%). If it fails, one 30 s try at
-   50% of peak. The highest passing sustained rate is the headline number,
+   (p99 < 100 ms, errors < 1%, achieved >= 95%). If it fails, 30 s tries at
+   65%, then 50% of peak. The highest passing sustained rate is the headline number,
    the same meaning as the old "sustainable req/s".
 4. Burst: open loop at 2x peak for 10 s. Records errors, p99, achieved.
 5. Recovery: seconds until the health path answers fast again (existing

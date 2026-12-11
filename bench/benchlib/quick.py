@@ -6,11 +6,13 @@ Per scenario:
   2. probe: closed loop with PROBE_WORKERS for PROBE_S; peak = successful
      replies per second, the most the app answers
   3. sustained: fixed rate at SUSTAIN_SHARE of peak for SUSTAIN_S; pass = the
-     SLO in slo.py. On a miss, one FALLBACK_S try at FALLBACK_SHARE of peak.
+     SLO in slo.py. On a miss, FALLBACK_S tries at each FALLBACK_SHARES of
+     peak, highest first, until one passes.
      The highest passing sustained rate is the headline, with the meaning the
      step search's "sustainable req/s" had.
   4. burst: fixed rate at BURST_FACTOR x peak for BURST_S
-  5. recovery: seconds until the health path answers fast again
+  5. recovery: seconds until the health path answers fast again (three
+     fast answers in a row; the settle pause after them is not counted)
 
 A closed loop measures capacity without stepping: workers send the next
 request as soon as a reply arrives, so the rate settles at what the app can
@@ -33,7 +35,7 @@ PROBE_S = 20
 PROBE_WORKERS = 256
 SUSTAIN_SHARE = 0.8
 SUSTAIN_S = 60
-FALLBACK_SHARE = 0.5
+FALLBACK_SHARES = (0.65, 0.5)
 FALLBACK_S = 30
 BURST_FACTOR = 2
 BURST_S = 10
@@ -46,7 +48,7 @@ PARAMS = {
     "probe_workers": PROBE_WORKERS,
     "sustain_share": SUSTAIN_SHARE,
     "sustain_seconds": SUSTAIN_S,
-    "fallback_share": FALLBACK_SHARE,
+    "fallback_shares": list(FALLBACK_SHARES),
     "fallback_seconds": FALLBACK_S,
     "burst_factor": BURST_FACTOR,
     "burst_seconds": BURST_S,
@@ -134,7 +136,9 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s):
     phases = []
 
     def run(phase, rate, duration_s, workers=0):
-        name = f"vg-{phase}.json"
+        # Fixed-rate phases are named by rate, as deep steps are, so the
+        # report finds the summary of the headline step (bytes per request).
+        name = f"vg-{rate:05d}.json" if rate else f"vg-{phase}.json"
         begin = time.time()
         res = stack.load(scenario, rate, duration_s, out_name=name, workers=workers)
         end = time.time()
@@ -154,7 +158,7 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s):
         """Wait for a backlog to drain; restart a stuck app. Returns False
         when the app is gone for good."""
         recovered, waited = recovery.wait_recovered(lambda: health_probe(stack))
-        row["recovery_s"] = round(waited, 1)
+        row["recovery_s"] = round(max(0.0, waited - recovery.SETTLE_S) if recovered else waited, 1)
         if recovered:
             return True
         log(f"    backend did not recover within {recovery.TIMEOUT_S:.0f} s; restarting it")
@@ -171,12 +175,15 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s):
     alive = True
     if probe["ok_rps"] > 0:
         held = run("sustained", round_rate(SUSTAIN_SHARE * probe["ok_rps"]), SUSTAIN_S)
-        if not held["pass"]:
-            alive = settle(held)
+        last = held
+        for share in FALLBACK_SHARES:
+            if last["pass"] or not alive:
+                break
+            alive = settle(last)
             if alive:
-                fb = run("fallback", round_rate(FALLBACK_SHARE * probe["ok_rps"]), FALLBACK_S)
-                if not fb["pass"]:
-                    alive = settle(fb)
+                last = run("fallback", round_rate(share * probe["ok_rps"]), FALLBACK_S)
+        if alive and not last["pass"]:
+            alive = settle(last)
         if alive:
             burst = run("burst", round_rate(BURST_FACTOR * probe["ok_rps"]), BURST_S)
             alive = settle(burst)

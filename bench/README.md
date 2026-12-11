@@ -32,16 +32,17 @@ about two minutes:
 | warm-up | closed loop, 256 workers, 20 s (10 s after the first scenario) | |
 | probe | closed loop, 256 workers, 20 s | peak: successful replies per second |
 | sustained | fixed rate, 80% of peak, 60 s | pass/fail against the SLO below; the headline |
-| fallback | only if sustained failed: 50% of peak, 30 s | |
+| fallback | only if sustained failed: 65%, then 50% of peak, 30 s each, until one passes | |
 | burst | fixed rate, 2× peak, 10 s | errors, p99, what got through |
-| recovery | health path polled after the burst | seconds until it answers fast again |
+| recovery | health path polled after the burst | seconds until it answers fast (under 100 ms) three times in a row |
 
 In a closed loop each worker sends its next request as soon as the reply
 arrives, so the rate settles at what the app can answer without stepping.
 The headline is the highest sustained rate that met the SLO, the same meaning
 the step search's result has. Output per scenario in `rep-1/`: `phases.csv`
 (every phase), `steps.csv` (the sustained phases, for the step charts),
-`timeseries.csv`, `vg-<phase>.json`, and `meta.json` with a `quick` summary.
+`timeseries.csv`, the load generator's summaries (`vg-<rate>.json` for fixed rates,
+`vg-warmup.json` and `vg-probe.json` for the closed loops), and `meta.json` with a `quick` summary.
 
 All backends (35 variants) take about 5 h. Quick and deep results are never
 compared: the report groups runs by machine and methodology.

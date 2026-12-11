@@ -155,6 +155,9 @@ def scenario_summary(sdir, problems):
             problems.add(str(rep_dir), "steps.csv is empty")
             continue
         rep = slo.summarize_rep(steps)
+        if meta.get("quick"):
+            # Quick runs measure peak in the closed-loop probe, not in a step.
+            rep["peak_rps"] = meta["quick"]["peak_rps"]
         rep["bytes_in"], rep["bytes_out"] = rep_bytes(rep_dir, steps)
         reps.append(rep)
         rep_steps.append(steps)

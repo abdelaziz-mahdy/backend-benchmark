@@ -96,5 +96,15 @@ def test_run_scenario_falls_back(tmp_path, monkeypatch):
     monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, 1.0))
     stack = FakeStack(tmp_path, limit=6_000)
     result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
-    assert [c[0] for c in stack.calls] == [0, 0, 8_000, 5_000, 20_000]
+    assert [c[0] for c in stack.calls] == [0, 0, 8_000, 6_500, 5_000, 20_000]
     assert result["quick"]["sustained_rps"] == 5_000
+
+
+def test_run_scenario_stops_at_first_passing_fallback(tmp_path, monkeypatch):
+    monkeypatch.setattr(quick, "health_probe", lambda stack: (True, 0.001))
+    monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, 6.0))
+    stack = FakeStack(tmp_path, limit=7_000)
+    result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
+    assert [c[0] for c in stack.calls] == [0, 0, 8_000, 6_500, 20_000]
+    assert result["quick"]["sustained_rps"] == 6_500
+    assert result["quick"]["recovery_s"] == 6.0 - recovery.SETTLE_S
