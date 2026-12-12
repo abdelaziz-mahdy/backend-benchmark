@@ -4,7 +4,7 @@ import 'package:benchmark_app/app_router.dart';
 import 'package:benchmark_app/main.dart';
 import 'package:benchmark_app/models/plain.dart';
 import 'package:benchmark_app/models/results.dart';
-import 'package:benchmark_app/screens/views/short_answer.dart';
+import 'package:benchmark_app/screens/views/ranking.dart';
 import 'package:benchmark_app/services/results_service.dart';
 import 'package:benchmark_app/state/dashboard_state.dart';
 import 'package:benchmark_app/widgets/calm.dart' show InfoTip;
@@ -595,22 +595,41 @@ void main() {
   });
 
   group('home page', () {
-    testWidgets('opens on who is fastest, as bars with their numbers', (
+    double rowTop(WidgetTester t, String key) =>
+        t.getRect(find.byKey(ValueKey('rank-$key'))).top;
+
+    List<String> shownOrder(WidgetTester t) {
+      final rows = find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('rank-'),
+      );
+      final keys = [
+        for (final e in rows.evaluate())
+          (e.widget.key! as ValueKey<String>).value.substring('rank-'.length),
+      ];
+      return keys..sort((a, b) => rowTop(t, a).compareTo(rowTop(t, b)));
+    }
+
+    testWidgets('opens on who is fastest, ranked by the sustained rate', (
       t,
     ) async {
       final state = await pumpApp(t, realisticBundle());
       expect(state.view, HomeView.short);
       expect(
-        find.text('How much traffic can each backend framework handle?'),
+        find.text('How much traffic can each backend handle?'),
         findsOneWidget,
       );
-      // One bar per framework in the main test, each with its number; no
-      // answer sentence or bar legend in words.
-      expect(find.byKey(const ValueKey('bar-db_mixed-rust-actix')), findsOne);
-      expect(find.byKey(const ValueKey('bar-db_mixed-db-only')), findsOne);
+      // One row per framework in the first test, best first.
+      expect(state.scenario, 'db_mixed');
+      expect(shownOrder(t), [
+        'rust-actix',
+        'go-mux',
+        'foam3',
+        'django-sync',
+        'db-only',
+      ]);
       expect(find.textContaining('32,000'), findsWidgets);
-      expect(find.textContaining('Longer bar'), findsNothing);
-      expect(find.textContaining('as fast'), findsNothing);
       // What a test does sits behind its (i), not on the page.
       expect(find.textContaining('8 in 10 requests'), findsNothing);
       expect(find.byType(InfoTip), findsWidgets);
@@ -619,52 +638,151 @@ void main() {
       expect(find.textContaining('DB mixed'), findsNothing);
     });
 
-    testWidgets('the bars can show another measure, best first', (t) async {
+    testWidgets('the kind of work re-ranks, and each row stays reachable', (
+      t,
+    ) async {
       final state = await pumpApp(t, realisticBundle());
-      expect(find.text('What to show'), findsOneWidget);
-      expect(find.text('Replies a second, 99% within 100 ms'), findsWidgets);
-      for (final m in Measure.values) {
-        state.setMeasure(m);
-        await settle(t);
-        expect(t.takeException(), isNull);
-        final bars = find.byWidgetPredicate(
-          (w) =>
-              w.key is ValueKey<String> &&
-              (w.key! as ValueKey<String>).value.startsWith('bar-db_mixed-'),
-        );
-        if (measureResults(state.run!, 'db_mixed', m).isEmpty) continue;
-        expect(bars, findsWidgets, reason: m.name);
-        // Top to bottom is best to worst for every measure.
-        final order = [
-          for (final e in bars.evaluate())
-            (
-              (e.widget.key! as ValueKey<String>).value.substring(
-                'bar-db_mixed-'.length,
-              ),
-              t.getRect(find.byWidget(e.widget)).top,
-            ),
-        ]..sort((a, b) => a.$2.compareTo(b.$2));
-        final values = {
-          for (final r in measureResults(state.run!, 'db_mixed', m))
-            r.key: r.value,
-        };
-        final shown = [for (final (k, _) in order) values[k]!];
-        for (var i = 1; i < shown.length; i++) {
-          expect(
-            m.higherIsBetter
-                ? shown[i] <= shown[i - 1]
-                : shown[i] >= shown[i - 1],
-            isTrue,
-            reason: '${m.name} at $i: $shown',
-          );
-        }
-      }
-      state.setMeasure(Measure.slow);
+      await t.tap(find.text('No database').first);
       await settle(t);
-      expect(find.textContaining(' ms'), findsWidgets);
+      expect(state.scenario, 'no_db');
+      expect(shownOrder(t).take(2).toSet(), {'rust-actix', 'go-mux'});
+      // db-only has no result in this test, so it is named under the list.
+      expect(find.byKey(const ValueKey('rank-db-only')), findsNothing);
+      expect(find.textContaining('Not measured in this test'), findsOne);
     });
 
-    testWidgets('the overall score ranks every framework, best first', (
+    testWidgets('a column head ranks by its measure; best first always', (
+      t,
+    ) async {
+      final state = await pumpApp(t, realisticBundle());
+      await t.tap(find.text('Peak'));
+      await settle(t);
+      expect(state.rankBy, Measure.peak);
+      final run = state.run!;
+      final rows = rankRows(run, 'db_mixed', Measure.peak);
+      for (var i = 1; i < rows.length; i++) {
+        expect(rows[i].value! <= rows[i - 1].value!, isTrue);
+      }
+      // A quick-only measure is refused on an older run.
+      state.setRankBy(Measure.burst);
+      expect(state.rankBy, Measure.peak);
+    });
+
+    testWidgets('search finds a framework and keeps its place', (t) async {
+      final state = await pumpApp(t, realisticBundle());
+      await t.enterText(find.byType(TextField).first, 'python');
+      await settle(t);
+      expect(state.query, 'python');
+      expect(shownOrder(t), ['django-sync']);
+      // Its rank is its place among all of them, not 1.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('rank-django-sync')),
+          matching: find.text('4'),
+        ),
+        findsOneWidget,
+      );
+      await t.enterText(find.byType(TextField).first, 'zzz');
+      await settle(t);
+      expect(find.textContaining('No framework here matches'), findsOneWidget);
+      await t.tap(find.text('Clear the filters'));
+      await settle(t);
+      expect(state.query, '');
+      expect(shownOrder(t).length, 5);
+    });
+
+    testWidgets('the language filter re-ranks within that language', (t) async {
+      final state = await pumpApp(t, realisticBundle());
+      expect(state.runLanguages.map((x) => x.$1), contains('java'));
+      state.setShownLanguage('go');
+      await settle(t);
+      expect(shownOrder(t), ['go-mux', 'db-only']);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('rank-go-mux')),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a language the new run lacks is not kept on a run switch', (
+      t,
+    ) async {
+      final state = await pumpApp(t, twoRunBundle());
+      state.setShownLanguage('java');
+      await settle(t);
+      expect(shownOrder(t), ['foam3']);
+      await t.runAsync(
+        () => state.selectRun(state.index.firstWhere((e) => e.id == 'r0')),
+      );
+      await settle(t);
+      expect(state.shownLanguage, isNull);
+      expect(shownOrder(t).length, 4);
+      // One it has stays.
+      state.setShownLanguage('go');
+      await t.runAsync(
+        () => state.selectRun(state.index.firstWhere((e) => e.id == 'r1')),
+      );
+      await settle(t);
+      expect(state.shownLanguage, 'go');
+    });
+
+    testWidgets('a row opens the framework page', (t) async {
+      final state = await pumpApp(t, realisticBundle());
+      await t.tap(find.text('go-mux').first);
+      await settle(t);
+      expect(state.view, HomeView.one);
+      expect(state.selectedKey, 'go-mux');
+      // And back to the ranking.
+      await t.tap(find.text("Who's fastest"));
+      await settle(t);
+      expect(state.view, HomeView.short);
+    });
+
+    testWidgets('picks for Compare collect in a tray that opens it', (t) async {
+      final state = await pumpApp(t, realisticBundle());
+      await t.tap(find.byTooltip('Compare go-mux with others'));
+      await settle(t);
+      expect(find.text('Go-mux picked. Pick one more to compare.'), findsOne);
+      await t.tap(find.byTooltip('Compare foam3 with others'));
+      await settle(t);
+      expect(state.compareKeys, ['go-mux', 'foam3']);
+      await t.tap(find.text('Compare (2)'));
+      await settle(t);
+      expect(state.view, HomeView.compare);
+      // Clear offers Undo, which puts both back.
+      state.setView(HomeView.short);
+      await settle(t);
+      await t.tap(find.text('Clear'));
+      await settle(t);
+      expect(state.compareKeys, isEmpty);
+      await t.tap(find.text('Undo'));
+      await settle(t);
+      expect(state.compareKeys, ['go-mux', 'foam3']);
+    });
+
+    testWidgets('the More menu reaches every other page', (t) async {
+      final state = await pumpApp(t, realisticBundle());
+      Future<void> pick(String label) async {
+        await t.tap(find.text('More'));
+        await settle(t);
+        await t.tap(find.text(label).last);
+        await settle(t);
+      }
+
+      await pick('All results');
+      expect(state.view, HomeView.all);
+      await pick('History');
+      expect(state.page, DashboardPage.history);
+      await pick('Contributions');
+      expect(state.page, DashboardPage.contributions);
+      await t.tap(find.text('How we test').first);
+      await settle(t);
+      expect(state.page, DashboardPage.method);
+    });
+
+    testWidgets('the overall score ranks every framework, in All results', (
       t,
     ) async {
       final run =
@@ -682,17 +800,22 @@ void main() {
       };
       for (final b in run['backends'] as List) {
         (b as Map)['overall'] = scores[b['key']];
-        // Bytes a reply, for the picker.
-        for (final sc in (b['scenarios'] as Map).values) {
-          (sc as Map)['bytes_in'] = stat(1152);
-        }
       }
-      final bundle = MapBundle({
-        ...realisticBundle().files,
-        'assets/results/runs/r1.json': jsonEncode(run),
-      });
-      final state = await pumpApp(t, bundle);
-      expect(find.text('Overall score (all four tests)'), findsOneWidget);
+      final state = await pumpApp(
+        t,
+        MapBundle({
+          ...realisticBundle().files,
+          'assets/results/runs/r1.json': jsonEncode(run),
+        }),
+      );
+      // Not on the ranking: one step away, in All results.
+      expect(find.text('Overall score (all four tests)'), findsNothing);
+      state.setView(HomeView.all);
+      await settle(t);
+      final fold = find.text('Overall score (all four tests)');
+      await t.ensureVisible(fold);
+      await t.tap(fold);
+      await settle(t);
       double top(String key) =>
           t.getRect(find.byKey(ValueKey('score-$key'))).top;
       final order = [...scores.keys]..sort((a, b) => top(a).compareTo(top(b)));
@@ -704,105 +827,259 @@ void main() {
         'db-only',
       ]);
       expect(find.text('100+'), findsOneWidget);
-      expect(find.text('31'), findsOneWidget);
-      expect(find.text('—'), findsWidgets);
       // A row leads to the framework's page.
+      await t.ensureVisible(find.byKey(const ValueKey('score-foam3')));
       await t.tap(find.byKey(const ValueKey('score-foam3')));
       await settle(t);
       expect(state.selectedKey, 'foam3');
       expect(t.takeException(), isNull);
     });
 
-    testWidgets('the overall score shows only with the result', (t) async {
-      final run =
-          jsonDecode(realisticBundle().files['assets/results/runs/r1.json']!)
-              as Map<String, dynamic>;
-      for (final b in run['backends'] as List) {
-        (b as Map)['overall'] = {'score': 50.0};
-        for (final sc in (b['scenarios'] as Map).values) {
-          (sc as Map)['bytes_in'] = stat(1152);
-        }
-      }
-      final state = await pumpApp(
-        t,
-        MapBundle({
-          ...realisticBundle().files,
-          'assets/results/runs/r1.json': jsonEncode(run),
-        }),
-      );
-      expect(find.text('Overall score (all four tests)'), findsOneWidget);
-      state.setMeasure(Measure.replyBytes);
-      await settle(t);
-      expect(find.text('Overall score (all four tests)'), findsNothing);
-      expect(find.text('1,152 bytes'), findsWidgets);
-    });
-
     testWidgets('runs without scores show no overall block', (t) async {
-      await pumpApp(t, realisticBundle());
+      final state = await pumpApp(t, realisticBundle());
+      state.setView(HomeView.all);
+      await settle(t);
       expect(find.text('Overall score (all four tests)'), findsNothing);
     });
 
-    testWidgets('a bar opens its number in place', (t) async {
-      await pumpApp(t, realisticBundle());
-      await t.tap(find.byKey(const ValueKey('bar-db_mixed-go-mux')));
-      await settle(t);
-      expect(find.text('More about go-mux'), findsOneWidget);
-      expect(find.textContaining('16,000'), findsWidgets);
-      // It opens right under the tapped bar, before the bars below it.
-      final tapped = t.getRect(
-        find.byKey(const ValueKey('bar-db_mixed-go-mux')),
-      );
-      final reveal = t.getRect(find.byType(Reveal));
-      expect(reveal.top, greaterThanOrEqualTo(tapped.bottom));
-      expect(reveal.top - tapped.bottom, lessThan(20));
-      final below = find.byWidgetPredicate(
-        (w) =>
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('bar-db_mixed-'),
-      );
-      var after = 0;
-      for (final e in below.evaluate()) {
-        final r = t.getRect(find.byWidget(e.widget));
-        if (r.top > tapped.top) {
-          after++;
-          expect(r.top, greaterThanOrEqualTo(reveal.bottom));
-        }
-      }
-      expect(after, greaterThan(0), reason: 'go-mux should not be last');
-    });
-
-    testWidgets('the box under a bar opens One framework', (t) async {
-      final state = await pumpApp(t, realisticBundle());
-      await t.tap(find.text('go-mux').first);
-      await settle(t);
-      await t.ensureVisible(find.text('More about go-mux'));
-      await t.tap(find.text('More about go-mux'));
-      await settle(t);
-      expect(state.view, HomeView.one);
-      expect(state.selectedKey, 'go-mux');
-    });
-
-    testWidgets('One framework shows the notes from the data', (t) async {
+    testWidgets('the framework page shows its notes and place in each test', (
+      t,
+    ) async {
       final state = await pumpApp(t, realisticBundle());
       state.selectFramework('foam3');
       await settle(t);
       expect(find.text('Uses its own box RPC.'), findsWidgets);
-      // Its place in each test, at a glance.
-      expect(
-        find.textContaining(
-          RegExp(r'^(\d+(st|nd|rd|th) of \d+|Fastest|Tied fastest)$'),
-        ),
-        findsWidgets,
-      );
+      expect(find.text('How it ranks'), findsOneWidget);
+      expect(find.text('3rd of 5'), findsOneWidget);
+      expect(find.text('3rd of 4'), findsWidgets);
     });
 
-    testWidgets('the Show me switch changes the view', (t) async {
+    testWidgets('"Compare with…" picks a second framework and opens Compare', (
+      t,
+    ) async {
       final state = await pumpApp(t, realisticBundle());
-      for (final v in HomeView.values) {
-        await t.tap(find.text(v.label).first);
-        await settle(t);
-        expect(state.view, v);
+      state.selectFramework('foam3');
+      await settle(t);
+      await t.tap(find.text('Compare with…'));
+      await settle(t);
+      expect(find.text('Compare foam3 with…'), findsOneWidget);
+      await t.enterText(find.byType(TextField).last, 'rust');
+      await settle(t);
+      expect(
+        find.descendant(of: find.byType(Dialog), matching: find.text('go-mux')),
+        findsNothing,
+      );
+      await t.tap(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.text('rust-actix'),
+        ),
+      );
+      await settle(t);
+      expect(state.view, HomeView.compare);
+      expect(state.compareKeys, ['foam3', 'rust-actix']);
+    });
+  });
+
+  group('quick mode', () {
+    Map<String, dynamic> quickScenario(
+      num sustained, {
+      num burstFailed = 0,
+      List<Map<String, dynamic>>? phases,
+    }) => {
+      ...scenarioJson(sustainable: sustained, p99: 20),
+      'reps': 1,
+      'quick': {
+        'peak_rps': sustained * 1.25,
+        'probe_p99_ms': 30,
+        'sustained_rps': sustained,
+        'sustained_share': 0.8,
+        'sustained_p99_ms': 20,
+        'burst_rps': sustained * 2.5,
+        'burst_achieved_rps': sustained * 1.1,
+        'burst_error_rate': burstFailed,
+        'burst_p99_ms': 400,
+        'recovery_s': 2,
+      },
+      'phases': ?phases,
+    };
+
+    Map<String, dynamic> feature(String status, [String? note]) => {
+      'status': status,
+      'note': ?note,
+    };
+
+    MapBundle quickBundle() {
+      final run = {
+        'id': 'q1',
+        'kind': 'run',
+        'date': '2026-12-11',
+        'machine': {
+          'slug': 'm2pro-10c-32g',
+          'cpu': 'Apple M2 Pro',
+          'cores': 10,
+          'ram_gb': 32,
+        },
+        'methodology': 'v4-quick',
+        'params': {
+          'reps': 1,
+          'sustain_share': 0.8,
+          'sustain_seconds': 60,
+          'fallback_shares': [0.65, 0.5],
+          'fallback_seconds': 30,
+          'burst_factor': 2,
+          'cpusets': {'app': '0-1'},
+        },
+        'backends': [
+          {
+            'key': 'go-gin',
+            'name': 'go gin',
+            'language': 'go',
+            'kind': 'web_server',
+            'status': 'ok',
+            'features': {
+              'routing': feature('used'),
+              'validation': feature('used', 'binding tags'),
+              'sessions': feature('built_in'),
+            },
+            'scenarios': {
+              'db_mixed': quickScenario(
+                20000,
+                phases: [
+                  {
+                    'phase': 'warmup',
+                    'target_rps': 0,
+                    'achieved_rps': 900,
+                    'start_s': 0,
+                    'end_s': 10,
+                  },
+                  {
+                    'phase': 'probe',
+                    'achieved_rps': 25000,
+                    'p99_ms': 30,
+                    'start_s': 10,
+                    'end_s': 30,
+                  },
+                  {
+                    'phase': 'sustained',
+                    'target_rps': 20000,
+                    'achieved_rps': 20000,
+                    'p99_ms': 20,
+                    'pass': true,
+                    'start_s': 30,
+                    'end_s': 90,
+                  },
+                  {
+                    'phase': 'burst',
+                    'target_rps': 50000,
+                    'achieved_rps': 22000,
+                    'error_rate': 0.2,
+                    'p99_ms': 400,
+                    'start_s': 90,
+                    'end_s': 100,
+                  },
+                ],
+              ),
+            },
+          },
+          {
+            'key': 'django',
+            'name': 'django',
+            'language': 'python',
+            'kind': 'framework',
+            'status': 'ok',
+            'features': {
+              'routing': feature('used'),
+              'orm': feature('used', 'Django ORM'),
+              'admin_ui': feature('built_in'),
+            },
+            'scenarios': {'db_mixed': quickScenario(3000, burstFailed: 0.17)},
+          },
+        ],
+      };
+      return MapBundle({
+        'assets/results/index.json': jsonEncode({
+          'runs': [
+            indexEntry('q1', methodology: 'v4-quick', date: '2026-12-11'),
+          ],
+        }),
+        'assets/results/runs/q1.json': jsonEncode(run),
+      });
+    }
+
+    testWidgets('the ranking leads with sustained, then peak, burst and '
+        'recovery', (t) async {
+      final state = await pumpApp(t, quickBundle());
+      expect(state.run!.isQuick, isTrue);
+      for (final head in const ['Sustained', 'Peak', 'Burst', 'Recovery']) {
+        expect(find.text(head), findsWidgets, reason: head);
       }
+      expect(find.text('20,000'), findsWidgets);
+      expect(find.text('24,000'), findsWidgets);
+      expect(find.text('2 s'), findsWidgets);
+      // A burst where many failed says so, in red words, not only colour.
+      expect(find.text('17% failed'), findsOneWidget);
+      expect(find.text('20% failed'), findsNothing); // gin: 0 in the summary
+      // "Does more" names features beyond routing and JSON.
+      expect(
+        find.textContaining('Does more: ', findRichText: true),
+        findsWidgets,
+      );
+      final run = state.run!;
+      expect(run.backend('django')!.doesMore, ['orm']);
+      expect(run.backend('go-gin')!.doesMore, ['validation']);
+    });
+
+    testWidgets('a quick framework page shows phases and features', (t) async {
+      final state = await pumpApp(t, quickBundle());
+      final r = state.run!.backend('go-gin')!.scenarios['db_mixed']!;
+      expect(r.phases.map((p) => p.name), [
+        'warmup',
+        'probe',
+        'sustained',
+        'burst',
+      ]);
+      expect(r.phases[2].isHold, isTrue);
+      expect(r.phases[3].startS, 90);
+
+      state.selectFramework('go-gin');
+      await settle(t);
+      expect(find.text('What it does for you'), findsOneWidget);
+      expect(find.text('Used on every request here'), findsOneWidget);
+      expect(find.text('binding tags'), findsOneWidget);
+      expect(find.text('Built in, left off in this app'), findsOneWidget);
+      await t.ensureVisible(find.text('Test details'));
+      await t.tap(find.text('Test details'));
+      await settle(t);
+      expect(find.text('What happened in each phase'), findsOneWidget);
+      expect(find.text('Hold 80%'), findsOneWidget);
+      expect(find.text('Burst 2×'), findsOneWidget);
+      expect(find.text('held 60 s'), findsOneWidget);
+      expect(find.text('20% failed'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('Compare shows features side by side', (t) async {
+      final state = await pumpApp(t, quickBundle());
+      state.toggleCompare('go-gin');
+      state.toggleCompare('django');
+      state.setView(HomeView.compare);
+      await settle(t);
+      expect(find.text('What each one does for you'), findsOneWidget);
+      expect(find.text('ORM'), findsOneWidget);
+      expect(find.text('Admin UI'), findsOneWidget);
+      // A feature neither has is named once, not given a row.
+      expect(find.textContaining('None of them includes'), findsOneWidget);
+      expect(find.text('Watch the load climb'), findsNothing);
+      expect(find.text('At a shared load'), findsNothing);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('All results has no lowest-and-highest switch', (t) async {
+      final state = await pumpApp(t, quickBundle());
+      state.setView(HomeView.all);
+      await settle(t);
+      expect(find.text('Also show the lowest and highest try'), findsNothing);
     });
   });
 

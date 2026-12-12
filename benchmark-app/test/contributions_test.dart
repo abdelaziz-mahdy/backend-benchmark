@@ -129,12 +129,15 @@ void main() {
 
     testWidgets('Contributions at $w: from the menu, newest first', (t) async {
       final state = await _pump(t, size);
+      // Contributions sits in the header's labelled More menu.
       await t.tap(
         find.descendant(
           of: find.byType(SiteHeader),
-          matching: find.text('Contributions'),
+          matching: find.text('More'),
         ),
       );
+      await _settle(t);
+      await t.tap(find.text('Contributions').last);
       await _settle(t);
       expect(state.page, DashboardPage.contributions);
       expect(locationOf(state).path, '/contributions');
