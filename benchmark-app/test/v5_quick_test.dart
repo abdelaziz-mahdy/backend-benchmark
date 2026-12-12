@@ -94,6 +94,11 @@ void main() {
     expect(find.text('Search for the limit'), findsOneWidget);
     // Section 1 (how the traffic is sent) is open, the rest are closed.
     expect(find.textContaining('Narrow it down'), findsOneWidget);
+    expect(find.textContaining('each next one is 15% higher'), findsOneWidget);
+    expect(
+      find.textContaining('again at 95%, 90% and 85% of it'),
+      findsOneWidget,
+    );
     expect(find.textContaining('in the confirm. The ranking'), findsNothing);
     await t.tap(find.text('2. What the numbers mean').first);
     await settle(t);
