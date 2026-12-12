@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../app_router.dart';
-import '../../models/metrics.dart';
 import '../../models/plain.dart';
 import '../../models/results.dart';
 import '../../state/dashboard_state.dart';
@@ -11,7 +10,10 @@ import '../../utils/theme_constants.dart';
 import '../../widgets/calm.dart';
 import 'framework_charts.dart';
 import 'home_nav.dart';
-import 'short_answer.dart';
+import '../../widgets/features_table.dart';
+import '../../widgets/implementation.dart';
+import 'compare_picker.dart';
+import 'ranking.dart';
 
 /// One framework: a picker (type to find one), the names when nothing is
 /// chosen, and the chosen framework's profile.
@@ -82,21 +84,6 @@ class OneFrameworkView extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Frameworks grouped by language (languages by name, frameworks by name
-/// in each), for pickers that show the hierarchy.
-List<(String, List<BackendResult>)> byLanguage(List<BackendResult> all) {
-  final groups = <String, List<BackendResult>>{};
-  for (final b in all) {
-    (groups[b.language] ??= []).add(b);
-  }
-  final langs = groups.keys.toList()
-    ..sort((a, c) => languageLabel(a).compareTo(languageLabel(c)));
-  return [
-    for (final l in langs)
-      (l, groups[l]!..sort((a, c) => a.name.compareTo(c.name))),
-  ];
 }
 
 /// The design's select as a tree: each language a header with its badge,
@@ -254,14 +241,11 @@ class _Profile extends StatelessWidget {
     final p = context.palette;
     final t = Txt(p);
     final b = backend;
-    final tests = testsOf(run).where(b.scenarios.containsKey).toList();
     final about = [
-      languageLabel(b.language),
+      aboutLine(b),
       ?b.versionLine,
       if (b.formerName != null) 'named "${b.formerName}" in this run',
     ].join(' · ');
-    final cores = appCoreCount(run);
-    final unit = unitFor(state.headline, run);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -271,321 +255,283 @@ class _Profile extends StatelessWidget {
             header: true,
             child: Row(
               children: [
-                LangBadge.of(b.key, b.language, size: 32),
-                const SizedBox(width: 10),
-                Flexible(child: Text(b.name, style: t.h2)),
+                LangBadge.of(b.key, b.language, size: 36),
+                const SizedBox(width: 12),
+                Flexible(child: Text(b.name, style: t.h1)),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 4),
-        Text(about, style: t.muted),
-        if (b.notes != null) ...[
-          const SizedBox(height: 8),
-          Text(b.notes!, style: t.smallText),
-        ],
-        const SizedBox(height: 12),
-        _ProfileActions(state: state, backend: b),
-        Container(
-          margin: const EdgeInsets.only(top: 16),
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: p.line)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final test in tests)
-                _TestRow(run: run, backend: b, test: test, unit: unit),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Fold(
-          key: ValueKey('extra-${run.id}-${b.key}'),
-          title: 'Reply times, processor and memory',
-          topLine: true,
-          child: _ExtraTable(
-            backend: b,
-            tests: tests,
-            cores: cores,
-            legacy: run.isLegacy,
-          ),
-        ),
-        Fold(
-          key: ValueKey('charts-${run.id}-${b.key}'),
-          title: 'Charts from the test',
-          subtitle: run.isLegacy
-              ? 'Reply times, processor and memory over time, how it is '
-                    'built, and its history.'
-              : 'Every step of the load, reply times, processor and '
-                    'memory over time, how it is built, and its history.',
-          child: FrameworkCharts(backend: b),
-        ),
-        const SizedBox(height: 30),
+        const SizedBox(height: 6),
+        Text(about, style: t.muted.copyWith(fontSize: 15.5)),
+        const SizedBox(height: 14),
         Wrap(
-          spacing: 10,
+          spacing: 14,
           runSpacing: 10,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            CalmButton(
-              label: "See who's fastest",
-              onTap: () => nav.go(HomeView.short),
+            CopyLink(
+              link: () => '${Uri.base.removeFragment()}#${locationOf(state)}',
             ),
             CalmButton(
-              label: 'See all results',
-              onTap: () => nav.go(HomeView.all),
+              label: 'Compare with…',
+              icon: Icons.compare_arrows,
+              filled: true,
+              onTap: () => showComparePicker(context, state, b),
             ),
           ],
         ),
+        const SizedBox(height: 26),
+        const _Heading('How it ranks'),
+        const SizedBox(height: 8),
+        _RankTable(run: run, backend: b),
+        const SizedBox(height: 30),
+        // Old-method runs carry no feature list.
+        if (b.features.isNotEmpty) ...[
+          const _Heading('What it does for you'),
+          FeaturesTable(backend: b),
+          const SizedBox(height: 30),
+        ],
+        const _Heading('How it is built'),
+        const SizedBox(height: 10),
+        ImplementationCard(
+          backend: b,
+          flags: const [],
+          runSha: run.gitSha,
+          runDirty: run.dirty,
+        ),
+        const SizedBox(height: 26),
+        Fold(
+          key: ValueKey('charts-${run.id}-${b.key}'),
+          title: 'Test details',
+          topLine: true,
+          subtitle: run.isQuick
+              ? 'Each phase of the test, processor and memory over time, '
+                    'reply times, every number and its history.'
+              : run.isLegacy
+              ? 'Reply times, processor and memory over time, every number '
+                    'and its history.'
+              : 'Every step of the load, reply times, processor and memory '
+                    'over time, every number and its history.',
+          child: FrameworkCharts(backend: b),
+        ),
       ],
     );
   }
 }
 
-/// Add to (or remove from) the comparison, and copy a link to the profile.
-class _ProfileActions extends StatelessWidget {
-  final DashboardState state;
-  final BackendResult backend;
+class _Heading extends StatelessWidget {
+  final String text;
 
-  const _ProfileActions({required this.state, required this.backend});
+  const _Heading(this.text);
 
   @override
-  Widget build(BuildContext context) {
-    final t = Txt.of(context);
-    final nav = HomeNav.of(context);
-    final inCompare = state.compareKeys.contains(backend.key);
-    final full = !state.canAddCompare(backend.key);
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        CalmButton(
-          label: inCompare ? 'Remove from compare' : 'Add to compare',
-          icon: inCompare ? Icons.check : Icons.add,
-          onTap: full ? null : () => state.toggleCompare(backend.key),
-        ),
-        if (state.compareKeys.isNotEmpty)
-          CalmButton(
-            label: 'Open compare (${state.compareKeys.length})',
-            onTap: () => nav.go(HomeView.compare),
-          ),
-        CopyLink(
-          link: () => '${Uri.base.removeFragment()}#${locationOf(state)}',
-        ),
-        if (full)
-          Text(
-            'Compare holds up to ${DashboardState.maxCompare} frameworks. '
-            'Remove one there to add this one.',
-            style: t.small,
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) =>
+      Semantics(header: true, child: Text(text, style: Txt.of(context).h2));
 }
 
-/// One test of the profile: its name, where it placed in words, and its bar
-/// next to the fastest (or the runner-up when it is the fastest). Tapping a
-/// bar opens its number, runs and close calls, as on Who's fastest.
-class _TestRow extends StatelessWidget {
+/// Where it ranks in each test, with its numbers: one row per test on a
+/// wide screen, one block per test on a phone.
+class _RankTable extends StatelessWidget {
   final RunSummary run;
   final BackendResult backend;
-  final String test;
-  final String unit;
 
-  const _TestRow({
-    required this.run,
-    required this.backend,
-    required this.test,
-    required this.unit,
-  });
+  const _RankTable({required this.run, required this.backend});
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final t = Txt(p);
-    final nav = HomeNav.of(context);
-    final all = sortResults(resultsFor(run, test));
-    final r = all.where((x) => x.key == backend.key).firstOrNull;
-    if (r == null) return const SizedBox.shrink();
-    // Fastest by the same rule as Who's fastest: a tie at the top (overlapping
-    // runs, or several at our testing tool's limit) counts as fastest.
-    final top = topGroup(all);
-    final fastest = top.any((x) => x.key == r.key);
-    final others = all.where((x) => x.key != r.key);
-    final pair = [
-      if (fastest) ...[r, ?others.firstOrNull] else ...[all.first, r],
+    final tests = testsOf(run);
+    final measures = rankMeasures(run);
+    final rows = [
+      for (final test in tests)
+        if (backend.scenarios.containsKey(test))
+          (test, rankRows(run, test, Measure.load)),
     ];
-    // Its place: frameworks with the same number share one.
-    final place = 1 + all.where((x) => x.value > r.value).length;
-    final placeText = fastest
-        ? (top.length < 2 ? 'Fastest' : 'Tied fastest')
-        : '${ordinal(place)} of ${all.length}';
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: p.line)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Flexible(
-                child: TestHeading(
-                  id: test,
-                  style: t.h3,
-                  noDatabase: backend.db == 'none',
+    if (rows.isEmpty) {
+      return Text(
+        '${capFirst(backend.name)} has no results in this run.',
+        style: t.body,
+      );
+    }
+    final missing = [
+      for (final test in tests)
+        if (!backend.scenarios.containsKey(test)) testInfo(test).short,
+    ];
+    String place(List<RankRow> all) {
+      final i = all.indexWhere((r) => r.backend.key == backend.key);
+      return '${ordinal(i + 1)} of ${all.length}';
+    }
+
+    String value(Measure m, RankRow r) {
+      if (m == Measure.load) return sustainedText(r);
+      final v = r.result == null
+          ? null
+          : m.metric(headlineOf(run)).value(r.result!);
+      return v == null ? '—' : m.format(v, appCoreCount(run));
+    }
+
+    final numStyle = t.num(15.5, weight: FontWeight.w500);
+    return LayoutBuilder(
+      builder: (context, c) {
+        final wide = c.maxWidth >= 640;
+        final body = <Widget>[];
+        for (final (test, all) in rows) {
+          final r = all.firstWhere((x) => x.backend.key == backend.key);
+          final failed = r.quick?.burstErrorRate ?? 0;
+          if (wide) {
+            body.add(
+              Container(
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: p.line)),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Icon(testIcon(test), size: 18, color: p.muted),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(testInfo(test).short, style: t.body),
+                          ),
+                          InfoTip(testInfo(test).what, size: 16),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      width: 110,
+                      child: Text(
+                        place(all),
+                        textAlign: TextAlign.right,
+                        style: t.small.copyWith(color: p.text),
+                      ),
+                    ),
+                    for (final m in measures)
+                      SizedBox(
+                        width: 110,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              value(m, r),
+                              style: m == Measure.load ? t.num(16.5) : numStyle,
+                            ),
+                            if (m == Measure.burst && failed >= 0.005)
+                              Text(
+                                '${(failed * 100).round()}% failed',
+                                style: t.small.copyWith(
+                                  fontSize: 13,
+                                  color: p.danger,
+                                  height: 1.2,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 8),
-              // Its place in this test, at a glance.
+            );
+          } else {
+            body.add(
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 3,
-                ),
                 decoration: BoxDecoration(
-                  color: fastest ? p.accentSoft : p.surface,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: fastest ? p.accent : p.line),
+                  border: Border(bottom: BorderSide(color: p.line)),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (fastest) ...[
-                      Icon(
-                        Icons.emoji_events_outlined,
-                        size: 15,
-                        color: p.accent,
-                      ),
-                      const SizedBox(width: 4),
-                    ],
-                    Text(
-                      placeText,
-                      style: t.small.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: p.text,
+                    Row(
+                      children: [
+                        Icon(testIcon(test), size: 18, color: p.muted),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${testInfo(test).short} · ${place(all)}',
+                            style: t.body.copyWith(fontSize: 16),
+                          ),
+                        ),
+                        Text(sustainedText(r), style: t.num(16.5)),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 26, top: 2),
+                      child: Text(
+                        [
+                          for (final m in measures)
+                            if (m != Measure.load)
+                              '${rankLabel(m, run)} ${value(m, r)}',
+                          if (failed >= 0.005)
+                            'burst ${(failed * 100).round()}% failed',
+                        ].join(' · '),
+                        style: t.small.copyWith(fontSize: 13.5),
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SpeedBars(
-            key: ValueKey('profile-bars-${run.id}-${backend.key}-$test'),
-            test: test,
-            results: pair,
-            all: all,
-            unit: unit,
-            mine: backend.key,
-            onOpen: nav.open,
-            page: backend.key,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Reply times, processor and memory in every test, measured
-/// at the framework's own result.
-class _ExtraTable extends StatelessWidget {
-  final BackendResult backend;
-  final List<String> tests;
-  final int cores;
-  final bool legacy;
-
-  const _ExtraTable({
-    required this.backend,
-    required this.tests,
-    required this.cores,
-    required this.legacy,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final t = Txt(p);
-    final cell = t.body.copyWith(
-      fontSize: 14.5,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    // Phones: a smaller header and a narrower first column, so a heading
-    // like "Processor" never breaks mid-word.
-    final narrow = MediaQuery.sizeOf(context).width < 480;
-    final head = cell.copyWith(
-      color: p.muted,
-      height: 1.2,
-      fontSize: narrow ? 12.5 : null,
-    );
-    Widget c(String s, TextStyle st, {bool left = false}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      child: Text(
-        s,
-        textAlign: left ? TextAlign.left : TextAlign.right,
-        style: st,
-      ),
-    );
-    const measures = [
-      Measure.typical,
-      Measure.slow,
-      Measure.processor,
-      Measure.memory,
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Table(
-          columnWidths: {0: FlexColumnWidth(narrow ? 1.1 : 1.4)},
-          defaultVerticalAlignment: TableCellVerticalAlignment.bottom,
+            );
+          }
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TableRow(
-              children: [
-                c('Test', head, left: true),
-                for (final m in measures) c(m.short, head),
-              ],
-            ),
-            for (final test in tests)
-              TableRow(
+            if (wide)
+              Container(
                 decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: p.line)),
+                  border: Border(bottom: BorderSide(color: p.line)),
                 ),
-                children: [
-                  c(testInfo(test).short, cell, left: true),
-                  for (final m in measures)
-                    c(switch (m.value(
-                      backend.scenarios[test]!,
-                      Metrics.sustainable,
-                    )) {
-                      final v? => m.format(v, cores),
-                      null => '—',
-                    }, cell),
-                ],
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    Expanded(child: Text('Kind of work', style: _head(t))),
+                    SizedBox(
+                      width: 110,
+                      child: Text(
+                        'Place',
+                        textAlign: TextAlign.right,
+                        style: _head(t),
+                      ),
+                    ),
+                    for (final m in measures)
+                      SizedBox(
+                        width: 110,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                rankLabel(m, run),
+                                textAlign: TextAlign.right,
+                                style: _head(t),
+                              ),
+                            ),
+                            InfoTip(rankHelp(m, run), size: 15),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ...body,
+            if (missing.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'Not measured: ${joinAnd(missing)}.',
+                  style: t.small,
+                ),
               ),
           ],
-        ),
-        const SizedBox(height: 8),
-        Bullets([
-          legacy
-              ? 'All of these were measured during the old test, which sent '
-                    'the same traffic to every framework.'
-              : 'All of these were measured at its result: the busiest step '
-                    'it passed (tap its bar above for that number).',
-          'Processor: how much of its ${numberWord(cores)} processor '
-              '${cores == 1 ? 'core' : 'cores'} the framework used.',
-          '"ms" means milliseconds. 1,000 ms is one second.',
-          if (tests.any(
-            (test) => measures.any(
-              (m) =>
-                  m.value(backend.scenarios[test]!, Metrics.sustainable) ==
-                  null,
-            ),
-          ))
-            'A dash means it was not measured.',
-        ]),
-      ],
+        );
+      },
     );
   }
+
+  static TextStyle _head(Txt t) =>
+      t.small.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700);
 }

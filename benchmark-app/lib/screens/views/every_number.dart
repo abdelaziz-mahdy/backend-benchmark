@@ -8,14 +8,21 @@ import '../../utils/colors.dart';
 import '../../utils/theme_constants.dart';
 import '../../widgets/calm.dart';
 import 'home_nav.dart';
-import 'short_answer.dart' show KindPicker, MeasurePicker;
+import 'overall_score.dart';
+import 'ranking.dart'
+    show CompareToggle, LanguagePicker, PhoneFilters, SearchBox, kRankingWide;
+import 'pickers.dart' show KindPicker, MeasurePicker;
 
 /// Rows of the Every number table for [state]: sorted by the chosen test
 /// column (or by name), missing values last, name order among equals.
 List<BackendResult> everyNumberRows(DashboardState state) {
   final run = state.shownRun;
   if (run == null) return const [];
-  final rows = [...run.backends];
+  final q = state.query.trim();
+  final rows = [
+    for (final b in run.backends)
+      if (q.isEmpty || b.matches(q)) b,
+  ];
   final test = state.sortTest;
   final dir = state.sortDesc ? -1 : 1;
   if (test == null || test == DashboardState.sortByName) {
@@ -71,20 +78,59 @@ class EveryNumberView extends StatelessWidget {
           style: t.muted,
         ),
         const SizedBox(height: 14),
-        Wrap(
-          spacing: 24,
-          runSpacing: 14,
-          crossAxisAlignment: WrapCrossAlignment.end,
-          children: [
-            MeasurePicker(run: run),
-            const KindPicker(),
-            if (m == Measure.load && !legacy)
-              _Check(
-                value: state.showRange,
-                label: 'Also show the lowest and highest try',
-                onChanged: state.setShowRange,
-              ),
-          ],
+        LayoutBuilder(
+          builder: (context, c) {
+            final search = SearchBox(focusNode: HomeNav.of(context).picker);
+            final language = LanguagePicker(state: state);
+            final measure = MeasurePicker(run: run);
+            // Quick runs make one try per test, so there is no range.
+            final range = m == Measure.load && !legacy && !run.isQuick
+                ? _Check(
+                    value: state.showRange,
+                    label: 'Also show the lowest and highest try',
+                    onChanged: state.setShowRange,
+                  )
+                : null;
+            if (c.maxWidth < kRankingWide) {
+              return PhoneFilters(
+                search: search,
+                panel: [language, const KindPicker(), measure, ?range],
+                active: [
+                  if (state.shownLanguage != null)
+                    languageLabel(state.shownLanguage!),
+                  if (state.shownKind != null) state.shownKind!.plural,
+                  if (m != Measure.load) m.title(run).toLowerCase(),
+                ],
+                onClear: () {
+                  state.setShownLanguage(null);
+                  state.setShownKind(null);
+                  state.setMeasure(Measure.load);
+                },
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  children: [
+                    SizedBox(width: 300, child: search),
+                    SizedBox(width: 220, child: language),
+                    const KindPicker(),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 24,
+                  runSpacing: 14,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  children: [measure, ?range],
+                ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 14),
         // Said to screen readers when the sort changes; the arrow on the
@@ -94,7 +140,40 @@ class EveryNumberView extends StatelessWidget {
           label: 'Sorted by $sortLabel.',
           child: const SizedBox.shrink(),
         ),
-        _Table(state: state, tests: tests, rows: rows, cores: cores),
+        if (rows.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Wrap(
+              spacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  'No framework matches "${state.query.trim()}".',
+                  style: t.body,
+                ),
+                TextLink(
+                  label: 'Clear the search',
+                  onTap: () => state.setQuery(''),
+                ),
+              ],
+            ),
+          )
+        else
+          _Table(state: state, tests: tests, rows: rows, cores: cores),
+        if (hasOverallScores(run)) ...[
+          const SizedBox(height: 22),
+          Fold(
+            key: ValueKey('overall-${run.id}'),
+            title: 'Overall score (all four tests)',
+            info: overallMeaning,
+            topLine: true,
+            child: OverallScoreBars(
+              run: run,
+              mine: null,
+              onOpen: HomeNav.of(context).open,
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -331,7 +410,7 @@ class _Table extends StatelessWidget {
                         most[s]!,
                       ),
                     ),
-                  _CompareToggle(state: state, backend: b),
+                  CompareToggle(backend: b),
                 ],
               ),
           ],
@@ -430,62 +509,6 @@ class _Table extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// The last column: add the framework to Compare, or take it out.
-class _CompareToggle extends StatefulWidget {
-  final DashboardState state;
-  final BackendResult backend;
-
-  const _CompareToggle({required this.state, required this.backend});
-
-  @override
-  State<_CompareToggle> createState() => _CompareToggleState();
-}
-
-class _CompareToggleState extends State<_CompareToggle> {
-  final _tip = GlobalKey<TooltipState>();
-
-  @override
-  Widget build(BuildContext context) {
-    final state = widget.state;
-    final backend = widget.backend;
-    final p = context.palette;
-    final on = state.compareKeys.contains(backend.key);
-    final can = state.canAddCompare(backend.key);
-    return Tooltip(
-      key: _tip,
-      message: on
-          ? 'Remove from compare'
-          : can
-          ? 'Add to compare'
-          : 'Compare holds up to ${DashboardState.maxCompare}. Remove one '
-                'there to add this one.',
-      child: Pressable(
-        // When Compare is full a tap still answers, right at the button.
-        onTap: can
-            ? () => state.toggleCompare(backend.key)
-            : () => _tip.currentState?.ensureTooltipVisible(),
-        radius: 22,
-        minWidth: 44,
-        selected: on,
-        semanticLabel: on
-            ? 'Remove ${backend.name} from compare'
-            : 'Add ${backend.name} to compare',
-        builder: (context, hovered) => Center(
-          child: Icon(
-            on ? Icons.check_circle : Icons.add_circle_outline,
-            size: 22,
-            color: on
-                ? p.accent
-                : can
-                ? (hovered ? p.text : p.muted)
-                : p.line,
-          ),
-        ),
-      ),
     );
   }
 }

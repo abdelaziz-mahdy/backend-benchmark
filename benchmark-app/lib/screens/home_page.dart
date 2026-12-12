@@ -7,13 +7,13 @@ import '../state/dashboard_state.dart';
 import '../utils/theme_constants.dart';
 import '../widgets/calm.dart';
 import '../widgets/run_switcher.dart';
-import '../widgets/setup_diagram.dart';
 import '../widgets/site_frame.dart';
 import 'views/compare_view.dart';
 import 'views/home_nav.dart';
 import 'views/every_number.dart';
 import 'views/one_framework.dart';
-import 'views/short_answer.dart';
+import 'views/ranking.dart';
+import '../widgets/compare_tray.dart';
 
 /// The home page: a quiet site line, the question, the "Show me" switch,
 /// the chosen view, then "How we tested" and the footer.
@@ -56,17 +56,11 @@ class _HomePageState extends State<HomePage> {
 
   final _switchKey = GlobalKey(debugLabel: 'show-me');
   final _profileHeading = FocusNode(debugLabel: 'profile heading');
-  final _switchFocus = {
-    for (final v in HomeView.values) v: FocusNode(debugLabel: 'show ${v.name}'),
-  };
 
   @override
   void dispose() {
     _scroll?.dispose();
     _profileHeading.dispose();
-    for (final f in _switchFocus.values) {
-      f.dispose();
-    }
     super.dispose();
   }
 
@@ -89,9 +83,6 @@ class _HomePageState extends State<HomePage> {
   void _go(HomeView view) {
     context.read<DashboardState>().setView(view);
     _toTop();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _switchFocus[view]?.requestFocus();
-    });
   }
 
   void _open(String key) {
@@ -108,112 +99,106 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final state = context.watch<DashboardState>();
     // A view changed from elsewhere (the logo, the footer, a link) starts
-    // at the switch, not wherever the last view was scrolled to; Back and
+    // at the top, not wherever the last view was scrolled to; Back and
     // Forward return to where that view was left.
     if (_shown != null && _shown != state.view && !state.viaHistory) _toTop();
     _shown = state.view;
     final run = state.run!;
     final p = context.palette;
     final t = Txt(p);
+    final home = state.view == HomeView.short;
     final view = switch (state.view) {
-      HomeView.short => const ShortAnswerView(),
+      HomeView.short => const RankingView(),
       HomeView.one => const OneFrameworkView(),
       HomeView.all => const EveryNumberView(),
       HomeView.compare => const CompareView(),
     };
+    // Picks gather in a bar at the bottom, everywhere but Compare itself.
+    final tray = state.view != HomeView.compare && state.compareKeys.isNotEmpty;
     return HomeNav(
       go: _go,
       open: _open,
       picker: widget.picker,
       profileHeading: _profileHeading,
-      child: SingleChildScrollView(
-        key: ValueKey(state.view),
-        controller: _scrollFor(state),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SiteWidth(
-              max: kHomeWidth,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: SingleChildScrollView(
+              key: ValueKey(state.view),
+              controller: _scrollFor(state),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 36),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      'How much traffic can each backend framework handle?',
-                      style: t.h1,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _RunLine(state: state),
-                  // Described by the run on screen, which lags the chosen
-                  // one while that loads.
-                  if ((state.shownEntry ?? state.entry) != null &&
-                      state.index.isNotEmpty &&
-                      (state.shownEntry ?? state.entry) != state.index.first)
-                    _LegacyNote(state: state),
-                  const SizedBox(height: 26),
-                  SizedBox(key: _switchKey),
-                  SegmentSwitch<HomeView>(
-                    label: 'Choose a view',
-                    focusNodes: _switchFocus,
-                    options: [for (final v in HomeView.values) (v, v.label)],
-                    icons: const {
-                      HomeView.short: Icons.emoji_events_outlined,
-                      HomeView.one: Icons.search,
-                      HomeView.all: Icons.table_rows_outlined,
-                      HomeView.compare: Icons.compare_arrows,
-                    },
-                    // How many are picked for Compare, from any view.
-                    counts: {HomeView.compare: state.compareKeys.length},
-                    selected: state.view,
-                    onSelected: state.setView,
-                  ),
-                  const SizedBox(height: 30),
-                  Semantics(
-                    container: true,
-                    label: state.view.label,
-                    explicitChildNodes: true,
-                    child: KeyedSubtree(
-                      key: ValueKey('${run.id}/${state.view.name}'),
-                      child: view,
-                    ),
-                  ),
-                  const SizedBox(height: 44),
-                  Fold(
-                    key: ValueKey('method-${run.id}'),
-                    title: 'How we tested',
-                    topLine: true,
+                  SiteWidth(
+                    max: kResultsWidth,
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // The setup, the steps and the pass rule drawn; the
-                        // rest in a few lines.
-                        if (!run.isLegacy) ...[
-                          SetupDiagram(run: run),
-                          const SizedBox(height: 16),
-                        ],
-                        Bullets(
-                          run.isLegacy
-                              ? howWeTested(run)
-                              : howWeTested(run).skip(3).toList(),
-                          style: t.body.copyWith(fontSize: 15.5),
+                        SizedBox(key: _switchKey, height: home ? 32 : 20),
+                        if (home)
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              'How much traffic can each backend handle?',
+                              style: t.h1,
+                            ),
+                          )
+                        else
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.arrow_back,
+                                  size: 17,
+                                  color: context.palette.accent,
+                                ),
+                                const SizedBox(width: 4),
+                                TextLink(
+                                  label: "Who's fastest",
+                                  size: 15.5,
+                                  onTap: () => _go(HomeView.short),
+                                ),
+                              ],
+                            ),
+                          ),
+                        SizedBox(height: home ? 8 : 6),
+                        _RunLine(state: state),
+                        // Described by the run on screen, which lags the
+                        // chosen one while that loads.
+                        if ((state.shownEntry ?? state.entry) != null &&
+                            state.index.isNotEmpty &&
+                            (state.shownEntry ?? state.entry) !=
+                                state.index.first)
+                          _LegacyNote(state: state),
+                        SizedBox(height: home ? 22 : 18),
+                        Semantics(
+                          container: true,
+                          label: state.view.label,
+                          explicitChildNodes: true,
+                          child: KeyedSubtree(
+                            key: ValueKey('${run.id}/${state.view.name}'),
+                            child: view,
+                          ),
                         ),
-                        const SizedBox(height: 12),
-                        TextLink(
-                          label: 'Full method',
-                          onTap: () => state.setPage(DashboardPage.method),
-                        ),
+                        if (tray) const SizedBox(height: 72),
                       ],
                     ),
                   ),
+                  const SiteFooter(),
                 ],
               ),
             ),
-            const SiteFooter(),
-          ],
-        ),
+          ),
+          if (tray)
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: CompareTray(),
+            ),
+        ],
       ),
     );
   }
@@ -254,13 +239,15 @@ class _RunLine extends StatelessWidget {
               TextSpan(
                 // The latest view combines each framework's newest run.
                 text:
+                    '${methodName(run.methodology)} · '
                     '${entry?.kind != RunKind.latest
-                        ? 'Results from'
+                        ? ''
                         : entry == state.index.firstOrNull
-                        ? 'Latest results, up to'
-                        : 'Combined results of an older method, up to'} '
-                    '${longDate(entry?.date ?? run.date)}'
-                    '${run.isLegacy ? ' (old method)' : ''}',
+                        ? 'latest, up to '
+                        : 'combined, up to '}'
+                    '${longDate(entry?.date ?? run.date)} · '
+                    // No-break spaces: "2 cores each" never splits.
+                    '${appCoreCount(run)}\u00A0${appCoreCount(run) == 1 ? 'core' : 'cores'}\u00A0each',
               ),
             ],
           ),
@@ -268,6 +255,11 @@ class _RunLine extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         ChangeRunButton(state: state),
+        const SizedBox(width: 6),
+        TextLink(
+          label: 'How we test',
+          onTap: () => state.setPage(DashboardPage.method),
+        ),
         if (state.loading)
           const Padding(
             padding: EdgeInsets.only(left: 8),

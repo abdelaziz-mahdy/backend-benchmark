@@ -13,7 +13,7 @@ import '../utils/theme_constants.dart';
 import '../widgets/calm.dart';
 import '../widgets/charts.dart' show HistoryChart;
 import '../widgets/prose.dart';
-import '../widgets/run_switcher.dart' show RunLoadFailedNote;
+import '../widgets/run_switcher.dart' show RunLoadFailedNote, methodName;
 import '../widgets/site_frame.dart' show SiteFooter, SiteWidth;
 
 /// Numbers History can plot (they are in index.json's headline data), with
@@ -55,6 +55,7 @@ String _fmt(Metric m, double? v) {
     Unit.cpu => '${math.min(100, v.round())}%',
     Unit.mb => memText(v),
     Unit.bytes => bytesText(v),
+    Unit.seconds => secondsText(v),
     Unit.percent => formatMetricShort(m, v),
   };
 }
@@ -355,12 +356,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
           )
         : older
         ? (
-            'Older method (version ${method.replaceFirst('v', '')})',
+            'Older method: ${methodName(method).toLowerCase()} (version ${method.replaceFirst('v', '').replaceFirst('-quick', '')})',
             Icons.history,
             false,
           )
         : (
-            'Current method (version ${method.replaceFirst('v', '')})',
+            'Current method: ${methodName(method).toLowerCase()} (version ${method.replaceFirst('v', '').replaceFirst('-quick', '')})',
             Icons.check_circle_outline,
             true,
           );

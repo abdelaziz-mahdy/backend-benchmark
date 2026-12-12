@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/link.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/plain.dart';
 import '../state/dashboard_state.dart';
@@ -48,19 +49,11 @@ class SiteHeader extends StatelessWidget {
         border: Border(bottom: BorderSide(color: p.line)),
       ),
       child: SiteWidth(
+        max: kResultsWidth,
         child: LayoutBuilder(
           builder: (context, c) {
-            // Words beside the icons only when the four page links, GitHub
-            // and the wordmark fit at the text size in use; otherwise each
-            // label goes under its icon.
-            final narrow =
-                c.maxWidth <
-                _kWordmarkRoom +
-                    _wideLinksWidth(
-                      t.body.copyWith(fontSize: 15),
-                      MediaQuery.textScalerOf(context),
-                    );
-            // Phones show the mark alone, so the three links keep words.
+            // Phones show the mark alone, so the two links keep words; at
+            // very large text sizes the mark shrinks rather than overflow.
             final tiny = c.maxWidth < 420;
             return SizedBox(
               height: 60,
@@ -73,67 +66,43 @@ class SiteHeader extends StatelessWidget {
                         onTap: state.goHome,
                         radius: 8,
                         semanticLabel: "Backend Bench, home: who's fastest",
-                        builder: (context, hovered) => Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const _Mark(),
-                            if (!tiny) const SizedBox(width: 10),
-                            if (!tiny)
-                              Flexible(
-                                child: Text(
-                                  'Backend Bench',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.fade,
-                                  softWrap: false,
-                                  style: t.body.copyWith(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.2,
-                                  ),
-                                ),
+                        builder: (context, hovered) => tiny
+                            ? const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: _Mark(),
+                              )
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const _Mark(),
+                                  if (!tiny) const SizedBox(width: 10),
+                                  if (!tiny)
+                                    Flexible(
+                                      child: Text(
+                                        'Backend Bench',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.fade,
+                                        softWrap: false,
+                                        style: t.body.copyWith(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: -0.2,
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
-                          ],
-                        ),
                       ),
                     ),
                   ),
                   _NavLink(
-                    label: 'Results',
-                    icon: Icons.leaderboard_outlined,
-                    on: state.page == DashboardPage.home,
-                    iconOnly: narrow,
-                    // Back to the results as they were left; the logo is
-                    // the way to the start.
-                    onTap: () => state.setPage(DashboardPage.home),
-                  ),
-                  _NavLink(
-                    label: 'History',
-                    icon: Icons.history,
-                    on: state.page == DashboardPage.history,
-                    iconOnly: narrow,
-                    onTap: () => state.setPage(DashboardPage.history),
-                  ),
-                  _NavLink(
-                    label: 'Method',
+                    label: 'How we test',
                     icon: Icons.science_outlined,
                     on: state.page == DashboardPage.method,
-                    iconOnly: narrow,
                     onTap: () => state.setPage(DashboardPage.method),
                   ),
-                  _NavLink(
-                    label: 'Contributions',
-                    icon: Icons.handshake_outlined,
-                    on: state.page == DashboardPage.contributions,
-                    iconOnly: narrow,
-                    onTap: () => state.setPage(DashboardPage.contributions),
-                  ),
-                  const SizedBox(width: 4),
-                  _ExternalIcon(
-                    url: kRepoUrl,
-                    icon: Icons.code,
-                    label: 'Code on GitHub',
-                    narrow: narrow,
-                  ),
+                  const SizedBox(width: 6),
+                  const MoreMenu(),
                 ],
               ),
             );
@@ -144,30 +113,101 @@ class SiteHeader extends StatelessWidget {
   }
 }
 
-/// Room the mark and a few letters of the wordmark keep beside the links.
-const _kWordmarkRoom = 180.0;
+/// "More": the pages most visitors never need (every number, history,
+/// what the benchmark changed elsewhere) and the project links.
+class MoreMenu extends StatelessWidget {
+  const MoreMenu({super.key});
 
-const _kPageLabels = ['Results', 'History', 'Method', 'Contributions'];
-
-/// Width of the header's links with words beside their icons: each page
-/// link (12 px padding, 19 px icon, 6 px gap) and the GitHub button.
-double _wideLinksWidth(TextStyle style, TextScaler scaler) {
-  double text(String s) {
-    final tp = TextPainter(
-      text: TextSpan(text: s, style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: scaler,
-    )..layout();
-    final w = tp.width;
-    tp.dispose();
-    return w;
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<DashboardState>();
+    final p = context.palette;
+    final t = Txt(p);
+    PopupMenuItem<VoidCallback> item(
+      String label,
+      IconData icon,
+      VoidCallback go, {
+      bool on = false,
+      bool external = false,
+    }) => PopupMenuItem<VoidCallback>(
+      value: go,
+      height: 48,
+      child: Row(
+        children: [
+          Icon(icon, size: 19, color: on ? p.accent : p.muted),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              label,
+              style: t.body.copyWith(
+                fontSize: 15.5,
+                fontWeight: on ? FontWeight.w700 : FontWeight.w400,
+              ),
+            ),
+          ),
+          if (external) Icon(Icons.open_in_new, size: 16, color: p.muted),
+        ],
+      ),
+    );
+    final home = state.page == DashboardPage.home;
+    return PopupMenuButton<VoidCallback>(
+      tooltip: 'More pages and links',
+      position: PopupMenuPosition.under,
+      onSelected: (go) => go(),
+      itemBuilder: (context) => [
+        item(
+          'All results',
+          Icons.table_rows_outlined,
+          () => state.setView(HomeView.all),
+          on: home && state.view == HomeView.all,
+        ),
+        item(
+          'History',
+          Icons.history,
+          () => state.setPage(DashboardPage.history),
+          on: state.page == DashboardPage.history,
+        ),
+        item(
+          'Contributions',
+          Icons.handshake_outlined,
+          () => state.setPage(DashboardPage.contributions),
+          on: state.page == DashboardPage.contributions,
+        ),
+        const PopupMenuDivider(),
+        item(
+          'Code on GitHub',
+          Icons.code,
+          () => launchUrl(Uri.parse(kRepoUrl), webOnlyWindowName: '_blank'),
+          external: true,
+        ),
+        item(
+          'Add your framework',
+          Icons.add_circle_outline,
+          () => launchUrl(
+            Uri.parse(kAddFrameworkUrl),
+            webOnlyWindowName: '_blank',
+          ),
+          external: true,
+        ),
+      ],
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          border: Border.all(color: p.line),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.menu, size: 19, color: p.text),
+            const SizedBox(width: 6),
+            Text('More', style: t.body.copyWith(fontSize: 15)),
+          ],
+        ),
+      ),
+    );
   }
-
-  var w = 0.0;
-  for (final label in _kPageLabels) {
-    w += 12 + 19 + 6 + text(label) + 12;
-  }
-  return w + 4 + 10 + 19 + 6 + text('GitHub') + 10 + 2;
 }
 
 /// The site mark: a speedometer on the accent colour.
@@ -193,14 +233,12 @@ class _NavLink extends StatelessWidget {
   final String label;
   final IconData icon;
   final bool on;
-  final bool iconOnly;
   final VoidCallback onTap;
 
   const _NavLink({
     required this.label,
     required this.icon,
     required this.on,
-    required this.iconOnly,
     required this.onTap,
   });
 
@@ -213,10 +251,11 @@ class _NavLink extends StatelessWidget {
       radius: 8,
       selected: on,
       semanticLabel: label,
-      minWidth: 44,
+      minWidth: 48,
+      minHeight: 44,
       builder: (context, hovered) => Container(
-        height: iconOnly ? 48 : 40,
-        padding: EdgeInsets.symmetric(horizontal: iconOnly ? 4 : 12),
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
           color: on
               ? p.accentSoft
@@ -225,100 +264,20 @@ class _NavLink extends StatelessWidget {
               : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
-        // Phones put a small label under the icon, so every link still
-        // says where it goes.
-        child: iconOnly
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 18, color: on ? p.accent : p.muted),
-                  const SizedBox(height: 1),
-                  Text(
-                    label,
-                    style: t.body.copyWith(
-                      fontSize: 11,
-                      height: 1.1,
-                      color: on ? p.text : p.muted,
-                      fontWeight: on ? FontWeight.w700 : FontWeight.w400,
-                    ),
-                  ),
-                ],
-              )
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: 19, color: on ? p.accent : p.muted),
-                  const SizedBox(width: 6),
-                  Text(
-                    label,
-                    style: t.body.copyWith(
-                      fontSize: 15,
-                      color: on ? p.text : p.muted,
-                      fontWeight: on ? FontWeight.w700 : FontWeight.w400,
-                    ),
-                  ),
-                ],
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 19, color: on ? p.accent : p.muted),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: t.body.copyWith(
+                fontSize: 15,
+                color: p.text,
+                fontWeight: on ? FontWeight.w700 : FontWeight.w400,
               ),
-      ),
-    );
-  }
-}
-
-class _ExternalIcon extends StatelessWidget {
-  final String url;
-  final IconData icon;
-  final String label;
-  final bool narrow;
-
-  const _ExternalIcon({
-    required this.url,
-    required this.icon,
-    required this.label,
-    required this.narrow,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final t = Txt(p);
-    return Link(
-      uri: Uri.parse(url),
-      target: LinkTarget.blank,
-      builder: (context, follow) => Pressable(
-        onTap: follow,
-        radius: 8,
-        semanticLabel: label,
-        minWidth: 44,
-        builder: (context, hovered) => Container(
-          height: narrow ? 48 : 40,
-          padding: EdgeInsets.symmetric(horizontal: narrow ? 6 : 10),
-          decoration: BoxDecoration(
-            border: Border.all(color: hovered ? p.text : p.line),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          // Phones put a small label under the icon, like the page links.
-          child: narrow
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icon, size: 18, color: p.text),
-                    const SizedBox(height: 1),
-                    Text(
-                      'GitHub',
-                      style: t.body.copyWith(fontSize: 11, height: 1.1),
-                    ),
-                  ],
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 19, color: p.text),
-                    const SizedBox(width: 6),
-                    Text('GitHub', style: t.body.copyWith(fontSize: 15)),
-                  ],
-                ),
+            ),
+          ],
         ),
       ),
     );
@@ -360,6 +319,7 @@ class SiteFooter extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(vertical: 32),
       child: SiteWidth(
+        max: kResultsWidth,
         child: SizedBox(
           width: double.infinity,
           child: Wrap(

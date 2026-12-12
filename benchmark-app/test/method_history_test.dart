@@ -196,7 +196,14 @@ void main() {
       await _openAll(t);
       _expectPlain(t, 'Method');
       expect(find.text('Pick which run the site shows:'), findsOneWidget);
-      expect(find.text('How to read it'), findsOneWidget);
+      // Quick mode first, drawn from a real test; the step search after it.
+      expect(state.run!.isQuick, isTrue);
+      expect(find.text('One real test, phase by phase'), findsOneWidget);
+      expect(find.text('5. Deep mode: the step search'), findsWidgets);
+      expect(
+        find.text('1. How the traffic is sent').evaluate().length,
+        greaterThan(0),
+      );
 
       // The old run has other sections; switching keeps the page working
       // and the open sections open.
@@ -208,6 +215,23 @@ void main() {
       await _selectRun(t, state, false);
       await _settle(t);
       expect(find.text('1. How the traffic is sent'), findsWidgets);
+      expect(t.takeException(), isNull);
+
+      // A deep-mode run still draws its steps and has no deep-mode section.
+      await t.runAsync(() async {
+        await state.selectRun(
+          state.index.firstWhere((e) => e.methodology == 'v3'),
+        );
+        for (var i = 0; i < 5; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await t.pump();
+        }
+      });
+      await _settle(t);
+      await _openAll(t);
+      _expectPlain(t, 'Method (deep mode)');
+      expect(find.text('How to read it'), findsOneWidget);
+      expect(find.textContaining('Deep mode: the step search'), findsNothing);
       expect(t.takeException(), isNull);
     });
 

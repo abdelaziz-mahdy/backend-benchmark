@@ -14,8 +14,8 @@ import 'history_screen.dart';
 import 'home_page.dart';
 import 'method_screen.dart';
 
-/// Shell: the home page, or History, Method or Contributions. "/" opens One framework and
-/// focuses its picker from anywhere on the home page.
+/// Shell: the home page, or History, Method or Contributions. "/" opens the ranking and
+/// focuses its search from anywhere on the home page.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -105,7 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (typing || state.page != DashboardPage.home) {
       return KeyEventResult.ignored;
     }
-    state.setView(HomeView.one);
+    state.setView(HomeView.short);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _picker.requestFocus();
     });

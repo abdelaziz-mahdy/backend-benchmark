@@ -83,6 +83,8 @@ String monogramOf(String language) => switch (language) {
 String languageLabel(String l) => switch (l) {
   'c_sharp' => 'C#',
   'javascript' => 'JavaScript',
+  'cpp' => 'C++',
+  'php' => 'PHP',
   _ => l.isEmpty ? l : l[0].toUpperCase() + l.substring(1),
 };
 

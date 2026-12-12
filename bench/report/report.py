@@ -54,6 +54,21 @@ STEP_FIELDS = [
     "recovery_s",
     "restarted",
 ]
+# Quick runs: each phase in time order (warmup, probe, holds, burst), so the
+# dashboard can chart them and mark them on the time axis.
+PHASE_FIELDS = [
+    "phase",
+    "target_rps",
+    "achieved_rps",
+    "error_rate",
+    "p99_ms",
+    "start_s",
+    "end_s",
+    "pass",
+    "k6_bound",
+    "recovery_s",
+    "restarted",
+]
 REQUIRED_RUN_KEYS = ["id", "started_at", "machine", "methodology", "params", "items"]
 
 
@@ -175,6 +190,9 @@ def scenario_summary(sdir, problems):
     if quicks[mid]:
         # Quick runs (v4-quick): capacity probe, sustained and burst phases.
         out["quick"] = quicks[mid]
+        phases_path = rep_dirs[mid] / "phases.csv"
+        if phases_path.exists():
+            out["phases"] = [{k: p.get(k) for k in PHASE_FIELDS} for p in read_steps(phases_path)]
     return out
 
 

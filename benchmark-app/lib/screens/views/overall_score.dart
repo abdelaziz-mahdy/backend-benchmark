@@ -17,7 +17,7 @@ const overallMeaning =
 bool hasOverallScores(RunSummary run) =>
     run.backends.any((b) => b.overall?.score != null);
 
-/// "Overall score (all four tests)" with its (i), then one bar per
+/// One bar per
 /// framework, highest first. A row opens the framework's page. Frameworks
 /// missing a test come last with "—", which names the missing test.
 class OverallScoreBars extends StatelessWidget {
@@ -52,20 +52,6 @@ class OverallScoreBars extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          child: Row(
-            children: [
-              Icon(Icons.leaderboard_outlined, size: 22, color: p.accent),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text('Overall score (all four tests)', style: t.h2),
-              ),
-              const InfoTip(overallMeaning),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, c) {
             final double? nameWidth = c.maxWidth >= 600 ? 200.0 : null;
