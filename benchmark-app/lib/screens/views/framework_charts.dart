@@ -11,8 +11,8 @@ import '../../utils/theme_constants.dart';
 import '../../widgets/calm.dart';
 import '../../widgets/charts.dart';
 import '../../widgets/common.dart';
-import '../../widgets/implementation.dart';
-import '../../widgets/race_replay.dart' show Slo;
+import '../../widgets/phase_chart.dart';
+import '../../models/slo.dart';
 import '../history_screen.dart' show runDates;
 
 /// Picks the test the chart sections show (shared with History).
@@ -97,7 +97,7 @@ class FrameworkCharts extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const TestPicker(label: 'Show the charts for'),
+        const TestPicker(label: 'Kind of work'),
         if (r == null)
           Padding(
             padding: const EdgeInsets.only(top: 16),
@@ -108,23 +108,22 @@ class FrameworkCharts extends StatelessWidget {
             ),
           )
         else ...[
-          ChartBlock(
-            title: 'All numbers from this test',
-            subtitle: r.reps > 1
-                ? 'The middle of ${numberWord(r.reps)} tries, with the lowest '
-                      'and highest try after it.'
-                : null,
-            child: _AllNumbers(result: r, cores: appCoreCount(run)),
-          ),
-          if (r.fromRun != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                'Measured on ${longDate(r.fromRun!.split('_').first)}.',
-                style: t.small,
-              ),
+          if (r.quick != null) ...[
+            ChartBlock(
+              title: 'What happened in each phase',
+              subtitle:
+                  'Bars: requests a second it answered. Dashed: what we sent. '
+                  'A hold is green when it stayed within the limits, red when '
+                  'not. Under each: 99 of every 100 replies were faster than '
+                  'the time shown.',
+              child: PhaseChart(bars: phaseBars(run, r)),
             ),
-          if (r.steps.isNotEmpty) ...[
+            if (recoverySentence(r.quick!).isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(recoverySentence(r.quick!), style: t.body),
+              ),
+          ] else if (r.steps.isNotEmpty) ...[
             ChartBlock(
               title: 'Requests handled at each step',
               subtitle:
@@ -157,16 +156,23 @@ class FrameworkCharts extends StatelessWidget {
           ],
           _Percentiles(backend: b, result: r),
           if (!r.timeseries.isEmpty) ..._overTime(context, run, b, r),
-        ],
-        Padding(
-          padding: const EdgeInsets.only(top: 22),
-          child: ImplementationCard(
-            backend: b,
-            flags: const [],
-            runSha: run.gitSha,
-            runDirty: run.dirty,
+          ChartBlock(
+            title: 'All numbers from this test',
+            subtitle: r.reps > 1
+                ? 'The middle of ${numberWord(r.reps)} tries, with the lowest '
+                      'and highest try after it.'
+                : null,
+            child: _AllNumbers(result: r, cores: appCoreCount(run)),
           ),
-        ),
+          if (r.fromRun != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'Measured on ${longDate(r.fromRun!.split('_').first)}.',
+                style: t.small,
+              ),
+            ),
+        ],
         _FrameworkHistory(state: state, backend: b),
       ],
     );
@@ -200,6 +206,7 @@ class FrameworkCharts extends StatelessWidget {
             '${seconds is num ? ' Each step lasted ${whole(seconds)} seconds.' : ''}',
         child: TimeSeriesChart(
           series: [(b, ts)],
+          marks: phaseMarks(r),
           field: 'app_cpu',
           format: (v) => '${v.toStringAsFixed(0)}%',
           divideBy: cores.toDouble(),
@@ -210,9 +217,12 @@ class FrameworkCharts extends StatelessWidget {
       ),
       ChartBlock(
         title: 'Memory use over time',
-        subtitle: 'The whole test, warm-up included.',
+        subtitle: r.phases.isEmpty
+            ? 'The whole test, warm-up included.'
+            : 'The whole test, warm-up included; lines mark each phase.',
         child: TimeSeriesChart(
           series: [(b, ts)],
+          marks: phaseMarks(r),
           field: 'app_mem_mb',
           formatFor: memoryAxisFormatter,
         ),
@@ -241,6 +251,7 @@ class _AllNumbers extends StatelessWidget {
       Unit.cpu => '${whole(v)}%',
       Unit.mb => memText(v),
       Unit.bytes => bytesText(v),
+      Unit.seconds => secondsText(v),
       Unit.percent => formatMetricShort(m, v),
     };
     // "40,000+": the result hit our testing tool's limit.

@@ -349,6 +349,9 @@ class TimeSeriesChart extends StatelessWidget {
   /// tables (short readings can poke a little past the limit).
   final double? maxValue;
 
+  /// Phase starts to mark on the time axis: (seconds, short name).
+  final List<(double, String)> marks;
+
   const TimeSeriesChart({
     super.key,
     required this.series,
@@ -360,6 +363,7 @@ class TimeSeriesChart extends StatelessWidget {
     this.ceilingLabel,
     this.divideBy = 1,
     this.maxValue,
+    this.marks = const [],
   }) : assert(format != null || formatFor != null);
 
   @override
@@ -434,6 +438,23 @@ class TimeSeriesChart extends StatelessWidget {
           borderData: _border(p),
           lineBarsData: bars,
           extraLinesData: ExtraLinesData(
+            verticalLines: [
+              for (final (x, name) in marks)
+                if (x <= maxT)
+                  VerticalLine(
+                    x: x,
+                    color: p.muted.withValues(alpha: 0.55),
+                    strokeWidth: 1,
+                    dashArray: [3, 3],
+                    label: VerticalLineLabel(
+                      show: true,
+                      alignment: Alignment.topRight,
+                      padding: const EdgeInsets.only(left: 3, top: 2),
+                      style: body(12, color: p.muted),
+                      labelResolver: (_) => name,
+                    ),
+                  ),
+            ],
             horizontalLines: [
               if (ceiling != null)
                 HorizontalLine(
