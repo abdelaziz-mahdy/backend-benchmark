@@ -4,6 +4,8 @@ framework: hono
 kind: web_server
 version: "5.0.1"
 runtime: bun 1.4.5
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -19,8 +21,8 @@ implementation:
 features:
   routing: used
   validation:
-    status: built_in
-    note: "hono/validator ships in the package; the POST body is read with c.req.json() and not checked"
+    status: used
+    note: "app_mix only: hono/validator checks the feed limit and the new post (title 1-200, body 1-5000); the notes POST body is read with c.req.json() and not checked"
     source: "https://hono.dev/docs/guides/validation"
   serialization:
     status: none
@@ -33,8 +35,8 @@ features:
     note: "migration.sql (CREATE TABLE IF NOT EXISTS) runs once in the primary before forking"
   dependency_injection: none
   authentication:
-    status: built_in
-    note: "built-in Basic, Bearer, JWT and JWK middleware; not used"
+    status: used
+    note: "app_mix only: Hono's built-in JWT middleware (hono/jwt, HS256, signature and exp) on the three routes; the notes routes have no auth"
     source: "https://hono.dev/docs/middleware/builtin/jwt"
   permissions: none
   sessions:

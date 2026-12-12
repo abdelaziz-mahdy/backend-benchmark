@@ -51,6 +51,13 @@ async function migrate() {
 
 async function startWorker() {
   const { Hono } = await import('hono');
+  const { HTTPException } = await import('hono/http-exception');
+  const { jwt } = await import('hono/jwt');
+  const { validator } = await import('hono/validator');
+
+  // post.id is a bigint; node-postgres returns those as strings unless told
+  // otherwise with its documented type parser hook. The ids fit a double.
+  pg.types.setTypeParser(pg.types.builtins.INT8, (v) => parseInt(v, 10));
 
   const pool = new pg.Pool({ ...dbConfig, max: Math.max(1, Math.floor(20 / workers)) });
 
@@ -103,7 +110,81 @@ async function startWorker() {
     return c.json(result.rows[0], 201);
   });
 
-  app.onError((err, c) => c.text(err.message, 500));
+  // ---- app_mix: a logged-in user's feed, posts and new posts. The tables and
+  // data come from the benchmark's own init script (app_user, post). The login
+  // check is Hono's built-in JWT middleware (HS256, signature and exp on every
+  // request), put on these three routes only; hono/validator checks the limit
+  // and the new post.
+  const auth = jwt({ secret: process.env.JWT_SECRET || '', alg: 'HS256' });
+  const userId = (c) => {
+    const id = Number(c.get('jwtPayload').sub);
+    if (!Number.isInteger(id)) throw new HTTPException(401, { message: 'invalid token' });
+    return id;
+  };
+
+  const feedQuery = validator('query', (value, c) => {
+    if (value.limit === undefined) return { limit: 20 };
+    const limit = /^\d+$/.test(value.limit) ? parseInt(value.limit, 10) : 0;
+    if (limit < 1 || limit > 50) return c.json({ error: 'limit must be an integer from 1 to 50' }, 400);
+    return { limit };
+  });
+  const chars = (s) => [...s].length;
+  const newPost = validator('json', (value, c) => {
+    const { title, body } = value ?? {};
+    if (
+      typeof title !== 'string' ||
+      typeof body !== 'string' ||
+      chars(title) < 1 ||
+      chars(title) > 200 ||
+      chars(body) < 1 ||
+      chars(body) > 5000
+    ) {
+      return c.json({ error: 'title (1-200 characters) and body (1-5000) are required' }, 400);
+    }
+    return { title, body };
+  });
+
+  app.get('/feed/', auth, feedQuery, async (c) => {
+    const id = userId(c);
+    const { limit } = c.req.valid('query');
+    const users = await pool.query({
+      name: 'app-user',
+      text: 'SELECT id, name, bio FROM app_user WHERE id = $1',
+      values: [id],
+    });
+    if (users.rows.length === 0) return c.json({ error: 'user not found' }, 404);
+    const posts = await pool.query({
+      name: 'app-feed',
+      text: 'SELECT id, title, body, created_at FROM post WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2',
+      values: [id, limit],
+    });
+    return c.json({ user: users.rows[0], posts: posts.rows, count: posts.rows.length });
+  });
+
+  app.get('/posts/:id{[0-9]+}', auth, async (c) => {
+    userId(c);
+    const result = await pool.query({
+      name: 'app-post',
+      text: 'SELECT id, user_id, title, body, created_at FROM post WHERE id = $1',
+      values: [c.req.param('id')],
+    });
+    if (result.rows.length === 0) return c.json({ error: 'not found' }, 404);
+    return c.json(result.rows[0]);
+  });
+
+  app.post('/posts/', auth, newPost, async (c) => {
+    const id = userId(c);
+    const { title, body } = c.req.valid('json');
+    const result = await pool.query({
+      name: 'app-create-post',
+      text: 'INSERT INTO post (user_id, title, body) VALUES ($1, $2, $3) RETURNING id, user_id, title, body, created_at',
+      values: [id, title, body],
+    });
+    return c.json(result.rows[0], 201);
+  });
+
+  // HTTPException carries its own reply (the JWT middleware's 401s).
+  app.onError((err, c) => (err instanceof HTTPException ? err.getResponse() : c.text(err.message, 500)));
 
   Bun.serve({ port: 8000, hostname: '0.0.0.0', reusePort: true, development: false, fetch: app.fetch });
   console.log(`worker ${process.pid} listening on 8000`);
