@@ -1,0 +1,1 @@
+import{i as e,n as t}from"./colors.DkytqwQ1.js";function n(e,t){return e===null||!(t>0)||!(e>0)?0:Math.min(1,e/t)}function r(n,r,i,a){let o=a??t(n),s=(Math.max(0,Math.min(1,r))*100).toFixed(1);return`<span class="bar${i?` capped`:``}" aria-hidden="true" style="--c:${o};--ce:${e(o,.22)};--w:${s}%"><span class="bar-fill"></span></span>`}export{r as n,n as t};
