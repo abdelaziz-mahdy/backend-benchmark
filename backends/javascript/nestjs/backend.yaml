@@ -4,6 +4,8 @@ framework: nestjs
 kind: framework
 version: "12.6.3"
 runtime: node 24.21 (LTS)
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -19,8 +21,8 @@ implementation:
 features:
   routing: used
   validation:
-    status: built_in
-    note: "no ValidationPipe is registered, so the DTO body is not checked; the pipe needs class-validator"
+    status: used
+    note: "app_mix only: a ValidationPipe with class-validator checks the new post DTO, and ParseIntPipe the feed limit and post id; the notes DTO body is not checked"
     source: "https://docs.nestjs.com/techniques/validation"
   serialization:
     status: built_in
@@ -39,8 +41,8 @@ features:
     note: "the controller, NotesService and repository are singletons wired by Nest's container at start"
     source: "https://docs.nestjs.com/providers"
   authentication:
-    status: built_in
-    note: "official @nestjs/jwt and @nestjs/passport packages; not used"
+    status: used
+    note: "app_mix only: an AuthGuard on the app_mix controller checks the HS256 JWT with the official @nestjs/jwt JwtService, as in Nest's authentication docs; the notes routes have no guard"
     source: "https://docs.nestjs.com/security/authentication"
   permissions:
     status: built_in
