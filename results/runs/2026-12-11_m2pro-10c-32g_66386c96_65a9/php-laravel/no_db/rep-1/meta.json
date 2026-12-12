@@ -1,0 +1,21 @@
+{
+  "finished_at": "2026-12-11T20:02:18+00:00",
+  "framework_version": "13.46.0",
+  "image_digest": "sha256:5986e69b08878e9d6d77aab5012279385e7e171d9713a451afcd055c262bbf7b",
+  "quick": {
+    "burst_achieved_rps": 6208.0,
+    "burst_error_rate": 0.0,
+    "burst_p99_ms": 1930.335126,
+    "burst_rps": 10150,
+    "loadgen_bound": false,
+    "peak_rps": 5071.369080456521,
+    "probe_p99_ms": 88.9685,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "sustained_p99_ms": 20.874833,
+    "sustained_rps": 4050,
+    "sustained_share": 0.7986009173750418
+  },
+  "runtime": "php 8.5 (FrankenPHP 1.14)",
+  "status": "ok"
+}

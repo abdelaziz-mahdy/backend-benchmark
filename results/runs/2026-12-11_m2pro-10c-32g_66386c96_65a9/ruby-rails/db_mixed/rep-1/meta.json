@@ -1,0 +1,21 @@
+{
+  "finished_at": "2026-12-11T21:05:38+00:00",
+  "framework_version": "8.1.4.1",
+  "image_digest": "sha256:7bd6fbfbe960dc1067c404745eddcec272d1f05b0803dcb64ba5d53571f3277f",
+  "quick": {
+    "burst_achieved_rps": 6364.2,
+    "burst_error_rate": 0.002058389114107036,
+    "burst_p99_ms": 14325.048382,
+    "burst_rps": 12400,
+    "loadgen_bound": false,
+    "peak_rps": 6191.658383742148,
+    "probe_p99_ms": 49.665375,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "sustained_p99_ms": 11.484167,
+    "sustained_rps": 4950,
+    "sustained_share": 0.7994627114760637
+  },
+  "runtime": "ruby 4.0.10 (YJIT)",
+  "status": "ok"
+}

@@ -1,0 +1,1 @@
+{"requests":24000,"success":23588,"rpc_failed":0,"status_codes":{"201":23588,"500":412},"errors":{"500 Internal Server Error":412},"latency_ms":{"max":39.654334,"mean":5.509717055541667,"p50":4.297875,"p90":9.229959,"p99":19.039792,"p999":29.077667},"bytes_in":4958316,"bytes_out":5736000,"span_s":60.003890486}

@@ -1,0 +1,21 @@
+{
+  "finished_at": "2026-12-11T14:31:42+00:00",
+  "framework_version": "10.0 (EF Core 10.0.12)",
+  "image_digest": "sha256:e4e11aa046930a24ebdf02d96728f928da77e377bc1205120467b7b84368ad3f",
+  "quick": {
+    "burst_achieved_rps": 20702.7,
+    "burst_error_rate": 0.0,
+    "burst_p99_ms": 1148.815292,
+    "burst_rps": 63100,
+    "loadgen_bound": false,
+    "peak_rps": 31550.711190848288,
+    "probe_p99_ms": 13.459792,
+    "recovery_s": 2.1,
+    "restarted": false,
+    "sustained_p99_ms": 8.958125,
+    "sustained_rps": 20500,
+    "sustained_share": 0.649747635671246
+  },
+  "runtime": ".NET 10",
+  "status": "ok"
+}
