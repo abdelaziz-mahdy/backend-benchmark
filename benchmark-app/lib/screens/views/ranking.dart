@@ -83,26 +83,30 @@ String rankHelp(Measure m, RunSummary run) => switch (m) {
     run.isLegacy
         ? 'Average requests a second during the old test.'
         : run.isQuick
-        ? 'Requests a second it held for ${_holdSeconds(run)} seconds while 99 '
-              'of every 100 replies came back ${sloPhrase(run)} and '
+        ? 'How much traffic it handles and stays fast. It held this many '
+              'requests a second for ${_holdSeconds(run)} seconds: 99 of every '
+              '100 replies came back ${sloPhrase(run)}, and '
               '${errorPhrase(run)}.'
-        : 'The busiest rate it kept up with while 99 of every 100 replies '
-              'came back ${sloPhrase(run)} and ${errorPhrase(run)}.',
+        : 'How much traffic it handles and stays fast: the busiest rate where '
+              '99 of every 100 replies came back ${sloPhrase(run)}, and '
+              '${errorPhrase(run)}.',
   Measure.peak =>
     run.searchesLimit
-        ? 'The most requests a second it answered in the better of two tries, '
-              'with ${_probeWorkers(run)} requests at once sent as fast as it '
-              'replied, however slow the replies got.'
+        ? 'Its top speed, even if replies got slow: the most requests a '
+              'second it answered with ${_probeWorkers(run)} requests sent at '
+              'once.'
         : run.isQuick
-        ? 'The most requests a second it answered with 256 clients sending '
-              'as fast as it replied, however slow the replies got.'
-        : 'The most replies a second it gave at any step, however slow they '
-              'were.',
+        ? 'Its top speed, even if replies got slow: the most requests a '
+              'second it answered with 256 requests sent at once.'
+        : 'Its top speed, even if replies got slow: the most replies a '
+              'second it gave at any step.',
   Measure.burst =>
-    'Requests a second that got through while we sent twice its peak for '
-        '${_burstSeconds(run)} seconds. Red: the share that failed.',
+    'How it copes with a sudden rush. We sent twice its peak for '
+        '${_burstSeconds(run)} seconds; this many requests a second got '
+        'through. Red: the share that failed.',
   Measure.recovery =>
-    'Seconds after the burst until it answered normally again.',
+    'How fast it bounced back: seconds after the rush until replies were '
+        'normal again.',
   _ => measureMeaning(m, run),
 };
 

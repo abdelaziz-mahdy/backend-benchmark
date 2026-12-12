@@ -1,7 +1,7 @@
 name: ASP.NET Core
 language: c_sharp
 framework: aspnetcore
-kind: web_server
+kind: framework
 version: "10.0 (EF Core 10.0.12)"
 runtime: .NET 10
 variants:
