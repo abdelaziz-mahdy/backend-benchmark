@@ -1,5 +1,6 @@
 import Fluent
 import FluentPostgresDriver
+import JWT
 import Logging
 import NIOPosix
 import Vapor
@@ -16,7 +17,7 @@ enum Entrypoint {
         let eventLoopGroup = MultiThreadedEventLoopGroup(numberOfThreads: cpus)
         let app = try await Application.make(env, .shared(eventLoopGroup))
         do {
-            try configure(app)
+            try await configure(app)
             // Create the table before serving.
             try await app.autoMigrate()
             try await app.execute()
@@ -31,7 +32,7 @@ enum Entrypoint {
     }
 }
 
-func configure(_ app: Application) throws {
+func configure(_ app: Application) async throws {
     app.http.server.configuration.hostname = "0.0.0.0"
     app.http.server.configuration.port = 8000
 
@@ -46,6 +47,9 @@ func configure(_ app: Application) throws {
     // Fluent keeps one pool per event loop: 2 loops x 10 = 20 connections.
     app.databases.use(.postgres(configuration: config, maxConnectionsPerEventLoop: 10), as: .psql)
     app.migrations.add(CreateNote())
+
+    // app_mix's login tokens: HS256 with the benchmark's secret.
+    await app.jwt.keys.add(hmac: HMACKey(from: Environment.get("JWT_SECRET") ?? ""), digestAlgorithm: .sha256)
 
     try routes(app)
 }

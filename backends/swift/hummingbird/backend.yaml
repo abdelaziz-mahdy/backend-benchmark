@@ -4,6 +4,8 @@ framework: hummingbird
 kind: framework
 version: "2.29.0"
 runtime: swift 6.4.3
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -20,7 +22,9 @@ features:
   routing:
     status: used
     note: "no middleware added"
-  validation: none
+  validation:
+    status: none
+    note: "app_mix's feed limit and post title and body lengths are checked by hand; the notes routes only decode"
   serialization:
     status: used
     note: "request.decode and ResponseEncodable, over Foundation's JSON coder"
@@ -35,8 +39,8 @@ features:
     source: "https://docs.hummingbird.codes/2.0/documentation/hummingbird/migrationsguide"
   dependency_injection: none
   authentication:
-    status: built_in
-    note: "HummingbirdAuth (basic, bearer, session authenticators)"
+    status: used
+    note: "app_mix only: a HummingbirdAuth AuthenticatorMiddleware on the app_mix route group verifies the HS256 JWT with JWTKit; the notes routes have no auth middleware"
     source: "https://docs.hummingbird.codes/2.0/documentation/hummingbirdauth"
   permissions: none
   sessions:

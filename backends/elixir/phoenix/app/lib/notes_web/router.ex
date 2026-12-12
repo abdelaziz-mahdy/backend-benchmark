@@ -16,4 +16,17 @@ defmodule NotesWeb.Router do
     post "/notes", NoteController, :create
     get "/notes/:id", NoteController, :show
   end
+
+  # app_mix: only these routes run the JWT check.
+  pipeline :app_auth do
+    plug NotesWeb.Plugs.Authenticate
+  end
+
+  scope "/", NotesWeb do
+    pipe_through [:api, :app_auth]
+
+    get "/feed", AppMixController, :feed
+    get "/posts/:id", AppMixController, :show
+    post "/posts", AppMixController, :create
+  end
 end

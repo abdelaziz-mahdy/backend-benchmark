@@ -4,6 +4,8 @@ framework: serverpod
 kind: framework
 version: "4.1.2"
 runtime: dart 3.14
+# app_mix runs through the app endpoint (POST /app/<method>); see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -35,14 +37,14 @@ features:
     note: "POST /note/<method> is dispatched to the generated endpoint method"
   validation:
     status: none
-    note: "the generated code rejects missing or mistyped arguments; any other rule is your own code"
+    note: "the generated code rejects missing or mistyped arguments; any other rule is your own code (app_mix's feed limit and post title and body lengths are checked by hand)"
   serialization:
     status: used
-    note: "Note and the call arguments are read and written by code generated from note.spy.yaml"
+    note: "Note, the app_mix models (AppUser, Post, PostReply, Feed, NewPost) and the call arguments are read and written by code generated from the .spy.yaml models; the app endpoint sends the model JSON in raw Responses (sendAsRaw) to set 201, 400 and 404"
     source: "https://docs.serverpod.dev/concepts/data-and-the-database/models"
   orm:
     status: used
-    note: "Note.db.insertRow, find and findById, generated from the model"
+    note: "Note.db.insertRow, find and findById, and for app_mix AppUser.db.findById and Post.db.find, findById and insertRow, generated from the models (app_user and post are managedMigration: false, as the benchmark creates them)"
     source: "https://docs.serverpod.dev/concepts/data-and-the-database/database/crud"
   migrations:
     status: used
@@ -52,9 +54,9 @@ features:
     status: none
     note: "endpoints reach the database, cache and logs through the Session passed to each call"
   authentication:
-    status: built_in
-    note: "the serverpod_auth_idp module; every call still runs the endpoint's login and scope check, which passes at once as this endpoint requires neither"
-    source: "https://docs.serverpod.dev/concepts/authentication/setup"
+    status: used
+    note: "app_mix only: Serverpod's authentication handler hook (authenticationHandler) with dart_jsonwebtoken verifying the HS256 bearer token, and requireLogin on the app endpoint; the note endpoint requires no login, so its calls still pass the check at once"
+    source: "https://docs.serverpod.dev/concepts/authentication/basics"
   permissions:
     status: built_in
     note: "scopes per endpoint (requiredScopes); none are set here"

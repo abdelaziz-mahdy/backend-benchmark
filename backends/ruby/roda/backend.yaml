@@ -4,6 +4,8 @@ framework: roda
 kind: web_server
 version: "3.110.0"
 runtime: ruby 4.0.10 (YJIT)
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -22,7 +24,7 @@ features:
     note: "routing tree only; no plugins loaded"
   validation:
     status: built_in
-    note: "typecast_params plugin, not loaded"
+    note: "typecast_params plugin, not loaded; app_mix's feed limit and post title and body lengths are checked by hand"
     source: "https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/TypecastParams.html"
   serialization:
     status: none
@@ -36,8 +38,9 @@ features:
     note: "CREATE TABLE IF NOT EXISTS in migrate.rb before Puma starts"
   dependency_injection: none
   authentication:
-    status: none
-    note: "Rodauth is a separate gem by Roda's author, listed as an external plugin"
+    status: used
+    note: "app_mix only: the app_mix branches of the routing tree check the HS256 JWT with the jwt gem (Rodauth, a separate gem by Roda's author, is account management, not bearer JWT checks); the notes routes have no auth"
+    source: "https://github.com/jwt/ruby-jwt"
   permissions: none
   sessions:
     status: built_in

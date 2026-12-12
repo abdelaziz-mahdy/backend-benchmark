@@ -1,5 +1,5 @@
 {
-  "originHash" : "d69e928e42331376bc0de5b307c3049d7198da461710de9e7a37502fcb71f849",
+  "originHash" : "c3c821948e4391b8592777f65a1b03b1c9f16f3a53c2fd03d96d24c6697a4c1f",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -17,6 +17,24 @@
       "state" : {
         "revision" : "aa61ccf3fe6e6c012823a0c08a45d79855a26ee0",
         "version" : "2.29.0"
+      }
+    },
+    {
+      "identity" : "hummingbird-auth",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hummingbird-project/hummingbird-auth.git",
+      "state" : {
+        "revision" : "b94ab03d76ce9d7c7162fbf8898d76877f623392",
+        "version" : "2.5.0"
+      }
+    },
+    {
+      "identity" : "jwt-kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/vapor/jwt-kit.git",
+      "state" : {
+        "revision" : "9b909ef1c3fc80259f5e41a8eea8e740ada64218",
+        "version" : "5.9.1"
       }
     },
     {
@@ -107,6 +125,15 @@
       "state" : {
         "revision" : "d9acf0253296504eb10d8f961ed79b8dddf83ac2",
         "version" : "1.8.0"
+      }
+    },
+    {
+      "identity" : "swift-extras-base64",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swift-extras/swift-extras-base64",
+      "state" : {
+        "revision" : "c803790ffc55c4b4f297f52ee6fbd5b0b3d046ef",
+        "version" : "1.2.0"
       }
     },
     {

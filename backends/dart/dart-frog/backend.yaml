@@ -4,6 +4,8 @@ framework: dart_frog
 kind: web_server
 version: "1.2.8"
 runtime: dart 3.14
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -23,7 +25,7 @@ features:
     note: "file-based routes under routes/"
   validation:
     status: none
-    note: "fields checked by hand in the handler"
+    note: "fields checked by hand in the handler (app_mix's feed limit and post title and body lengths too)"
   serialization:
     status: none
     note: "Response.json and request.json() only wrap jsonEncode and jsonDecode from dart:convert"
@@ -38,8 +40,8 @@ features:
     note: "provider middleware; the app uses a top-level pool instead"
     source: "https://dart-frog.dev/basics/dependency-injection"
   authentication:
-    status: built_in
-    note: "the dart_frog_auth package (basic, bearer and cookie)"
+    status: used
+    note: "app_mix only: the dart_frog_auth package's bearerAuthentication middleware (in the feed/ and posts/ route folders) with dart_jsonwebtoken verifying the HS256 JWT; the notes routes have no auth"
     source: "https://dart-frog.dev/advanced/authentication"
   permissions: none
   sessions: none

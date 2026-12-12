@@ -7,4 +7,6 @@ environment:
 
 dependencies:
   dart_frog: 1.2.8
+  dart_frog_auth: 1.2.2
+  dart_jsonwebtoken: 3.4.1
   postgres: 3.7.1

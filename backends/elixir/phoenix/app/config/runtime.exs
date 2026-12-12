@@ -8,6 +8,9 @@ end
 
 config :notes, NotesWeb.Endpoint, http: [port: String.to_integer(System.get_env("PORT", "8000"))]
 
+# The app_mix login tokens (NotesWeb.Token): HS256 with the benchmark's secret.
+config :joken, default_signer: [signer_alg: "HS256", key_octet: System.get_env("JWT_SECRET", "")]
+
 if config_env() == :prod do
   config :notes, Notes.Repo,
     hostname: System.get_env("DATABASE_HOST", "db"),

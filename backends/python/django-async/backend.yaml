@@ -4,6 +4,8 @@ framework: django
 kind: framework
 version: "6.1.1"
 runtime: python 3.14
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -22,8 +24,8 @@ features:
     status: used
     note: "URLconf; CommonMiddleware is the only middleware in settings.py"
   validation:
-    status: built_in
-    note: "Django forms are not used; the view reads the JSON body by hand"
+    status: used
+    note: "app_mix only: Django forms check the feed limit (IntegerField) and the new post (CharField lengths); the notes views read the JSON body by hand"
     source: "https://docs.djangoproject.com/en/6.1/ref/forms/validation/"
   serialization:
     status: built_in
@@ -39,9 +41,9 @@ features:
     source: "https://docs.djangoproject.com/en/6.1/topics/migrations/"
   dependency_injection: none
   authentication:
-    status: built_in
-    note: "django.contrib.auth is not in INSTALLED_APPS"
-    source: "https://docs.djangoproject.com/en/6.1/topics/auth/"
+    status: used
+    note: "app_mix only: Django ships no JWT support (django.contrib.auth, not installed, is sessions and passwords), so a small view decorator checks the HS256 JWT with PyJWT; the notes views have no auth"
+    source: "https://pyjwt.readthedocs.io/en/stable/"
   permissions:
     status: built_in
     note: "part of django.contrib.auth, not installed here"

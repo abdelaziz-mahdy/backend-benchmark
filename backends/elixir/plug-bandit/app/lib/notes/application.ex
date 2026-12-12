@@ -7,6 +7,10 @@ defmodule Notes.Application do
   def start(_type, _args) do
     env = &System.get_env/2
 
+    # The app_mix token signer (HS256, JWT_SECRET), built once and read by
+    # Notes.AppRouter on every request. Only the key is kept, never a token.
+    :persistent_term.put(:jwt_signer, Joken.Signer.create("HS256", env.("JWT_SECRET", "")))
+
     db_opts = [
       name: Notes.DB,
       hostname: env.("DATABASE_HOST", "db"),

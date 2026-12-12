@@ -4,6 +4,8 @@ framework: relic
 kind: web_server
 version: "2.0.1"
 runtime: dart 3.14
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: io
     db: postgres
@@ -26,7 +28,7 @@ features:
   routing: used
   validation:
     status: none
-    note: "fields checked by hand in the handler"
+    note: "fields checked by hand in the handler (app_mix's feed limit and post title and body lengths too)"
   serialization:
     status: none
     note: "jsonEncode and jsonDecode from dart:convert"
@@ -37,7 +39,10 @@ features:
     status: none
     note: "migration.sql run by the first /health call"
   dependency_injection: none
-  authentication: none
+  authentication:
+    status: used
+    note: "app_mix only: Relic ships no auth, so a wrapper around the three app_mix handlers checks the HS256 JWT with dart_jsonwebtoken; the notes handlers are not wrapped"
+    source: "https://pub.dev/packages/dart_jsonwebtoken"
   permissions: none
   sessions: none
   admin_ui: none

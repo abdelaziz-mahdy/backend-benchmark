@@ -40,4 +40,6 @@ func routes(_ app: Application) throws {
         else { throw Abort(.notFound) }
         return note
     }
+
+    try appMixRoutes(app)
 }

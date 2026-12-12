@@ -1,0 +1,5 @@
+# app_mix: the createPost argument.
+class: NewPost
+fields:
+  title: String
+  body: String

@@ -4,6 +4,8 @@ framework: fastify
 kind: web_server
 version: "5.12.9"
 runtime: node 24.21 (LTS)
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -19,8 +21,8 @@ implementation:
 features:
   routing: used
   validation:
-    status: built_in
-    note: "Fastify validates with JSON Schema (Ajv), but no route here has a body or querystring schema"
+    status: used
+    note: "app_mix only: JSON Schema (Ajv) checks the feed limit, the post id and the new post body; the notes routes have no body or querystring schema"
     source: "https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/"
   serialization:
     status: used
@@ -37,8 +39,8 @@ features:
     note: "the @fastify/awilix core plugin wraps the third-party awilix container; not used"
     source: "https://github.com/fastify/fastify-awilix"
   authentication:
-    status: built_in
-    note: "core plugins @fastify/jwt, @fastify/basic-auth, @fastify/bearer-auth; not used"
+    status: used
+    note: "app_mix only: the core plugin @fastify/jwt checks the HS256 JWT (request.jwtVerify in an onRequest hook on the three routes, its token cache left off); the notes routes have no auth"
     source: "https://github.com/fastify/fastify-jwt"
   permissions:
     status: none

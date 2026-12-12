@@ -1,3 +1,7 @@
+app:
+  - feed:
+  - getPost:
+  - createPost:
 note:
   - createNote:
   - getNotes:

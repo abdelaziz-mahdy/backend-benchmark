@@ -105,7 +105,7 @@ final class Routes
      * Runs one prepared statement; a PDO error drops the worker's connection
      * so the next request starts on a fresh one.
      */
-    private static function run(string $sql, callable $work): mixed
+    public static function run(string $sql, callable $work): mixed
     {
         try {
             return $work(Db::statement($sql));
@@ -124,7 +124,7 @@ final class Routes
         return (int) $value;
     }
 
-    private static function json(Response $response, mixed $data, int $status = 200): Response
+    public static function json(Response $response, mixed $data, int $status = 200): Response
     {
         $response->getBody()->write(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 

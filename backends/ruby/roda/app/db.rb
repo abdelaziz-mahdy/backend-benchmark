@@ -25,7 +25,14 @@ module DB
     "health" => "SELECT 1 FROM notes LIMIT 1",
     "insert" => "INSERT INTO notes (title, content) VALUES ($1, $2) RETURNING id",
     "list" => "SELECT id, title, content FROM notes ORDER BY id LIMIT $1 OFFSET $2",
-    "get" => "SELECT id, title, content FROM notes WHERE id = $1"
+    "get" => "SELECT id, title, content FROM notes WHERE id = $1",
+    # app_mix (app_user and post come from the benchmark's init script)
+    "app_user" => "SELECT id, name, bio FROM app_user WHERE id = $1",
+    "app_feed" => "SELECT id, title, body, created_at FROM post WHERE user_id = $1 " \
+                  "ORDER BY created_at DESC, id DESC LIMIT $2",
+    "app_post" => "SELECT id, user_id, title, body, created_at FROM post WHERE id = $1",
+    "app_create" => "INSERT INTO post (user_id, title, body) VALUES ($1, $2, $3) " \
+                    "RETURNING id, user_id, title, body, created_at"
   }.freeze
 
   def self.connect

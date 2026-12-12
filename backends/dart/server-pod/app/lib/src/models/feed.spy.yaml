@@ -1,0 +1,6 @@
+# app_mix: the feed reply, a user and their newest posts.
+class: Feed
+fields:
+  user: AppUser
+  posts: List<PostReply>
+  count: int

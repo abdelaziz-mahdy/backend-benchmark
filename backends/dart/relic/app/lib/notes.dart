@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:postgres/postgres.dart';
 import 'package:relic/relic.dart';
+
+part 'app_mix.dart';
 
 String _env(String key, String fallback) {
   final v = Platform.environment[key];
@@ -106,10 +109,14 @@ Future<Response> _getNote(Request req) async {
   return _json(_note(rows.first));
 }
 
-/// The API contract every backend serves (see CLAUDE.md).
+/// The API contract every backend serves (see CLAUDE.md), plus app_mix's
+/// three routes behind the JWT check (app_mix.dart).
 RelicApp buildApp() => RelicApp()
   ..get('/health', _health)
   ..get('/no_db_endpoint/', _noDb)
   ..get('/notes/', _listNotes)
   ..post('/notes/', _createNote)
-  ..get('/notes/:id', _getNote);
+  ..get('/notes/:id', _getNote)
+  ..get('/feed/', _authed(_feed))
+  ..get('/posts/:id', _authed(_getPost))
+  ..post('/posts/', _authed(_createPost));

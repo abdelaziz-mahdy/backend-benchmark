@@ -1,0 +1,9 @@
+# app_mix: a user, read from the app_user table that the benchmark's init
+# script creates and seeds (bench/sql/app_schema.sql), so Serverpod does not
+# migrate it (managedMigration: false).
+class: AppUser
+table: app_user
+managedMigration: false
+fields:
+  name: String
+  bio: String
