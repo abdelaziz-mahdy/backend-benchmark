@@ -24,8 +24,12 @@ benchmark-app/      # Flutter web dashboard
    name: go mux             # display name
    language: go
    framework: gorilla/mux
-   kind: web_server         # web_server (routing on an HTTP server) or
-                            # framework (full stack: ORM, RPC, DI, ...)
+   kind: web_server         # framework: the project ships its own data
+                            # layer, an ORM/model layer AND schema
+                            # migrations, as part of the framework or as
+                            # its own integration package and CLI.
+                            # web_server: routing and middleware; you pick
+                            # the database layer yourself.
    version: "1.8.1"         # framework version
    runtime: go 1.26
    variants:

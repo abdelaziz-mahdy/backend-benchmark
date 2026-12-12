@@ -1,7 +1,7 @@
 name: Litestar
 language: python
 framework: litestar
-kind: web_server
+kind: framework
 version: "2.25.0"
 runtime: python 3.14
 variants:
@@ -31,8 +31,9 @@ features:
     note: "SQLAlchemy plugin (Advanced Alchemy) is not used; hand-written SQL through asyncpg"
     source: "https://docs.litestar.dev/latest/usage/databases/sqlalchemy/index.html"
   migrations:
-    status: none
-    note: "CREATE TABLE IF NOT EXISTS runs from the first /health check"
+    status: built_in
+    note: "Alembic migrations through the Advanced Alchemy plugin's Litestar CLI (make-migrations, upgrade); the app runs CREATE TABLE IF NOT EXISTS from the first /health check"
+    source: "https://docs.advanced-alchemy.litestar.dev/latest/reference/extensions/litestar/cli.html"
   dependency_injection:
     status: built_in
     note: "Provide() dependencies are not used; the pool is a module global"

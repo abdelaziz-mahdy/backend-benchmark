@@ -1,7 +1,7 @@
 name: Hummingbird
 language: swift
 framework: hummingbird
-kind: web_server
+kind: framework
 version: "2.29.0"
 runtime: swift 6.4.3
 variants:

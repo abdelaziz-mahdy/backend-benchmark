@@ -502,8 +502,9 @@ class OverallScore {
   }
 }
 
-/// What a backend is: routing on an HTTP server, or a full framework
-/// (ORM, RPC, dependency injection and so on). From `kind` in backend.yaml.
+/// What a backend is: a web server (routing and middleware, you pick the
+/// database layer) or a framework (ships its own ORM and migrations). From
+/// `kind` in backend.yaml; the rule is in Contribution.md.
 enum BackendKind {
   webServer('web_server', 'Web servers'),
   framework('framework', 'Frameworks');
