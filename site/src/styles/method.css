@@ -61,6 +61,8 @@
   min-height: var(--target);
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  list-style: none;
   padding: 0 16px;
   font-weight: 700;
   cursor: pointer;
@@ -247,7 +249,14 @@
   color: var(--muted);
   transition: transform 0.2s;
 }
-.m-section[open] .m-chev {
+.m-toc > summary::-webkit-details-marker {
+  display: none;
+}
+.m-toc .m-chev {
+  margin-top: 0;
+}
+.m-section[open] .m-chev,
+.m-toc[open] .m-chev {
   transform: rotate(180deg);
 }
 .m-body {

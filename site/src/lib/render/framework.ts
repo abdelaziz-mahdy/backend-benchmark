@@ -368,9 +368,9 @@ function implementation(f: FrameworkContext): string {
  * runs that have it. */
 export function notInRunPage(key: string, name: string, ctx: RunContext): string {
   const runs = ctx.index.filter((e) => e.backends.includes(key));
-  return `<h1>${esc(name)}</h1><p>${esc(capFirst(name))} was not part of this run. Pick another framework, or one of the runs that measured it.</p>${
+  return `<h1>${esc(name)}</h1><p class="lede muted">${esc(capFirst(name))} was not part of this run. Pick another framework, or one of the runs that measured it.</p>${
     runs.length
-      ? `<h2>Runs with ${esc(name)}</h2><ul class="run-links">${runs
+      ? `<h2 class="run-links-h">Runs with ${esc(name)}</h2><ul class="run-links">${runs
           .map((e) => `<li><a href="${esc(backendHref(key, { ...ctx, run: { ...ctx.run, id: e.id } }))}">${esc(runLabel(e, ctx.index[0]))}</a></li>`)
           .join('')}</ul>`
       : ''

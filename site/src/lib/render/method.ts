@@ -744,7 +744,7 @@ export function methodPage(ctx: RunContext, example: { backend: BackendResult; t
     )
     .join('');
   return `<div class="m-layout"><div class="m-main"><h1>How it's measured</h1><p class="lede muted">${esc(ledeText)}</p><p class="run-status" role="status" aria-live="polite"></p>${older}${top}
-<details class="m-toc only-narrow-toc"><summary>Contents</summary><ol>${toc}</ol></details>
+<details class="m-toc"><summary>Contents${icon('expand', 22, 'icon m-chev')}</summary><ol>${toc}</ol></details>
 <div class="m-sections">${body}</div></div>
 <nav class="m-rail" aria-label="Sections"><p class="small">On this page</p><ol>${toc}</ol></nav></div>`;
 }
