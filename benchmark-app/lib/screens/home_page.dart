@@ -246,7 +246,8 @@ class _RunLine extends StatelessWidget {
                         ? 'latest, up to '
                         : 'combined, up to '}'
                     '${longDate(entry?.date ?? run.date)} · '
-                    '${appCoreCount(run)} ${appCoreCount(run) == 1 ? 'core' : 'cores'} each',
+                    // No-break spaces: "2 cores each" never splits.
+                    '${appCoreCount(run)}\u00A0${appCoreCount(run) == 1 ? 'core' : 'cores'}\u00A0each',
               ),
             ],
           ),

@@ -1610,7 +1610,7 @@ class _RunStaircase extends StatelessWidget {
                 height:
                     barArea +
                     26 +
-                    (wide ? 44 : 0) +
+                    (wide ? 46 : 0) +
                     20 +
                     (secondRow >= 0 ? 14 : 0),
                 child: Stack(
@@ -1622,7 +1622,7 @@ class _RunStaircase extends StatelessWidget {
                       Positioned(
                         left: 0,
                         right: 0,
-                        bottom: 26 + (wide ? 44 : 0) + barArea * h(v) - 7,
+                        bottom: 26 + (wide ? 46 : 0) + barArea * h(v) - 7,
                         child: Row(
                           children: [
                             SizedBox(
@@ -1630,7 +1630,7 @@ class _RunStaircase extends StatelessWidget {
                               child: Text(
                                 whole(v),
                                 style: t.small.copyWith(
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   height: 1.2,
                                 ),
                               ),
@@ -1896,14 +1896,14 @@ class _StepBar extends StatelessWidget {
           ),
           if (reason != null)
             SizedBox(
-              height: 44,
+              height: 46,
               child: Text(
                 reason!,
                 textAlign: TextAlign.center,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: t.small.copyWith(
-                  fontSize: 11,
+                  fontSize: 12,
                   height: 1.25,
                   color: step.pass ? p.accent : color,
                 ),

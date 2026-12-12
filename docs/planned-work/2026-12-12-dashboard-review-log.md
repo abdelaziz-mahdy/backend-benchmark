@@ -124,4 +124,24 @@ phone, framework details at 1440 with the merged data.
 
 ## Round 5
 
-(see below)
+Fresh full pass at 1440 and 390, light and dark, plus a scan of the code
+for text under 12 px.
+
+Found and fixed:
+
+1. **Two labels under 12 px** in the deep-mode step chart on the Method
+   page (axis numbers 11.5, pass/fail reasons 11). Both are 12 now; the
+   reason box grew 2 px so three lines still fit.
+2. **"2 cores each" split across lines on phones** ("· 2" / "cores
+   each"). No-break spaces keep it together.
+
+Nits left as they are:
+- the phone compare features table repeats "Used" in every cell (the
+  tick alone would be shorter, but the word keeps it readable without
+  colour);
+- How we test is both in the header and in the run line;
+- recovery reads "2 s" for almost every framework in this run, which is
+  what was measured.
+
+Nothing above a nit was left. Five rounds was the cap in the brief, so
+the loop stops here.
