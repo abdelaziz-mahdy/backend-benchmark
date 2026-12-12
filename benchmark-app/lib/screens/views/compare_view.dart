@@ -11,10 +11,12 @@ import '../../utils/theme_constants.dart';
 import '../../widgets/calm.dart';
 import '../../widgets/charts.dart';
 import '../../widgets/implementation.dart';
-import '../../widgets/race_replay.dart';
 import 'framework_charts.dart';
 import 'home_nav.dart';
-import 'short_answer.dart';
+import '../../widgets/features_table.dart';
+import '../../widgets/phase_chart.dart';
+import 'ranking.dart';
+import 'pickers.dart';
 
 /// The highest requested rate every compared framework held (a passing
 /// step at the same rate in each one's recorded steps), and each one's
@@ -193,23 +195,30 @@ class CompareView extends StatelessWidget {
               unit: unit,
               onOpen: nav.open,
             ),
-          const SizedBox(height: 26),
-          // The old method recorded no load steps, so the two step-based
-          // sections would only open onto "nothing recorded".
-          if (!run.isLegacy) ...[
-            Fold(
-              key: ValueKey('replay-${run.id}'),
-              title: 'Watch the load climb',
-              info:
-                  "Replays each framework's recorded steps, one rate at a "
-                  'time.',
-              topLine: true,
-              child: _WithTestPicker(
-                child: _Replay(state: state, picked: picked),
-              ),
+          Container(
+            padding: const EdgeInsets.only(top: 18, bottom: 8),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: context.palette.line)),
             ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text('What each one does for you', style: t.h3),
+                ),
+                const SizedBox(height: 10),
+                FeaturesSideBySide(backends: picked),
+              ],
+            ),
+          ),
+          const SizedBox(height: 26),
+          // The old method recorded no steps; quick runs hold each framework
+          // at its own rates, so neither has a rate they all held.
+          if (!run.isLegacy && !run.isQuick) ...[
             Fold(
               key: ValueKey('shared-${run.id}'),
+              topLine: true,
               title: 'At a shared load',
               info:
                   'Reply times, processor and memory at a rate all of them '
@@ -427,20 +436,27 @@ class _TestBlock extends StatelessWidget {
         children: [
           TestHeading(id: test, style: t.h3),
           const SizedBox(height: 8),
-          SpeedBars(
-            // A new set of picks, or another run, starts with every box
-            // closed.
-            key: ValueKey(
-              'compare-bars-${context.read<DashboardState>().run?.id}-'
-              '${context.read<DashboardState>().compareSet}-$test-'
-              '${[for (final r in results) r.key].join(',')}',
-            ),
-            test: test,
-            results: results,
-            all: all,
-            unit: unit,
-            mine: null,
-            onOpen: onOpen,
+          Builder(
+            builder: (context) {
+              final run = context.read<DashboardState>().run!;
+              final keys = {for (final r in results) r.key};
+              final rows = [
+                for (final r in rankRows(run, test, Measure.load))
+                  if (keys.contains(r.backend.key)) r,
+              ];
+              final best = rows.fold<double>(
+                0,
+                (m, r) => (r.sustained ?? 0) > m ? r.sustained! : m,
+              );
+              return RankList(
+                run: run,
+                rows: [for (final (i, r) in rows.indexed) (i + 1, r)],
+                best: best,
+                by: Measure.load,
+                measures: rankMeasures(run),
+                inCompare: true,
+              );
+            },
           ),
           if (missing.isNotEmpty)
             Padding(
@@ -453,45 +469,6 @@ class _TestBlock extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// The recorded load steps of every picked framework, replayed.
-class _Replay extends StatelessWidget {
-  final DashboardState state;
-  final List<BackendResult> picked;
-
-  const _Replay({required this.state, required this.picked});
-
-  @override
-  Widget build(BuildContext context) {
-    final s = state.scenario;
-    final run = state.run!;
-    if (s == null) return const SizedBox.shrink();
-    final slo = Slo.of(run.params);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // How a step passes, kept by its (i) until asked for.
-        Row(
-          children: [
-            Text(
-              'Press play or drag the slider.',
-              style: Txt.of(context).small,
-            ),
-            InfoTip(
-              'Each step asked for a fixed number of requests a second. A step '
-              'passed only when 99 of every 100 replies came back '
-              '${sloPhrase(run)}, ${errorPhrase(run)}, and it answered at least '
-              '${keptUp(run)} of the requests sent.',
-              size: 17,
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        RaceReplay(backends: picked, scenario: s, slo: slo),
-      ],
     );
   }
 }
@@ -660,10 +637,50 @@ class _ChartsState extends State<_Charts> {
             capped: b.scenarios[s]!.loadgenBound,
           ),
     ];
+    final run = state.run!;
+    final phases = [
+      for (final b in here)
+        if (b.scenarios[s]!.quick != null) (b, phaseBars(run, b.scenarios[s]!)),
+    ];
+    final top = phases
+        .expand((x) => x.$2)
+        .fold<double>(
+          1,
+          (m, b) =>
+              [m, b.achieved, b.asked ?? 0].reduce((a, c) => a > c ? a : c),
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (steps.isNotEmpty) ...[
+        if (phases.isNotEmpty)
+          ChartBlock(
+            title: 'What happened in each phase',
+            subtitle:
+                'Bars: requests a second answered. Dashed: what we sent. A '
+                'hold is green when it stayed within the limits, red when '
+                'not. All on the same scale.',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (b, bars) in phases) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      LangBadge.of(b.key, b.language),
+                      const SizedBox(width: 8),
+                      Text(
+                        b.name,
+                        style: t.body.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  PhaseChart(bars: bars, top: top, height: 110),
+                ],
+              ],
+            ),
+          )
+        else if (steps.isNotEmpty) ...[
           ChartBlock(
             title: 'Requests handled at each step',
             subtitle:
@@ -833,6 +850,7 @@ class _SideBySide extends StatelessWidget {
         Unit.cpu => '${whole(v)}%',
         Unit.mb => memText(v),
         Unit.bytes => bytesText(v),
+        Unit.seconds => secondsText(v),
         Unit.percent => formatMetricShort(m, v),
       };
     }

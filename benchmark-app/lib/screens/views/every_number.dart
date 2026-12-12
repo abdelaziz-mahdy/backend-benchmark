@@ -8,14 +8,20 @@ import '../../utils/colors.dart';
 import '../../utils/theme_constants.dart';
 import '../../widgets/calm.dart';
 import 'home_nav.dart';
-import 'short_answer.dart' show KindPicker, MeasurePicker;
+import 'overall_score.dart';
+import 'ranking.dart' show LanguagePicker, SearchBox, kRankingWide;
+import 'pickers.dart' show KindPicker, MeasurePicker;
 
 /// Rows of the Every number table for [state]: sorted by the chosen test
 /// column (or by name), missing values last, name order among equals.
 List<BackendResult> everyNumberRows(DashboardState state) {
   final run = state.shownRun;
   if (run == null) return const [];
-  final rows = [...run.backends];
+  final q = state.query.trim();
+  final rows = [
+    for (final b in run.backends)
+      if (q.isEmpty || b.matches(q)) b,
+  ];
   final test = state.sortTest;
   final dir = state.sortDesc ? -1 : 1;
   if (test == null || test == DashboardState.sortByName) {
@@ -71,14 +77,36 @@ class EveryNumberView extends StatelessWidget {
           style: t.muted,
         ),
         const SizedBox(height: 14),
+        LayoutBuilder(
+          builder: (context, c) {
+            final wide = c.maxWidth >= kRankingWide;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              children: [
+                SizedBox(
+                  width: wide ? 300 : c.maxWidth,
+                  child: SearchBox(focusNode: HomeNav.of(context).picker),
+                ),
+                SizedBox(
+                  width: wide ? 220 : c.maxWidth,
+                  child: LanguagePicker(state: state),
+                ),
+                const KindPicker(),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 14),
         Wrap(
           spacing: 24,
           runSpacing: 14,
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             MeasurePicker(run: run),
-            const KindPicker(),
-            if (m == Measure.load && !legacy)
+            // Quick runs make one try per test, so there is no range.
+            if (m == Measure.load && !legacy && !run.isQuick)
               _Check(
                 value: state.showRange,
                 label: 'Also show the lowest and highest try',
@@ -94,7 +122,40 @@ class EveryNumberView extends StatelessWidget {
           label: 'Sorted by $sortLabel.',
           child: const SizedBox.shrink(),
         ),
-        _Table(state: state, tests: tests, rows: rows, cores: cores),
+        if (rows.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Wrap(
+              spacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  'No framework matches "${state.query.trim()}".',
+                  style: t.body,
+                ),
+                TextLink(
+                  label: 'Clear the search',
+                  onTap: () => state.setQuery(''),
+                ),
+              ],
+            ),
+          )
+        else
+          _Table(state: state, tests: tests, rows: rows, cores: cores),
+        if (hasOverallScores(run)) ...[
+          const SizedBox(height: 22),
+          Fold(
+            key: ValueKey('overall-${run.id}'),
+            title: 'Overall score (all four tests)',
+            info: overallMeaning,
+            topLine: true,
+            child: OverallScoreBars(
+              run: run,
+              mine: null,
+              onOpen: HomeNav.of(context).open,
+            ),
+          ),
+        ],
       ],
     );
   }
