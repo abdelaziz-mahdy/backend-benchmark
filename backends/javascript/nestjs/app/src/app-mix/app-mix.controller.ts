@@ -53,7 +53,11 @@ export class AppMixController {
 
   @PostRoute('posts')
   @HttpCode(201)
-  create(@Req() req: AuthedRequest, @Body(new ValidationPipe()) dto: CreatePostDto): Promise<Post> {
-    return this.posts.save(this.posts.create({ user_id: req.userId, title: dto.title, body: dto.body }));
+  async create(@Req() req: AuthedRequest, @Body(new ValidationPipe()) dto: CreatePostDto): Promise<Post> {
+    const post = await this.posts.save(this.posts.create({ user_id: req.userId, title: dto.title, body: dto.body }));
+    // The id TypeORM reads back from INSERT ... RETURNING skips parseInt8 and
+    // arrives as a string; reads come back as numbers.
+    post.id = Number(post.id);
+    return post;
   }
 }
