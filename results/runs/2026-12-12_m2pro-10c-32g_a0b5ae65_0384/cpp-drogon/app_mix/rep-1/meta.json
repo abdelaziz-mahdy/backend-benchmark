@@ -1,0 +1,28 @@
+{
+  "error": "backend did not come back after a restart",
+  "finished_at": "2026-12-12T21:03:50+00:00",
+  "framework_version": "1.9.14",
+  "image_digest": "sha256:4708cf401e2a8c2d5ab471d4950edfb549634114c0fbbdada05cc08a0dc1f077",
+  "power_retries": 1,
+  "quick": {
+    "burst_achieved_rps": 0.0,
+    "burst_error_rate": null,
+    "burst_p99_ms": null,
+    "burst_rps": 0,
+    "confirmed": false,
+    "loadgen_bound": false,
+    "loadgen_ceiling_rps": 52474.8,
+    "peak_rps": 26321.50503966131,
+    "precision_share": 0.0341925736633934,
+    "probe_p99_ms": 22.629375,
+    "probe_workers": 256,
+    "recovery_s": null,
+    "restarted": true,
+    "search_steps": 5,
+    "sustained_p99_ms": 28.511708,
+    "sustained_rps": 24200,
+    "sustained_share": 0.9194003140601337
+  },
+  "runtime": "g++ 14 (C++17, Release)",
+  "status": "error"
+}
