@@ -1,0 +1,59 @@
+---
+// Compare (/compare/?k=a,b[&run=<id>]): any mix of up to four frameworks
+// can't be built ahead of time, so the page script loads their files and
+// draws them with the same renderers as the framework pages. With
+// JavaScript off, the page says so and links every framework's own page.
+import Frame from '../layouts/Frame.astro';
+import '../styles/compare.css';
+import { latestContext } from '../lib/build';
+import { numberWord } from '../lib/copy';
+import { MAX_COMPARE } from '../lib/compare';
+import { noScriptList } from '../lib/render/compare';
+import { icon } from '../lib/icons';
+
+const ctx = await latestContext();
+---
+
+<Frame
+  title="Compare frameworks side by side · Backend Bench"
+  description={`Pick up to ${numberWord(MAX_COMPARE)} of ${ctx.run.backends.length} backend frameworks and see how much traffic each handles in every test, with charts and numbers side by side.`}
+  path="compare/"
+  wide
+>
+  <div id="page" data-page="compare" data-run={ctx.run.id} data-newest={ctx.index[0]?.id}>
+    <h1>Compare frameworks</h1>
+    <p class="lede muted">Pick up to {numberWord(MAX_COMPARE)} frameworks to see them side by side.</p>
+    <div class="no-js cmp-nojs">
+      <Fragment set:html={noScriptList(ctx)} />
+    </div>
+    <div class="needs-js cmp-app">
+      <div class="cmp-run"></div>
+      <p class="cmp-status" role="status" aria-live="polite">Loading the results…</p>
+      <div class="cmp-picker" hidden>
+        <div class="cmp-chips-row">
+          <ul class="cmp-chips" aria-label="Picked to compare"></ul>
+          <button type="button" class="button" data-add aria-expanded="false" aria-controls="cmp-add"><Fragment set:html={icon('addCircle', 19)} /><span>Add a framework</span></button>
+        </div>
+        <p class="cmp-hint"></p>
+        <div class="cmp-notes small"></div>
+        <p class="cmp-undo" role="status" aria-live="polite"></p>
+        <div class="cmp-add" id="cmp-add" hidden>
+          <label class="field"><span class="small">Find a framework</span><span class="find-box"><Fragment set:html={icon('search', 20)} /><input type="search" data-find placeholder="Name or language" autocomplete="off" aria-keyshortcuts="/" /></span></label>
+          <p class="cmp-full small" hidden></p>
+          <ul class="fw-list cmp-list"></ul>
+          <p class="cmp-none small" hidden>No framework matches.</p>
+          <p class="cmp-done"><button type="button" class="button" data-done>Done</button></p>
+        </div>
+        <div class="cmp-tools">
+          <button type="button" class="button" data-clear><Fragment set:html={icon('close', 19)} /><span>Clear all</span></button>
+          <button type="button" class="button" data-copy-link><Fragment set:html={icon('link', 19)} /><span>Copy a link</span></button>
+        </div>
+      </div>
+      <div class="cmp-results"></div>
+    </div>
+  </div>
+</Frame>
+
+<script>
+  import '../scripts/compare';
+</script>

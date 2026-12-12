@@ -101,6 +101,87 @@ for (const k of new Set(index.flatMap((e) => e.backends))) {
   if (!pages.has(join('backend', k, 'index.html'))) problems.push(`backend/${k}/: missing`);
 }
 
+// All results: a row for every framework with its Sustained number in
+// every test, and the Overall score column.
+{
+  const html = pages.get(join('all', 'index.html'));
+  if (!html) problems.push('all/: missing');
+  else {
+    if (!html.includes('data-sort="overall"')) problems.push('all/: no Overall score column');
+    for (const b of run.backends) {
+      const row = new RegExp(`<tr data-key="${b.key.replace(/[.]/g, '\\.')}"[^]*?</tr>`).exec(html)?.[0];
+      if (!row) {
+        problems.push(`all/: no row for ${b.key}`);
+        continue;
+      }
+      for (const t of tests) {
+        const sc = b.scenarios[t];
+        if (!row.includes(`data-col="${t}"`)) problems.push(`all/: ${b.key} has no cell in ${t}`);
+        else if (sc && !row.includes(`>${sustained(sc)}</span>`)) problems.push(`all/: ${b.key} has no ${sustained(sc)} in ${t}`);
+      }
+      if (!row.includes('data-col="overall"')) problems.push(`all/: ${b.key} has no overall score cell`);
+    }
+  }
+}
+
+// History: the default chart is drawn in the HTML.
+{
+  const html = pages.get(join('history', 'index.html'));
+  if (!html) problems.push('history/: missing');
+  else if (!/<svg class="chart line-chart"/.test(html)) problems.push('history/: no chart in the HTML');
+}
+
+// How it's measured: every section heading and the first one open.
+{
+  const html = pages.get(join('method', 'index.html'));
+  if (!html) problems.push('method/: missing');
+  else {
+    const quick = String(run.methodology ?? '').endsWith('-quick');
+    const want = [
+      'How the traffic is sent',
+      quick ? 'What the numbers mean' : 'What the result means',
+      'The tests',
+      'Fairness rules',
+      ...(quick ? ['Deep mode: the step search'] : []),
+      'This run and the computer',
+      'Marks next to results',
+      'Words we use',
+      'What these numbers can&#39;t tell you',
+    ];
+    want.forEach((t, i) => {
+      if (!html.includes(`${i + 1}. ${t}`)) problems.push(`method/: no section "${i + 1}. ${t}"`);
+    });
+    if (!/<details class="m-section" id="m-load" open>/.test(html)) problems.push('method/: first section not open');
+    if (!html.includes('class="m-example"')) problems.push('method/: no example test');
+  }
+}
+
+// Contributions: a card for every entry.
+{
+  const html = pages.get(join('contributions', 'index.html'));
+  const list = JSON.parse(await readFile(join(DATA, 'contributions.json'), 'utf8')).contributions ?? [];
+  if (!html) problems.push('contributions/: missing');
+  else for (const c of list) if (!html.includes(esc(c.title))) problems.push(`contributions/: no "${c.title}"`);
+}
+
+// llms.txt: every page and data file.
+{
+  const text = await readFile(join(DIST, 'llms.txt'), 'utf8').catch(() => '');
+  if (!text) problems.push('llms.txt: missing');
+  else {
+    if (!text.includes('## How to read the numbers')) problems.push('llms.txt: no "How to read the numbers"');
+    for (const page of pages.keys()) {
+      const path = page.replace(/index\.html$/, '');
+      if (path.startsWith('404')) continue;
+      if (!text.includes(`/backend-benchmark/next/${path})`)) problems.push(`llms.txt: no link to ${path || '/'}`);
+    }
+    for (const e of index) {
+      if (!text.includes(`/data/${e.id}/summary.json`)) problems.push(`llms.txt: no ${e.id}/summary.json`);
+      for (const k of e.backends) if (!text.includes(`/data/${e.id}/${k}.json`)) problems.push(`llms.txt: no ${e.id}/${k}.json`);
+    }
+  }
+}
+
 for (const p of problems) console.error(`problem: ${p}`);
 console.log(`${pages.size} pages checked, ${problems.length} problems`);
 process.exit(problems.length ? 1 : 0);

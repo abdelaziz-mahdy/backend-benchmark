@@ -1,0 +1,225 @@
+/* History (/history/): the switches, then one box per computer and method. */
+
+.points {
+  margin: 16px 0 0;
+  padding-left: 22px;
+  max-width: var(--read);
+}
+.points li + li {
+  margin-top: 6px;
+}
+.hist-pickers {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+.hist-pickers .segments > label {
+  min-height: var(--target);
+}
+.hist-meaning {
+  margin: 14px 0 0;
+  max-width: var(--read);
+}
+.hist-body[aria-busy='true'] .hist-cards {
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+.hist-error {
+  margin: 12px 0 0;
+}
+.hist-cards {
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+}
+.hist-card {
+  padding: 18px 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  min-width: 0;
+}
+.hist-card h2 {
+  margin: 12px 0 4px;
+  font-size: 20px;
+}
+.hist-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 22px 0 6px;
+  font-size: 17px;
+}
+.hist-card > p.small {
+  margin: 2px 0 0;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 12px 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.pill .icon {
+  color: var(--muted);
+  flex: none;
+}
+.pill.on {
+  background: var(--accent-soft);
+  border-color: var(--accent-soft);
+}
+.pill.on .icon {
+  color: var(--accent);
+}
+
+/* What changed: a line per framework, wrapping on phones. */
+.hist-changes {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.hist-changes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.hist-changes .logo {
+  margin-right: -2px;
+}
+.hist-from {
+  font-size: 16px;
+}
+.hist-changes .icon {
+  color: var(--muted);
+}
+.hist-to {
+  font-size: 16px;
+}
+.hist-delta {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--muted);
+}
+.hist-delta .icon {
+  color: inherit;
+}
+.hist-delta.up {
+  color: var(--accent);
+}
+.hist-delta.down {
+  color: var(--danger);
+}
+
+/* Latest numbers: names that highlight their line. */
+.hist-chips {
+  list-style: none;
+  margin: 10px 0 16px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hist-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--target);
+  padding: 4px 12px 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.hist-chip:hover {
+  border-color: var(--muted);
+}
+.hist-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.hist-chip.dim {
+  opacity: 0.5;
+}
+.hist-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.history .chart .dim {
+  opacity: 0.12;
+}
+.history .chart .line.on {
+  stroke-width: 3.5;
+}
+
+/* Every framework in one run: a ranked list of bars. */
+.hist-snapshot {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.hist-snapshot li {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 190px) 1fr 90px;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+.hist-snapshot.race li {
+  grid-template-columns: 40px auto minmax(120px, 190px) 1fr 90px;
+}
+.hist-snapshot .bar {
+  margin-right: 0;
+}
+.hist-snapshot .hist-value {
+  text-align: right;
+}
+.hist-place {
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+@media (max-width: 639px) {
+  /* Even two-up switches instead of ragged rows; the long result name gets
+     a row of its own. */
+  .hist-pickers .segments {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hist-pickers fieldset:last-child .segments > label:first-child {
+    grid-column: 1 / -1;
+  }
+  .hist-card {
+    padding: 16px 14px 18px;
+  }
+  .hist-snapshot li,
+  .hist-snapshot.race li {
+    grid-template-columns: auto 1fr auto;
+    row-gap: 4px;
+  }
+  .hist-snapshot.race li {
+    grid-template-columns: 36px auto 1fr auto;
+  }
+  .hist-snapshot .bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .hist-snapshot.race .bar {
+    grid-column: 2 / -1;
+  }
+}

@@ -1,0 +1,31 @@
+---
+// How we test (/method/[?run=<id>]): built ahead of time for the newest run,
+// with one real test drawn from the example framework's own file. Another
+// run is drawn by the page script with the same renderer.
+import Frame from '../layouts/Frame.astro';
+import '../styles/method.css';
+import { latestContext } from '../lib/build';
+import { loadBackend, withDetail } from '../lib/data';
+import { buildSource } from '../lib/data-fs';
+import { exampleOf, methodMeta, methodPage } from '../lib/render/method';
+
+const ctx = await latestContext();
+const pick = exampleOf(ctx.run);
+let example = null;
+if (pick) {
+  const b = ctx.run.backends.find((x) => x.key === pick.key)!;
+  const detail = await loadBackend(ctx.run.id, pick.key, buildSource());
+  example = { backend: withDetail(b, detail, ctx.run.methodology), test: pick.test };
+}
+const meta = methodMeta(ctx);
+---
+
+<Frame title={meta.title} description={meta.description} path="method/" current="method">
+  <div id="page" data-page="method" data-run={ctx.run.id} data-newest={ctx.index[0]?.id}>
+    <Fragment set:html={methodPage(ctx, example)} />
+  </div>
+</Frame>
+
+<script>
+  import '../scripts/method';
+</script>

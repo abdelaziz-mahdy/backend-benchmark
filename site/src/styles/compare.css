@@ -1,0 +1,613 @@
+/* Compare (compare_view.dart): the picker, the short answer, and each test
+   with one column per framework. Desktop: columns side by side, rows lined
+   up across them (subgrid). Phones (under 720 px): each framework's cells
+   stacked under its name. */
+
+.wrap.wide {
+  max-width: 1360px;
+}
+#page[data-page='compare'] > h1 + .lede {
+  margin-top: 6px;
+}
+
+/* ---------------------------------------------------------- picking */
+
+.cmp-app {
+  margin-top: 14px;
+}
+.cmp-status:empty {
+  display: none;
+}
+.cmp-status {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  min-height: 1.5em;
+}
+.cmp-results[aria-busy='true'] {
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+.cmp-picker {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+.cmp-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cmp-chips {
+  display: contents;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cmp-chips[hidden] {
+  display: none;
+}
+.cmp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--target);
+  padding: 0 10px 0 7px;
+  border: 1px solid var(--accent-soft);
+  border-left: 4px solid var(--cl);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 15.5px;
+  cursor: pointer;
+}
+.cmp-chip:hover {
+  border-color: var(--accent);
+  border-left-color: var(--cl);
+}
+.cmp-chip .icon {
+  color: var(--muted);
+}
+.cmp-chip:hover .icon {
+  color: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+  .cmp-chip,
+  .cmp-chip:hover {
+    border-left-color: var(--c);
+  }
+}
+.cmp-hint:empty,
+.cmp-hint[hidden] {
+  display: none;
+}
+.cmp-hint {
+  font-weight: 600;
+}
+.cmp-notes:empty,
+.cmp-undo:empty {
+  display: none;
+}
+.cmp-notes {
+  display: grid;
+  gap: 4px;
+  max-width: var(--read);
+}
+.cmp-notes p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+}
+.cmp-undo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-small);
+}
+
+.cmp-add {
+  max-width: 760px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.cmp-add[hidden] {
+  display: none;
+}
+.cmp-add .field {
+  display: grid;
+  gap: 4px;
+}
+.cmp-add .find-box input {
+  width: 100%;
+}
+.cmp-list {
+  max-height: min(460px, 60vh);
+  overflow: auto;
+  margin-top: 4px !important;
+  overscroll-behavior: contain;
+}
+/* Wide screens: the whole list in two columns, no inner scrolling. */
+@media (min-width: 720px) {
+  .cmp-list {
+    max-height: none;
+    overflow: visible;
+    columns: 2;
+    column-gap: 16px;
+  }
+  .cmp-list > li {
+    break-inside: avoid;
+  }
+}
+.cmp-pick {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+  width: 100%;
+  min-height: var(--target);
+  padding: 4px 10px 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.cmp-pick:hover {
+  background: var(--bg);
+}
+.cmp-pick .logo {
+  grid-row: 1 / span 2;
+}
+.cmp-pick .pick-name {
+  grid-column: 2;
+}
+.cmp-pick .pick-about {
+  grid-column: 2;
+  font-size: 13px;
+}
+.cmp-pick .pick-on {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  color: var(--accent);
+  visibility: hidden;
+}
+.cmp-pick[aria-pressed='true'] {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.cmp-pick[aria-pressed='true'] .pick-on {
+  visibility: visible;
+}
+.cmp-pick[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.cmp-done {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+.cmp-done[hidden],
+.cmp-full[hidden],
+.cmp-none[hidden] {
+  display: none;
+}
+.cmp-full {
+  margin-top: 8px;
+}
+.cmp-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cmp-tools[hidden],
+.cmp-tools [hidden],
+.cmp-chips-row [hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------- the answer */
+
+.cmp-answer {
+  margin-top: 28px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.cmp-answer h2 {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cmp-answer .answer {
+  margin-top: 6px;
+  max-width: var(--read);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.cmp-lines {
+  list-style: none;
+  margin: 14px 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  max-width: 80ch;
+}
+.cmp-lines li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.cmp-lines li > .icon {
+  margin-top: 13px;
+  color: var(--muted);
+}
+.cmp-lines p {
+  padding: 10px 0 0;
+}
+.cmp-lines .text-link {
+  min-height: 0;
+  padding: 12px 4px;
+  margin: -12px 0;
+}
+.cmp-answer > .small {
+  max-width: var(--read);
+}
+
+/* --------------------------------------------------------- each test */
+
+.cmp-test,
+.cmp-section {
+  margin-top: 44px;
+  scroll-margin-top: 16px;
+}
+.cmp-test > h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cmp-test > h2 .icon {
+  color: var(--muted);
+}
+.cmp-test > .what {
+  margin-top: 4px;
+  max-width: var(--read);
+}
+.cmp-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  column-gap: 16px;
+  margin-top: 16px;
+}
+.cmp-col {
+  display: grid;
+  grid-row: span var(--rows);
+  grid-template-rows: subgrid;
+  min-width: 0;
+  padding: 0 14px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.cmp-cell {
+  min-width: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.cmp-cell:first-child {
+  border-top: 0;
+}
+.cmp-cell:empty {
+  border-top-color: transparent;
+}
+.cmp-name .fw-link {
+  align-items: flex-start;
+}
+.cmp-name .fw-name {
+  font-weight: 700;
+}
+.cmp-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+/* Rows line up, so only the first column says what a row is. */
+.cmp-col:not(:first-child) .cmp-label {
+  visibility: hidden;
+}
+.cmp-main .big {
+  font-size: 15px;
+}
+.cmp-main .big strong {
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.cmp-main .bar {
+  margin: 8px 20px 8px 0;
+}
+.cmp-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px 12px;
+  margin: 10px 0 0;
+}
+.cmp-dl dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.cmp-dl dd {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.cmp-col .not-tested {
+  color: var(--muted);
+}
+.cmp-col.untested {
+  background: transparent;
+  border-style: dashed;
+}
+.cmp-col svg.chart {
+  margin: 0 auto;
+}
+.cmp-col .chart-numbers {
+  margin-top: 4px;
+}
+.cmp-col .pct-row {
+  grid-template-columns: 1fr 74px;
+  gap: 2px 10px;
+  padding: 4px 0;
+}
+.cmp-col .pct-row > .small {
+  grid-column: 1 / -1;
+  font-size: 13.5px;
+}
+.cmp-notes,
+.cmp-test > .cmp-notes {
+  margin-top: 12px;
+}
+.cmp-test > .cmp-notes .legend {
+  margin-top: 6px;
+  max-width: 90ch;
+}
+
+.line-legend {
+  margin-top: 8px !important;
+}
+.sw.line {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--cl);
+}
+@media (prefers-color-scheme: dark) {
+  .sw.line {
+    background: var(--c);
+  }
+}
+
+.cmp-fold {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.cmp-fold:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.cmp-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+}
+.cmp-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.cmp-fold > summary:hover {
+  text-decoration: underline;
+}
+.cmp-fold .chevron {
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.cmp-fold[open] .chevron {
+  transform: rotate(180deg);
+}
+.fold-body {
+  padding-bottom: 20px;
+}
+.cmp-test .block > figure {
+  margin-top: 10px;
+}
+
+/* ----------------------------------------------- side-by-side tables */
+
+.cmp-numbers,
+.cmp-features,
+.cmp-built {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.cmp-numbers th,
+.cmp-numbers td,
+.cmp-features th,
+.cmp-features td,
+.cmp-built th,
+.cmp-built td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  text-align: left;
+}
+.cmp-numbers thead th,
+.cmp-features thead th,
+.cmp-built thead th {
+  font-size: 14px;
+  vertical-align: bottom;
+  border-bottom: 2px solid var(--cl, var(--line));
+}
+.cmp-numbers thead th .logo,
+.cmp-features thead th .logo,
+.cmp-built thead th .logo {
+  vertical-align: -5px;
+  margin-right: 4px;
+}
+.cmp-numbers tbody th,
+.cmp-features tbody th,
+.cmp-built tbody th {
+  font-weight: 400;
+  width: 30%;
+}
+.cmp-built tbody th {
+  color: var(--muted);
+}
+.cmp-numbers .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.cmp-numbers .meaning {
+  display: block;
+  max-width: 52ch;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cmp-numbers .best {
+  font-weight: 800;
+  color: var(--accent);
+}
+.cmp-features td.feat {
+  white-space: nowrap;
+}
+.cmp-features td.feat .icon,
+.cmp-features td.feat .ring {
+  margin-right: 6px;
+}
+.cmp-features td.used {
+  color: var(--accent);
+  font-weight: 700;
+}
+.cmp-features td.none {
+  color: var(--muted);
+}
+.ring {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+.cmp-section > .small {
+  margin-top: 8px;
+  max-width: var(--read);
+}
+.cmp-section .after-table {
+  margin-top: 12px;
+}
+
+/* ------------------------------------------------------------ phones */
+
+@media (max-width: 719px) {
+  .cmp-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    row-gap: 14px;
+  }
+  .cmp-col {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+  .cmp-col:not(:first-child) .cmp-label {
+    visibility: visible;
+  }
+  .cmp-cell:empty {
+    display: none;
+  }
+  .cmp-answer {
+    padding: 16px;
+  }
+  .cmp-answer .answer {
+    font-size: 19px;
+  }
+  /* Side-by-side tables become one block per row: its name, then each
+     framework's value on its own line. */
+  .cmp-numbers thead,
+  .cmp-features thead,
+  .cmp-built thead {
+    display: none;
+  }
+  .cmp-numbers,
+  .cmp-numbers tbody,
+  .cmp-numbers tr,
+  .cmp-features,
+  .cmp-features tbody,
+  .cmp-features tr:not([hidden]),
+  .cmp-built,
+  .cmp-built tbody,
+  .cmp-built tr {
+    display: block;
+  }
+  .cmp-numbers tr,
+  .cmp-features tr,
+  .cmp-built tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cmp-numbers th,
+  .cmp-features th,
+  .cmp-built th {
+    display: block;
+    width: auto !important;
+    padding: 0 0 4px;
+    border: 0;
+    font-weight: 700 !important;
+    color: var(--text) !important;
+  }
+  .cmp-numbers td,
+  .cmp-features td,
+  .cmp-built td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3px 0;
+    border: 0;
+    text-align: right;
+    white-space: normal !important;
+  }
+  .cmp-numbers td::before,
+  .cmp-features td::before,
+  .cmp-built td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-weight: 400;
+    text-align: left;
+  }
+  .cmp-features td.feat {
+    justify-content: flex-start;
+  }
+  .cmp-features td.feat::before {
+    flex: 1;
+  }
+  .cmp-features td.feat .icon,
+  .cmp-features td.feat .ring {
+    order: 1;
+  }
+  .cmp-features td.feat span:last-child {
+    order: 2;
+  }
+}

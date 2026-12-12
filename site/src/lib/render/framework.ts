@@ -45,7 +45,7 @@ import {
   sloOf,
   testsOf,
 } from '../metrics';
-import type { BackendResult, HistoryHeadlines, RunIndexEntry, ScenarioResult } from '../types';
+import type { BackendResult, HistoryHeadlines, RunIndexEntry, RunSummary, ScenarioResult } from '../types';
 import { langBadge, nameTags, testIcon, tip } from './common';
 import { historyChart } from './history';
 import { phaseChart, phaseMarks, recoveryLine } from './phase';
@@ -182,25 +182,42 @@ function block(title: string, subtitle: string | null, body: string): string {
 
 /** Reply time percentiles as bars, with the reply-time limit marked. */
 function percentiles(f: FrameworkContext, r: ScenarioResult): string {
-  const ids = ['p50_ms', 'p90_ms', 'p99_ms', 'p999_ms'].filter((id) => r.stats[id]);
+  const bars = replyTimeBars(f.run, f.backend.key, r);
+  return bars ? block('Reply times', replyTimesLine(f.run), bars) : '';
+}
+
+/** What the reply-time bars show, in one line. */
+export function replyTimesLine(run: RunSummary): string {
+  const legacy = isLegacy(run);
+  const limit = legacy ? null : sloOf(run).p99Ms;
+  return `How fast replies came back ${legacy ? 'during the old test' : 'at its result'}: half of them were faster than the first bar, and so on.${limit === null ? '' : ` The red mark is the ${msText(limit)} limit.`}`;
+}
+
+const PCT_IDS = ['p50_ms', 'p90_ms', 'p99_ms', 'p999_ms'];
+
+/** The longest bar [r] draws, so bars side by side (Compare) share a scale. */
+export function replyTimesTop(run: RunSummary, r: ScenarioResult): number {
+  const limit = isLegacy(run) ? 0 : sloOf(run).p99Ms;
+  return Math.max(limit, ...PCT_IDS.filter((id) => r.stats[id]).map((id) => r.stats[id].median));
+}
+
+/** The reply-time bars of [r] in [key]'s colour, the limit marked; [top]
+ * sets a shared scale. Empty when no reply time was recorded. */
+export function replyTimeBars(run: RunSummary, key: string, r: ScenarioResult, top?: number, color?: string): string {
+  const ids = PCT_IDS.filter((id) => r.stats[id]);
   if (!ids.length) return '';
   const values = ids.map((id) => r.stats[id].median);
-  const legacy = isLegacy(f.run);
-  const limit = legacy ? null : sloOf(f.run).p99Ms;
-  const max = Math.max(limit ?? 0, ...values) * 1.15 || 1;
+  const limit = isLegacy(run) ? null : sloOf(run).p99Ms;
+  const max = (top ?? Math.max(limit ?? 0, ...values)) * 1.15 || 1;
   const rows = ids
     .map((id, i) => {
       const w = ((values[i] / max) * 100).toFixed(1);
-      return `<div class="pct-row"><span class="small">${esc(plainMetricLabel(id))}</span><span class="pct-track" aria-hidden="true"><span class="pct-fill" style="${colorVars(f.backend.key)};width:${w}%"></span>${
+      return `<div class="pct-row"><span class="small">${esc(plainMetricLabel(id))}</span><span class="pct-track" aria-hidden="true"><span class="pct-fill" style="${colorVars(key, color)};width:${w}%"></span>${
         limit !== null ? `<span class="pct-limit" style="left:${((limit / max) * 100).toFixed(1)}%"></span>` : ''
       }</span><span class="num">${esc(msText(values[i]))}</span></div>`;
     })
     .join('');
-  return block(
-    'Reply times',
-    `How fast replies came back ${legacy ? 'during the old test' : 'at its result'}: half of them were faster than the first bar, and so on.${limit === null ? '' : ` The red mark is the ${msText(limit)} limit.`}`,
-    `<div class="pcts">${rows}</div>`,
-  );
+  return `<div class="pcts">${rows}</div>`;
 }
 
 function overTime(f: FrameworkContext, r: ScenarioResult, nextId: () => string): string[] {
@@ -351,9 +368,9 @@ function implementation(f: FrameworkContext): string {
  * runs that have it. */
 export function notInRunPage(key: string, name: string, ctx: RunContext): string {
   const runs = ctx.index.filter((e) => e.backends.includes(key));
-  return `<h1>${esc(name)}</h1><p>${esc(capFirst(name))} was not part of this run. Pick another framework, or one of the runs that measured it.</p>${
+  return `<h1>${esc(name)}</h1><p class="lede muted">${esc(capFirst(name))} was not part of this run. Pick another framework, or one of the runs that measured it.</p>${
     runs.length
-      ? `<h2>Runs with ${esc(name)}</h2><ul class="run-links">${runs
+      ? `<h2 class="run-links-h">Runs with ${esc(name)}</h2><ul class="run-links">${runs
           .map((e) => `<li><a href="${esc(backendHref(key, { ...ctx, run: { ...ctx.run, id: e.id } }))}">${esc(runLabel(e, ctx.index[0]))}</a></li>`)
           .join('')}</ul>`
       : ''

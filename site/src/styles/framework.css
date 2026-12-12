@@ -411,6 +411,11 @@ svg.chart {
   font-weight: 600;
   text-anchor: middle;
   font-variant-numeric: tabular-nums;
+  /* A halo in the card colour, so the dashed outline never runs through it. */
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 .phase-label {
   fill: var(--text);
@@ -513,6 +518,9 @@ svg.chart {
   font-variant-numeric: tabular-nums;
 }
 
+.chart-tip[hidden] {
+  display: none;
+}
 .chart-tip {
   position: fixed;
   z-index: 50;
@@ -709,6 +717,9 @@ section h3 {
   margin-top: 10px;
   font-style: italic;
   font-size: 14.5px;
+}
+.run-links-h {
+  margin-top: 28px;
 }
 .run-links {
   padding-left: 20px;

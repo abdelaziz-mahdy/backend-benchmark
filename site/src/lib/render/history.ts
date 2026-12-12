@@ -72,12 +72,12 @@ export function historyChart(lines: HistoryLine[], o: HistoryOptions): string {
       d += `${pen ? 'L' : 'M'}${c(x(i))} ${c(y(v))}`;
       pen = true;
     });
-    p.push(`<path class="line hist" style="${colorVars(l.key)}" d="${d}"/>`);
+    p.push(`<path class="line hist" data-key="${esc(l.key)}" style="${colorVars(l.key)}" d="${d}"/>`);
     l.values.forEach((v, i) => {
       if (v === null) return;
       const ver = l.versions?.[i];
       const tip = `${l.name}${ver ? ` ${ver}` : ''}, ${o.labels[i]}: ${o.format(v)}`;
-      p.push(`<circle class="pt dot" style="${colorVars(l.key)}" cx="${c(x(i))}" cy="${c(y(v))}" r="4" data-tip="${esc(tip)}"><title>${esc(tip)}</title></circle>`);
+      p.push(`<circle class="pt dot" data-key="${esc(l.key)}" style="${colorVars(l.key)}" cx="${c(x(i))}" cy="${c(y(v))}" r="4" data-tip="${esc(tip)}"><title>${esc(tip)}</title></circle>`);
     });
   }
   p.push(`<line class="axis-line" x1="${L}" x2="${W - R}" y1="${HT - B + 0.5}" y2="${HT - B + 0.5}"/>`);

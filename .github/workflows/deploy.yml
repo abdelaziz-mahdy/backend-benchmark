@@ -1,4 +1,4 @@
-name: Deploy Flutter Web App to GitHub Pages
+name: Deploy the dashboard to GitHub Pages
 
 on:
   push:
@@ -25,7 +25,10 @@ jobs:
       run: python bench/report/report.py
 
     - name: Refresh contribution states and stars
-      run: python bench/report/contributions.py --live
+      run: |
+        python bench/report/contributions.py --live
+        # The HTML site reads the same refreshed file.
+        cp benchmark-app/assets/results/contributions.json site/public/data/contributions.json
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -41,6 +44,27 @@ jobs:
     - name: Build Flutter web app
       working-directory: ./benchmark-app
       run: flutter build web --base-href /backend-benchmark/
+
+    # The static HTML rebuild of the dashboard, published next to the
+    # Flutter app under /backend-benchmark/next/ until the cutover.
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+        cache: npm
+        cache-dependency-path: site/package-lock.json
+
+    - name: Build the HTML site
+      working-directory: ./site
+      run: |
+        npm ci
+        npm run build
+        node scripts/check-static.mjs
+
+    - name: Put the HTML site under next/
+      run: |
+        rm -rf benchmark-app/build/web/next
+        cp -R site/dist benchmark-app/build/web/next
 
     - name: Deploy to GitHub Pages
       uses: peaceiris/actions-gh-pages@v3

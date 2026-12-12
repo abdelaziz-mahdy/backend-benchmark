@@ -35,6 +35,8 @@ export interface TimeLine {
   key: string;
   name: string;
   ts: TimeSeries;
+  /** Overrides the identity colour (Compare). */
+  color?: string;
 }
 
 export interface TimeSeriesOptions {
@@ -155,8 +157,8 @@ function draw(b: Box, pts: Points[], s: Scale, o: TimeSeriesOptions): string {
   const single = pts.length === 1;
   for (const p of pts) {
     const d = p.t.map((t, i) => `${i ? 'L' : 'M'}${c(x(t))} ${c(y(p.v[i]))}`).join('');
-    if (single) parts.push(`<path class="area" style="${colorVars(p.line.key)}" d="${d}L${c(x(p.t[p.t.length - 1]))} ${HT - B}L${c(x(p.t[0]))} ${HT - B}Z"/>`);
-    parts.push(`<path class="line" style="${colorVars(p.line.key)}" d="${d}"/>`);
+    if (single) parts.push(`<path class="area" style="${colorVars(p.line.key, p.line.color)}" d="${d}L${c(x(p.t[p.t.length - 1]))} ${HT - B}L${c(x(p.t[0]))} ${HT - B}Z"/>`);
+    parts.push(`<path class="line" style="${colorVars(p.line.key, p.line.color)}" d="${d}"/>`);
   }
   parts.push(`<line class="axis-line" x1="${L}" x2="${W - R}" y1="${HT - B + 0.5}" y2="${HT - B + 0.5}"/>`);
   return parts.join('');

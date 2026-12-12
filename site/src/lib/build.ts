@@ -35,6 +35,12 @@ export function rankingMeta(ctx: RunContext, test: string, first: boolean): { ti
   };
 }
 
+/** Every run's headline numbers (history.json), read once per build. */
+export function buildHistory(): Promise<HistoryHeadlines> {
+  historyP ??= loadHistory(buildSource());
+  return historyP;
+}
+
 /** Every framework that any run measured, with the name it last had, so
  * links from older runs never lead nowhere. */
 export async function everyFramework(): Promise<{ key: string; name: string }[]> {
