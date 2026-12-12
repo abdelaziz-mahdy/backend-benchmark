@@ -31,9 +31,9 @@ features:
     note: "TypeORM repository through the official @nestjs/typeorm module; TypeORM itself is a separate project"
     source: "https://docs.nestjs.com/techniques/database"
   migrations:
-    status: used
-    note: "TypeORM migrations run once at start, before the workers fork"
-    source: "https://docs.nestjs.com/techniques/database#migrations"
+    status: built_in
+    note: "TypeORM migrations; TypeOrmModule can run them at start (migrationsRun), but the app runs them with a bare TypeORM DataSource before the workers fork"
+    source: "https://docs.nestjs.com/data/typeorm#migrations"
   dependency_injection:
     status: used
     note: "the controller, NotesService and repository are singletons wired by Nest's container at start"

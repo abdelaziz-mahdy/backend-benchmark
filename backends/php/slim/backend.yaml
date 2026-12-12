@@ -45,7 +45,7 @@ features:
   generated_client: none
   background_jobs: none
   caching:
-    status: built_in
-    note: "first-party Slim-HttpCache sets HTTP cache headers only; no server-side cache"
-    source: "https://www.slimframework.com/docs/v4/"
+    status: none
+    note: "first-party Slim-HttpCache only sets HTTP cache headers; no server-side cache"
+    source: "https://github.com/slimphp/Slim-HttpCache"
   realtime: none

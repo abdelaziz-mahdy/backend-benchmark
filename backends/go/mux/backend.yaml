@@ -33,10 +33,16 @@ features:
   dependency_injection: none
   authentication: none
   permissions: none
-  sessions: none
+  sessions:
+    status: built_in
+    note: "gorilla/sessions, from the same Gorilla toolkit as mux; not added here"
+    source: "https://gorilla.github.io/"
   admin_ui: none
   api_docs: none
   generated_client: none
   background_jobs: none
   caching: none
-  realtime: none
+  realtime:
+    status: built_in
+    note: "gorilla/websocket, from the same Gorilla toolkit as mux; not used"
+    source: "https://gorilla.github.io/"

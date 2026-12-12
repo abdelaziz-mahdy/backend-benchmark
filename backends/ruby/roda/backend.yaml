@@ -25,8 +25,8 @@ features:
     note: "typecast_params plugin, not loaded"
     source: "https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/TypecastParams.html"
   serialization:
-    status: built_in
-    note: "json and json_parser plugins, not loaded; JSON stdlib by hand"
+    status: none
+    note: "the json and json_parser plugins are thin wrappers over the JSON stdlib and are not loaded; JSON stdlib by hand"
     source: "https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/Json.html"
   orm:
     status: none
@@ -48,7 +48,7 @@ features:
   generated_client: none
   background_jobs: none
   caching:
-    status: built_in
-    note: "caching plugin: HTTP ETag and Last-Modified helpers, not a data cache"
+    status: none
+    note: "the caching plugin only adds HTTP ETag and Last-Modified helpers; no data cache"
     source: "https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/Caching.html"
   realtime: none

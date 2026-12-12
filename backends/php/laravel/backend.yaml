@@ -57,7 +57,10 @@ features:
     status: none
     note: "Laravel Nova is a paid first-party product, outside the framework"
   api_docs: none
-  generated_client: none
+  generated_client:
+    status: none
+    note: "first-party Wayfinder generates typed TypeScript route helpers (URL and method), not a request client"
+    source: "https://github.com/laravel/wayfinder"
   background_jobs:
     status: built_in
     note: "queues; QUEUE_CONNECTION=sync and no jobs are dispatched"
