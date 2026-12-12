@@ -1,19 +1,15 @@
 ---
-// The start page. Task 2 of the rebuild plan puts the ranking here; until
-// then it lists the latest run's frameworks so the frame and data load
-// can be checked.
+// The start page: the ranking of the newest run's first test.
 import Frame from '../layouts/Frame.astro';
-import { loadIndex, loadSummary } from '../lib/data';
-import { buildSource } from '../lib/data-fs';
-import { QUESTION } from '../lib/copy';
+import Ranking from '../components/Ranking.astro';
+import { latestContext, rankingMeta } from '../lib/build';
+import { defaultTest } from '../lib/render/runs';
 
-const index = await loadIndex(buildSource());
-const run = await loadSummary(index[0].id, buildSource());
+const ctx = await latestContext();
+const test = defaultTest(ctx.run);
+const meta = rankingMeta(ctx, test, true);
 ---
 
-<Frame title={`${QUESTION} · Backend Bench`} description="The same small app built in many backend frameworks, tested the same way." path="" current="home">
-  <h1>{QUESTION}</h1>
-  <ul>
-    {run.backends.map((b) => <li>{b.name}</li>)}
-  </ul>
+<Frame title={meta.title} description={meta.description} path="" current="home">
+  <Ranking ctx={ctx} test={test} />
 </Frame>

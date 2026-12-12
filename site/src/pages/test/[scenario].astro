@@ -1,0 +1,23 @@
+---
+// The ranking of one test of the newest run, so each test can be linked
+// and read. The first test is the start page; its own path points there.
+import Frame from '../../layouts/Frame.astro';
+import Ranking from '../../components/Ranking.astro';
+import { latestContext, rankingMeta } from '../../lib/build';
+import { testsOf } from '../../lib/metrics';
+import { defaultTest } from '../../lib/render/runs';
+
+export async function getStaticPaths() {
+  const ctx = await latestContext();
+  return testsOf(ctx.run).map((scenario) => ({ params: { scenario } }));
+}
+
+const { scenario } = Astro.params;
+const ctx = await latestContext();
+const first = scenario === defaultTest(ctx.run);
+const meta = rankingMeta(ctx, scenario!, false);
+---
+
+<Frame title={meta.title} description={meta.description} path={first ? '' : `test/${scenario}/`} current="home">
+  <Ranking ctx={ctx} test={scenario!} />
+</Frame>

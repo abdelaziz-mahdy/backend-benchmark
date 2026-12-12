@@ -318,7 +318,7 @@ main {
 .needs-js {
   display: none !important;
 }
-.js .needs-js {
+.js .needs-js:not([hidden]) {
   display: revert !important;
 }
 .js .no-js {

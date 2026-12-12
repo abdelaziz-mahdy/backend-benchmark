@@ -21,10 +21,30 @@ export function searchesLimit(run: RunSummary): boolean {
 /** Display order: the closest to a real app first. */
 export const TEST_ORDER = ['app_mix', 'db_mixed', 'db_read', 'db_write', 'no_db', 'db_test', 'no_db_test'];
 
-/** The tests of [run] in display order; unknown ones after, by name. */
-export function testsOf(run: RunSummary): string[] {
-  const all = new Set(run.backends.flatMap((b) => Object.keys(b.scenarios)));
+/** [ids] in display order; unknown ones after, by name. */
+export function orderTests(ids: Iterable<string>): string[] {
+  const all = new Set(ids);
   return [...TEST_ORDER.filter((t) => all.has(t)), ...[...all].filter((t) => !TEST_ORDER.includes(t)).sort()];
+}
+
+/** The tests of [run] in display order. */
+export const testsOf = (run: RunSummary) => orderTests(run.backends.flatMap((b) => Object.keys(b.scenarios)));
+
+/** [test] if [tests] has it, else its closest match across methods (v1's
+ * db_test is today's db_mixed), else the first; null when [tests] is empty. */
+export function closestTest(test: string | null, tests: string[]): string | null {
+  if (test && tests.includes(test)) return test;
+  const near: Record<string, string> = {
+    db_test: 'db_mixed',
+    no_db_test: 'no_db',
+    db_mixed: 'db_test',
+    db_read: 'db_test',
+    db_write: 'db_test',
+    no_db: 'no_db_test',
+  };
+  const n = test ? near[test] : undefined;
+  if (n && tests.includes(n)) return n;
+  return tests[0] ?? null;
 }
 
 /** Cores each app was given: from the cpuset ("0-1" is two), else the v1

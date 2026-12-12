@@ -1,0 +1,21 @@
+---
+// The ranking page body for the newest run, built ahead of time. With
+// ?run=<id> the page script draws that run with the same renderer.
+import { rankingPage } from '../lib/render/ranking';
+import type { RunContext } from '../lib/render/runs';
+
+interface Props {
+  ctx: RunContext;
+  test: string;
+}
+
+const { ctx, test } = Astro.props;
+---
+
+<div id="page" data-page="ranking" data-test={test} data-run={ctx.run.id} data-newest={ctx.index[0]?.id}>
+  <Fragment set:html={rankingPage(ctx, test)} />
+</div>
+
+<script>
+  import '../scripts/ranking';
+</script>

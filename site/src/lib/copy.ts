@@ -15,7 +15,7 @@ import {
   type Measure,
   type Metric,
 } from './metrics';
-import type { BackendResult, QuickResult, RunSummary } from './types';
+import type { BackendResult, QuickResult, RunIndexEntry, RunSummary } from './types';
 
 export const REPO_URL = 'https://github.com/abdelaziz-mahdy/backend-benchmark';
 export const ADD_FRAMEWORK_URL = `${REPO_URL}/blob/main/Contribution.md`;
@@ -252,6 +252,68 @@ export function loadTool(methodology: string): string {
   return 'vegeta';
 }
 
+/** "2.1" from "v2.1". */
+export const methodNumber = (methodology: string) =>
+  methodology.startsWith('v') ? methodology.slice(1) : methodology;
+
+/** Short name of a run for the run lists: "Latest results, quick mode ·
+ * Apple M2 Pro". A combined view other than [newest] is an older
+ * method's, and says so. */
+export function runLabel(e: RunIndexEntry, newest?: RunIndexEntry): string {
+  const date = longDate(e.date);
+  switch (e.kind) {
+    case 'latest':
+      return !newest || e.id === newest.id
+        ? `Latest results, ${methodName(e.methodology).toLowerCase()} · ${e.machine.cpu}`
+        : `${methodName(e.methodology)} results (version ${methodNumber(e.methodology)}) · ${e.machine.cpu}`;
+    case 'legacy':
+      return `Old method (v1) · ${date}`;
+    case 'run':
+      return [
+        date,
+        methodName(e.methodology),
+        e.contributor && `by ${e.contributor}`,
+        e.machine.cpu,
+        e.backends.length === 1 ? '1 framework' : `${e.backends.length} frameworks`,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+  }
+}
+
+/** Second line of a run in the lists: method, load tool, date, size. */
+export function runDetail(e: RunIndexEntry): string {
+  return [
+    e.methodology === 'v1' ? 'cannot be compared with newer runs' : `method version ${methodNumber(e.methodology)}`,
+    `load from ${loadTool(e.methodology)}`,
+    e.kind === 'latest' && e.date && `up to ${longDate(e.date)}`,
+    e.kind === 'latest' && e.runs.length > 1 && `combined from ${numberWord(e.runs.length)} runs`,
+    e.kind !== 'run' && `${e.backends.length} frameworks`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/** What the page says when it shows something other than the newest results. */
+export function olderRunNote(e: RunIndexEntry): string {
+  switch (e.kind) {
+    case 'legacy':
+      return 'You are looking at a run from the old method.';
+    case 'latest':
+      return "You are looking at an older method's results.";
+    case 'run':
+      return 'You are looking at one run, not the latest combined results.';
+  }
+}
+
+/** "Quick mode · latest, up to 12 December 2026 · 2 cores each". */
+export function runLine(run: RunSummary, e: RunIndexEntry | undefined, newest: RunIndexEntry | undefined): string {
+  const cores = appCoreCount(run);
+  const which = e?.kind !== 'latest' ? '' : e.id === newest?.id ? 'latest, up to ' : 'combined, up to ';
+  // No-break spaces: "2 cores each" never splits.
+  return `${methodName(run.methodology)} · ${which}${longDate(e?.date ?? run.date)} · ${cores} ${cores === 1 ? 'core' : 'cores'} each`;
+}
+
 /** The limit a reply had to meet: "within 100 ms". */
 export const sloPhrase = (run: RunSummary) => `within ${msText(sloOf(run).p99Ms)}`;
 
@@ -333,6 +395,16 @@ export function sustainedText(v: number | null, capped: boolean): string {
   if (v === null) return '—';
   if (v <= 0) return 'None';
   return `${whole(v)}${capped ? '+' : ''}`;
+}
+
+/** A ranking page's meta description: what is ranked, then the leader. */
+export function rankingDescription(run: RunSummary, test: string, leader: { name: string; value: number; capped: boolean } | null, count: number): string {
+  const t = testInfo(test);
+  const what = isLegacy(run)
+    ? `${count} backend frameworks ranked by the average requests a second they handled in the old test.`
+    : `${count} backend frameworks, the same small app in each, ranked by the requests a second each held while 99 of every 100 replies came back ${sloPhrase(run)}.`;
+  const lead = leader ? ` Fastest: ${leader.name}, ${sustainedText(leader.value, leader.capped)} a second.` : '';
+  return `${t.short}: ${t.what} ${what}${lead}`;
 }
 
 /** The note above the ranking when some results reached the tool's limit. */

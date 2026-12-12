@@ -1,5 +1,16 @@
-// Every page: the More menu closes on Escape or a click elsewhere, and "/"
-// focuses the page's search box, as in the Flutter app.
+// Every page: the More menu closes on Escape or a click elsewhere, "/"
+// focuses the page's search box, as in the Flutter app, and the compare
+// picks gather in a bar at the bottom (everywhere but Compare itself).
+
+import { mountTray } from './picks';
+
+const page = document.getElementById('page');
+if (page && page.dataset.page !== 'compare') {
+  mountTray(() => {
+    const run = page.dataset.run;
+    return run && run !== page.dataset.newest ? `?run=${encodeURIComponent(run)}` : '';
+  });
+}
 
 const more = document.querySelector<HTMLDetailsElement>('details.more');
 

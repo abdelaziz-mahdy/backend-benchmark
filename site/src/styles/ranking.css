@@ -1,0 +1,637 @@
+/* The ranking (screens/views/ranking.dart): a table on wide screens, one
+   block per framework under 720 px, inside its own box. */
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.run-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin-top: 8px;
+}
+.run-line > p .icon {
+  color: var(--muted);
+  margin-right: 2px;
+}
+.run-picker {
+  position: relative;
+}
+.run-picker > summary {
+  list-style: none;
+  font-weight: 700;
+  font-size: var(--fs-small);
+  min-height: 44px;
+}
+.run-picker > summary::-webkit-details-marker {
+  display: none;
+}
+.run-menu {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  width: min(420px, calc(100vw - 40px));
+  max-height: 70vh;
+  overflow: auto;
+  padding: 8px 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+}
+.run-menu > p {
+  padding: 4px 16px;
+}
+.run-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.run-menu li a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 8px 16px;
+  min-height: 48px;
+  color: var(--text);
+  text-decoration: none;
+}
+.run-menu li a:hover {
+  background: var(--bg);
+}
+.run-menu li a[aria-current] .run-name {
+  font-weight: 700;
+}
+.run-name {
+  font-size: 15px;
+}
+.run-detail {
+  grid-column: 1;
+  font-size: 13px;
+  color: var(--muted);
+}
+.run-on {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--accent);
+  margin-left: 8px;
+}
+.run-status:empty {
+  display: none;
+}
+.run-status {
+  margin-top: 6px;
+  font-size: var(--fs-small);
+}
+.older-note {
+  margin-top: 12px;
+}
+
+.ranking {
+  margin-top: 22px;
+}
+
+/* Kind of work: links that look like a segmented switch. */
+.work-picker .label {
+  margin-bottom: 6px;
+}
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+  max-width: 100%;
+}
+.segments > a,
+.segments > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target);
+  padding: 0 14px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 15.5px;
+  cursor: pointer;
+  border-right: 1px solid var(--line);
+}
+.segments > :last-child {
+  border-right: 0;
+}
+.segments > a:hover,
+.segments > label:hover {
+  background: var(--bg);
+}
+.segments > a[aria-current],
+.segments > label:has(input:checked) {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+}
+.segments > label:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.segments input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.work-picker .what {
+  margin-top: 8px;
+  max-width: var(--read);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+.js .filters.needs-js:not([hidden]) {
+  display: flex !important;
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field select,
+.find-box input {
+  min-height: var(--target);
+  border: 1px solid var(--text);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+.field select {
+  padding: 0 10px;
+  min-width: 200px;
+}
+.find-box {
+  position: relative;
+  display: block;
+}
+.find-box .icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.find-box input {
+  width: 300px;
+  max-width: 100%;
+  padding: 0 12px 0 40px;
+}
+.field select:focus-visible,
+.find-box input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 0;
+}
+.kind-picker {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.kind-picker legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+.rank-by {
+  display: none;
+}
+.kind-meaning {
+  margin-top: 8px;
+  max-width: var(--read);
+}
+
+.ranking > .note {
+  margin-top: 18px;
+}
+
+/* ------------------------------------------------------------- table */
+
+.table-box {
+  margin-top: 18px;
+}
+.rank-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.rank-table caption {
+  text-align: left;
+  font-size: var(--fs-small);
+  color: var(--muted);
+  padding-bottom: 6px;
+}
+.rank-table th,
+.rank-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+  vertical-align: middle;
+}
+.rank-table thead th {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+}
+.rank-table thead th.num {
+  text-align: right;
+}
+.rank-table .rank {
+  width: 40px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.rank-table th.fw {
+  font-weight: 400;
+  text-align: left;
+}
+.fw-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+}
+.fw-link:hover .name {
+  text-decoration: underline;
+}
+.fw-text {
+  display: grid;
+}
+.fw-name {
+  font-weight: 500;
+  line-height: 1.25;
+}
+.about {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.fw .chips {
+  margin: 4px 0 0 36px;
+}
+.rank-table td.num {
+  text-align: right;
+  white-space: nowrap;
+  font-size: 15.5px;
+}
+.rank-table .m-load {
+  width: 300px;
+}
+.rank-table td.m-load {
+  display: table-cell;
+}
+.rank-table td.m-load .bar {
+  display: inline-block;
+  width: calc(100% - 92px);
+  vertical-align: middle;
+}
+.rank-table td.m-load .v {
+  display: inline-block;
+  width: 84px;
+  font-size: 16px;
+}
+.rank-table[data-by='load'] td.m-load .v,
+.rank-table[data-by='peak'] td.m-peak .v,
+.rank-table[data-by='burst'] td.m-burst .v,
+.rank-table[data-by='recovery'] td.m-recovery .v {
+  font-weight: 700;
+}
+.rank-table td .failed {
+  display: block;
+  font-size: 13px;
+  color: var(--danger);
+  line-height: 1.2;
+}
+.rank-table .not-tested {
+  color: var(--muted);
+  font-size: var(--fs-small);
+  text-align: right;
+}
+.rank-table .cmp {
+  width: 60px;
+  text-align: right;
+}
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.sort:hover {
+  text-decoration: underline;
+}
+th[aria-sort] .sort {
+  color: var(--text);
+}
+.sort .sort-on,
+th[aria-sort] .sort .sort-off {
+  display: none;
+}
+th[aria-sort] .sort .sort-on {
+  display: inline;
+}
+.sort-off {
+  color: var(--muted);
+}
+
+/* Speed bar (SpeedBar): track, fill in the framework's colour, stripes
+   past the end when the result hit the testing tool's limit. */
+.bar {
+  position: relative;
+  display: block;
+  height: 12px;
+  margin-right: 20px;
+  border-radius: 6px;
+  background: var(--track);
+}
+.bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: max(4px, var(--w));
+  border-radius: inherit;
+  background: var(--c);
+  border: 1px solid var(--ce);
+}
+@media (prefers-color-scheme: dark) {
+  .bar-fill {
+    border: 0;
+  }
+}
+.bar.capped::after {
+  content: '';
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  left: calc(max(4px, var(--w)) + 2px);
+  width: 16px;
+  background: repeating-linear-gradient(90deg, var(--c) 0 2.5px, transparent 2.5px 5px);
+  opacity: 0.7;
+}
+
+.cmp-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.cmp-toggle .on,
+.cmp-toggle[aria-pressed='true'] .off {
+  display: none;
+}
+.cmp-toggle[aria-pressed='true'] .on {
+  display: inline;
+}
+.cmp-toggle[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.cmp-toggle[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.no-match {
+  padding: 16px 0;
+}
+.no-match p {
+  margin-bottom: 10px;
+}
+
+.meanings {
+  margin-top: 28px;
+  max-width: var(--read);
+}
+.meanings h2 {
+  font-size: var(--fs-h3);
+}
+.meanings dl {
+  margin: 8px 0 0;
+}
+.meanings dt {
+  font-weight: 700;
+  font-size: 15.5px;
+  margin-top: 8px;
+}
+.meanings dd {
+  margin: 2px 0 0;
+  font-size: 15.5px;
+  color: var(--muted);
+}
+.after-table {
+  margin-top: 20px;
+}
+
+/* ---------------------------------------------------------- phones */
+
+@media (max-width: 719px) {
+  .rank-by {
+    display: grid;
+  }
+  .find-box input {
+    width: 100%;
+  }
+  .field.find {
+    flex: 1 1 100%;
+  }
+  .field {
+    flex: 1 1 140px;
+  }
+  .field select {
+    min-width: 0;
+    width: 100%;
+  }
+  .rank-table thead {
+    display: none;
+  }
+  .rank-table,
+  .rank-table tbody {
+    display: block;
+  }
+  .rank-table caption {
+    display: block;
+  }
+  /* One block per framework: place, name, compare on the first line; the
+     Sustained bar under the name; the other numbers on one wrapping line. */
+  .rank-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 4px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .rank-table tr[hidden] {
+    display: none;
+  }
+  .rank-table th,
+  .rank-table td {
+    border: 0;
+    padding: 0;
+  }
+  .rank-table .rank {
+    flex: 0 0 26px;
+    width: auto;
+    text-align: left;
+  }
+  .rank-table th.fw {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .rank-table td.cmp {
+    width: auto;
+  }
+  .rank-table td.num,
+  .rank-table .not-tested {
+    order: 3;
+    text-align: left;
+    white-space: normal;
+  }
+  .rank-table td.m-load,
+  .rank-table .not-tested {
+    flex: 1 0 calc(100% - 34px);
+    margin-left: 34px;
+  }
+  .rank-table td.m-load {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+  }
+  .rank-table td.m-load .bar {
+    flex: 1;
+    width: auto;
+    height: 10px;
+  }
+  .rank-table td.m-load .v {
+    width: auto;
+    order: -1;
+    min-width: 64px;
+  }
+  .rank-table td.num:not(.m-load) {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-right: 6px;
+  }
+  .rank-table td.m-load + td.num {
+    margin-left: 34px;
+  }
+  .rank-table td.num:not(.m-load)::before {
+    content: attr(data-label) ' ';
+  }
+  .rank-table td.num:not(.m-load) .v {
+    color: var(--text);
+  }
+  .rank-table td .failed {
+    display: inline;
+    margin-left: 4px;
+  }
+  .fw .chips {
+    margin-left: 36px;
+  }
+  /* Kind of work: two even columns, no gaps. */
+  .work-picker .segments {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+  }
+  .work-picker .segments > a {
+    border: 0;
+    background: var(--surface);
+  }
+  .work-picker .segments > a[aria-current] {
+    background: var(--text);
+  }
+}
+
+/* ------------------------------------------------------------ tray */
+
+.tray {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  padding: 0 20px;
+}
+.tray-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 10px 10px 10px 18px;
+  border-radius: 14px 14px 0 0;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 15.5px;
+}
+.tray-inner p {
+  flex: 1;
+}
+.tray .narrow {
+  display: none;
+}
+@media (max-width: 559px) {
+  .tray .wide {
+    display: none;
+  }
+  .tray .narrow {
+    display: inline;
+  }
+}
+.tray-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 16px;
+  border: 1px solid var(--bg);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--bg);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tray-button.primary {
+  background: var(--bg);
+  color: var(--text);
+}
+body.has-tray .site-footer {
+  padding-bottom: 100px;
+}
