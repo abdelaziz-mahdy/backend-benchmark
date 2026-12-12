@@ -52,6 +52,7 @@ manifest plus an `app/` folder.
 | `db_read` | reads a page of 20 rows or one row, from 10,000 seeded rows |
 | `db_write` | saves a new row |
 | `db_mixed` | 8 in 10 read, 2 in 10 save, like a typical app |
+| `app_mix` | a logged-in user loads a feed, opens a post or writes one; every request checks a login token (being added to every backend) |
 
 How a run finds each result (a short search for the limit, a 30 s confirm, a
 burst) is explained on the dashboard's "How we test" page and in

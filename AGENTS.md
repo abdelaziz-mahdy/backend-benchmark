@@ -24,7 +24,9 @@ are append-only history, shown by the dashboard (GitHub Pages).
 ## API contract (every backend)
 
 `GET /health`, `GET /no_db_endpoint/`, `POST /notes/`,
-`GET /notes/?limit=&offset=`, `GET /notes/{id}`. Details in
+`GET /notes/?limit=&offset=`, `GET /notes/{id}`. Backends that opt in to the
+real-app test (`extra_scenarios: [app_mix]`) also serve `GET /feed/`,
+`GET /posts/{id}` and `POST /posts/` behind a JWT check. Details in
 [Contribution.md](Contribution.md). DB settings from
 `DATABASE_HOST/PORT/NAME/USER/PASSWORD` (defaults db/5432/postgres/postgres/postgres).
 

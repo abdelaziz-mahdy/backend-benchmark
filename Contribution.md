@@ -109,6 +109,30 @@ Create the table however the framework normally does (migrations, ORM). The
 runner seeds data through `POST /notes/`, so table and column names are up to you;
 ids must start at 1 on a fresh database.
 
+### The real-app test (`app_mix`, opt in)
+
+A backend runs this test once its `backend.yaml` has
+`extra_scenarios: [app_mix]` (Postgres variants only). The tables `app_user`
+(1,000 users) and `post` (50,000 posts) are created and filled by the
+benchmark's database on start (`bench/sql/app_schema.sql`); do not create them.
+
+Every request carries `Authorization: Bearer <JWT>` (HS256, secret in the
+`JWT_SECRET` env var, user id in `sub`). Check the signature and expiry on
+every request with the framework's own auth support, or the language's
+most-used JWT library; answer `401` when the token is missing or bad. Check
+only these three routes; the routes above must not run the check. Do not
+cache tokens, users or replies.
+
+| Endpoint | Behaviour |
+|---|---|
+| `GET /feed/?limit=20` | `limit` 1-50 (default 20, else `400`); read the user from `sub`, then their `limit` newest posts; reply `{"user": {"id", "name", "bio"}, "posts": [{"id", "title", "body", "created_at"}], "count": n}`, `created_at` in ISO 8601 UTC |
+| `GET /posts/{id}` | one post with `user_id`, `404` when missing |
+| `POST /posts/` | `{"title": 1-200 chars, "body": 1-5000 chars}`; `400` or `422` when invalid; `201` with the created post, `user_id` from the token |
+
+Set `features.authentication` to `used`, naming the library. The smoke check
+(`bench/run.sh --smoke --only <backend>`) tests all of this. Gin, FastAPI and
+Spring Boot are reference implementations.
+
 ## Running benchmarks
 
 ```bash

@@ -1171,9 +1171,10 @@ class LanguageHeading extends StatelessWidget {
   }
 }
 
-/// The icon for a test: both ways for the typical app, down for reading,
-/// up for saving, a bolt for no database.
+/// The icon for a test: a feed for the real app, both ways for the typical
+/// app, down for reading, up for saving, a bolt for no database.
 IconData testIcon(String id) => switch (id) {
+  'app_mix' => Icons.dynamic_feed_outlined,
   'db_mixed' || 'db_test' => Icons.swap_vert,
   'db_read' => Icons.download_outlined,
   'db_write' => Icons.upload_outlined,
