@@ -184,6 +184,12 @@ void main() {
         state.setView(HomeView.compare);
         await t.pump();
         await shot('05-compare');
+        final charts = find.text('Charts and all numbers');
+        await t.ensureVisible(charts);
+        await t.tap(charts);
+        await t.pump();
+        await t.ensureVisible(charts);
+        await shot('05b-compare-charts');
 
         state.setView(HomeView.all);
         await t.pump();

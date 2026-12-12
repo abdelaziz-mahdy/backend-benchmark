@@ -75,4 +75,29 @@ both as the group title and in each row's second line.
 
 ## Round 3
 
+Fresh pass over the folded parts (Compare charts, History, the Method
+glossary) and the words each one uses for quick runs.
+
+Found and fixed:
+
+1. **Compare phase charts were mostly empty space.** The shared scale was
+   set by the largest burst *asked for* (twice the fastest peak), so
+   slower frameworks drew flat lines. The scale now follows what was
+   answered; a burst asked for more runs to the top as a dashed line.
+2. **The burst number crossed the dashed line** when the two were close.
+   It moves above the line then.
+3. **Deep-mode words on quick runs**: "the busiest step it passed", "at
+   any step", "the middle of the three tries" in History, tooltips and
+   the Method glossary; "kept up with more steps" under Compare's time
+   chart. One helper now says "the highest hold it passed" or "the
+   busiest step it passed" by run, and the try count only shows when
+   there was more than one.
+4. **History called the quick method "version 4-quick".** It now reads
+   "Current method: quick mode (version 4)"; older groups "Older method:
+   deep mode (version 3)".
+5. Compare's test picker said "Which test" while every other page says
+   "Kind of work". Same label now.
+
+## Round 4
+
 (see below)

@@ -974,20 +974,30 @@ String unitFor(Metric headline, RunSummary run) => headline == Metrics.avgRps
     ? 'requests a second, on average'
     : 'replies a second, 99% ${sloPhrase(run)}';
 
+/// Where the result was measured, in words: "the highest hold it passed"
+/// (quick mode) or "the busiest step it passed" (deep mode).
+String passedLoad(RunSummary run) =>
+    run.isQuick ? 'the highest hold it passed' : 'the busiest step it passed';
+
+/// Where the peak was measured: "while we looked for its peak" (quick
+/// mode) or "at any step" (deep mode).
+String peakWhere(RunSummary run) =>
+    run.isQuick ? 'while we looked for its peak' : 'at any step';
+
 /// What a measured number means, in plain words, for tooltips next to a
 /// number's name.
 String metricMeaning(Metric m, RunSummary run) {
   final cores = appCoreCount(run);
   return switch (m.id) {
     'sustainable_rps' =>
-      'The main result: the busiest step it passed while 99 of every 100 '
+      'The main result: \${passedLoad(run)}, while 99 of every 100 '
           'replies came back ${sloPhrase(run)}, ${errorPhrase(run)} and it '
           'kept up with at least ${keptUp(run)} of the requests. '
           'Higher is better.',
     'peak_rps' =>
-      'The most replies a second it gave at any step, however slow they '
-          'were. The result only counts steps where replies stayed fast, so '
-          'the two can differ.',
+      'The most replies a second it gave \${peakWhere(run)}, however slow '
+          'they were. The result only counts load where replies stayed fast, '
+          'so the two can differ.',
     'avg_rps' =>
       'Old method: the average requests a second while more and more '
           'visitors were added. Higher is better.',

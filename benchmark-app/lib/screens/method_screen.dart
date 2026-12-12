@@ -1048,32 +1048,31 @@ class _MethodScreenState extends State<MethodScreen> {
     RunSummary run,
   ) => switch (m.id) {
     'sustainable_rps' =>
-      'the busiest step it passed: 99 of every 100 replies within '
+      '${passedLoad(run)}: 99 of every 100 replies within '
           '${msText(slo.p99Ms)}, ${errorPhrase(run)}, and at least '
           '${_pct(slo.servedRatio)} of requests '
-          'answered. The middle of the ${numberWord(_reps(run))} tries.',
+          'answered.${_reps(run) > 1 ? ' The middle of the ${numberWord(_reps(run))} tries.' : ''}',
     'peak_rps' =>
-      'the most replies a second it gave at any step, however slow they '
-          'were. The result only counts steps where replies stayed fast, so '
-          'the two can differ.',
+      'the most replies a second it gave ${peakWhere(run)}, however slow '
+          'they were. The result only counts load where replies stayed fast, '
+          'so the two can differ.',
     'avg_rps' =>
       'old method: the average requests a second while '
           'simulated users were added.',
     'p50_ms' =>
       'half of all replies came back faster than this, '
-          '${run.isLegacy ? 'averaged over the whole test' : 'at the busiest step it passed'}.',
+          '${run.isLegacy ? 'averaged over the whole test' : 'at ${passedLoad(run)}'}.',
     'p90_ms' => '9 in 10 replies came back faster than this.',
     'p99_ms' => '99 of every 100 replies came back within this.',
     'p999_ms' => '999 of every 1,000 replies came back within this.',
     'error_rate' =>
       'the share of requests that failed, '
-          '${run.isLegacy ? 'over the whole test' : 'at the busiest step it passed'}.',
+          '${run.isLegacy ? 'over the whole test' : 'at ${passedLoad(run)}'}.',
     'app_cpu' =>
       'how much of its ${numberWord(cores)} processor '
           '${cores == 1 ? 'core' : 'cores'} the app used. 100% is '
           '${cores == 1 ? 'that core' : 'all of them'}.',
-    'app_mem_mb' =>
-      'how much memory the app used, at the busiest step it passed.',
+    'app_mem_mb' => 'how much memory the app used, at ${passedLoad(run)}.',
     'db_cpu' =>
       'how much processor the database used while serving this '
           'framework. 100% is one full core.',

@@ -214,9 +214,11 @@ class PhaseChart extends StatelessWidget {
                           child: LayoutBuilder(
                             builder: (context, cc) {
                               final barH = height * b.achieved / max;
+                              // Past the top of a shared scale, the
+                              // dashed outline stops at the top.
                               final askH = b.asked == null
                                   ? 0.0
-                                  : height * b.asked! / max;
+                                  : math.min(height, height * b.asked! / max);
                               final w = cc.maxWidth * (narrow ? 0.9 : 0.7);
                               return Stack(
                                 alignment: Alignment.bottomCenter,
@@ -245,7 +247,11 @@ class PhaseChart extends StatelessWidget {
                                       ),
                                     ),
                                   Positioned(
-                                    bottom: barH + 3,
+                                    // Over its own bar; above the dashed line
+                                    // when that sits too close to fit under.
+                                    bottom: askH > barH && askH - barH < 20
+                                        ? askH + 3
+                                        : barH + 3,
                                     child: Text(
                                       whole(b.achieved),
                                       style: t.num(13.5),

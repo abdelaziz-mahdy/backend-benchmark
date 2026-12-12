@@ -644,11 +644,9 @@ class _ChartsState extends State<_Charts> {
     ];
     final top = phases
         .expand((x) => x.$2)
-        .fold<double>(
-          1,
-          (m, b) =>
-              [m, b.achieved, b.asked ?? 0].reduce((a, c) => a > c ? a : c),
-        );
+        // The scale is set by what was answered, so the bars use the
+        // room; a burst asked for more runs off the top as a dashed line.
+        .fold<double>(1, (m, b) => b.achieved > m ? b.achieved : m);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -776,7 +774,11 @@ class _ChartsState extends State<_Charts> {
     return ChartBlock(
       title: 'Over time',
       subtitle:
-          '${widget.state.run!.isLegacy ? 'The whole test; every framework ran for the same time.' : 'The whole test, warm-up included. A line runs longer when its framework kept up with more steps, or when its app had to be restarted during the test.'}'
+          '${widget.state.run!.isLegacy
+              ? 'The whole test; every framework ran for the same time.'
+              : widget.state.run!.isQuick
+              ? 'The whole test, warm-up included. Each framework went through the same phases at its own rates; a line runs longer when a hold failed and a lower one was tried.'
+              : 'The whole test, warm-up included. A line runs longer when its framework kept up with more steps, or when its app had to be restarted during the test.'}'
           '${switch (mode) {
             _OverTime.cpu => ' Processor: how much of its ${numberWord(cores)} ${cores == 1 ? 'core' : 'cores'} each one used; 100% is ${cores == 1 ? 'that core' : 'all of them'}.',
             _OverTime.dbCpu => " Database: the database's processor use; 100% is one core.",
@@ -1060,7 +1062,7 @@ class _WithTestPicker extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const TestPicker(label: 'Which test'),
+      const TestPicker(label: 'Kind of work'),
       const SizedBox(height: 14),
       child,
     ],
