@@ -4,6 +4,8 @@ framework: ktor
 kind: web_server
 version: "3.6.2"
 runtime: kotlin 2.5 on java 25
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -20,8 +22,8 @@ implementation:
 features:
   routing: used
   validation:
-    status: built_in
-    note: "the RequestValidation plugin; the app does not install it"
+    status: used
+    note: "app_mix only: the RequestValidation plugin, installed on the app_mix routes, checks the new post's title and body; the feed limit and the notes routes are checked by hand"
     source: "https://ktor.io/docs/server-request-validation.html"
   serialization:
     status: used
@@ -38,9 +40,9 @@ features:
     note: "the DI plugin; the app passes the pool directly"
     source: "https://ktor.io/docs/server-dependency-injection.html"
   authentication:
-    status: built_in
-    note: "the Authentication plugin; not installed"
-    source: "https://ktor.io/docs/server-auth.html"
+    status: used
+    note: "app_mix only: the Authentication plugin's JWT provider (ktor-server-auth-jwt, over auth0 java-jwt) checks the HS256 token inside authenticate { }; the notes routes are outside it"
+    source: "https://ktor.io/docs/server-jwt.html"
   permissions:
     status: built_in
     note: "role checks in the type-safe authentication API; not used"

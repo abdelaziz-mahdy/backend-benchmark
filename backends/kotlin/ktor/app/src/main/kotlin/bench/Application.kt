@@ -3,6 +3,7 @@ package bench
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import io.ktor.http.HttpStatusCode
+import io.ktor.serialization.kotlinx.json.DefaultJson
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.install
 import io.ktor.server.engine.embeddedServer
@@ -17,6 +18,7 @@ import io.ktor.server.routing.routing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.sql.SQLException
 import javax.sql.DataSource
 
@@ -67,9 +69,13 @@ fun main() {
         initializationFailTimeout = -1
     })
     createTable(ds)
+    val jwtSecret = System.getenv("JWT_SECRET")?.takeIf { it.isNotEmpty() }
+        ?: error("JWT_SECRET must be set")
 
     embeddedServer(Netty, port = 8000, host = "0.0.0.0") {
-        install(ContentNegotiation) { json() }
+        // Unknown JSON fields are ignored, as the app_mix contract asks.
+        install(ContentNegotiation) { json(Json(DefaultJson) { ignoreUnknownKeys = true }) }
+        installAppMixAuth(jwtSecret)
 
         routing {
             get("/health") {
@@ -142,6 +148,8 @@ fun main() {
                 }
                 if (note == null) call.respond(HttpStatusCode.NotFound, Message("Not found")) else call.respond(note)
             }
+
+            appMixRoutes(ds)
         }
     }.start(wait = true)
 }
