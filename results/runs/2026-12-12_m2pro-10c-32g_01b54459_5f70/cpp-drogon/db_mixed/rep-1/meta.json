@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-12T06:42:52+00:00",
+  "framework_version": "1.9.14",
+  "image_digest": "sha256:01fe313041fb0e0920b3e8ea32bfd03a2fe4f4b4ca9c727ca6386e951ec7736c",
+  "quick": {
+    "burst_achieved_rps": 49510.3,
+    "burst_error_rate": 0.0,
+    "burst_p99_ms": 2601.663418,
+    "burst_rps": 106700,
+    "confirmed": true,
+    "loadgen_bound": false,
+    "loadgen_ceiling_rps": 123136.6,
+    "peak_rps": 53353.05382767675,
+    "precision_share": 0.034674678716147225,
+    "probe_p99_ms": 10.680208,
+    "probe_workers": 256,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "search_steps": 5,
+    "sustained_p99_ms": 30.810792,
+    "sustained_rps": 50950,
+    "sustained_share": 0.9549593949122708
+  },
+  "runtime": "g++ 14 (C++17, Release)",
+  "status": "ok"
+}
