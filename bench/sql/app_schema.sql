@@ -30,9 +30,10 @@ SELECT n,
 FROM generate_series(1, 1000) AS n;
 
 -- 50 posts per user, 50,000 in all. Post i belongs to user ((i - 1) % 1000) + 1,
--- so every user's posts are spread over the whole range, 10 minutes apart
--- from 2026-01-01 on (about a year). Bodies are about 300 characters, so a
--- 20-post feed is about 8 KB of JSON.
+-- so every user's posts are spread over the whole range, 10 minutes apart and
+-- ending at 2026-01-01 (about a year), so posts the load creates are the
+-- newest. Bodies are about 300 characters, so a 20-post feed is about 8 KB
+-- of JSON.
 INSERT INTO post (id, user_id, title, body, created_at)
 SELECT i,
        ((i - 1) % 1000) + 1,
@@ -41,7 +42,7 @@ SELECT i,
          || 'of them weighs about as much as a real social feed reply. It carries no '
          || 'meaning; its only job is to make the JSON encoder and the network do the '
          || 'work a real reply would ask of them, the same for every backend tested.',
-       timestamptz '2026-01-01 00:00:00+00' + i * interval '10 minutes'
+       timestamptz '2026-01-01 00:00:00+00' - (50000 - i) * interval '10 minutes'
 FROM generate_series(1, 50000) AS i;
 
 -- New posts from the load continue after the seeded ids.
