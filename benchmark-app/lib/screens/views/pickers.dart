@@ -68,10 +68,10 @@ class KindPicker extends StatelessWidget {
               Text('Show', style: t.small),
               const SizedBox(width: 2),
               const InfoTip(
-                'Web servers route requests on an HTTP server and leave the '
-                'rest to you (Relic, Express, FastAPI, actix-web). Frameworks '
-                'bring the whole stack: database layer, RPC, dependency '
-                'injection (Serverpod, Spring Boot, Django, FOAM3).',
+                'Web servers handle routing and leave the database layer to '
+                'you (Express, FastAPI, Gin, actix-web). Frameworks ship their '
+                'own database layer, an ORM and migrations (Spring Boot, '
+                'Django, Rails, Serverpod).',
               ),
             ],
           ),
