@@ -4,6 +4,7 @@ use deadpool_postgres::{Config, ManagerConfig, Pool, PoolConfig, RecyclingMethod
 use std::env;
 use tokio_postgres::{NoTls, Row};
 
+mod app;
 mod models;
 use models::{NewNote, Note, Page};
 
@@ -98,15 +99,18 @@ async fn main() -> anyhow::Result<()> {
     cfg.pool = Some(PoolConfig::new(20));
     let pool = cfg.create_pool(Some(Runtime::Tokio1), NoTls)?;
     let data = web::Data::new(pool);
+    let jwt = web::Data::new(app::JwtKey::from_env()?);
 
     HttpServer::new(move || {
         App::new()
             .app_data(data.clone())
+            .app_data(jwt.clone())
             .route("/health", web::get().to(health))
             .route("/no_db_endpoint/", web::get().to(no_db_endpoint))
             .route("/notes/", web::get().to(list_notes))
             .route("/notes/", web::post().to(create_note))
             .route("/notes/{id}", web::get().to(get_note))
+            .configure(app::configure)
     })
     .bind("0.0.0.0:8000")?
     .run()
