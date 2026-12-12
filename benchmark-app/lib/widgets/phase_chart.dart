@@ -200,8 +200,10 @@ class PhaseChart extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, c) {
             final narrow = c.maxWidth / bars.length < 110;
+            // Top-aligned: the bar areas share one height, so the bases
+            // line up even when a label below wraps to more lines.
             return Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final (i, b) in bars.indexed) ...[
                   if (i > 0) SizedBox(width: narrow ? 6 : 14),
