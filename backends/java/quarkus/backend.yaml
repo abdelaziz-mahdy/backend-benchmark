@@ -4,6 +4,8 @@ framework: quarkus
 kind: framework
 version: "4.0.2"
 runtime: java 25
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -20,8 +22,8 @@ implementation:
 features:
   routing: used
   validation:
-    status: built_in
-    note: "the Hibernate Validator extension is not a dependency; nullable = false is only a database constraint"
+    status: used
+    note: "app_mix only: the Hibernate Validator extension checks the new post (@Valid, @Size) and the feed limit (@Pattern); the notes routes are not validated"
     source: "https://quarkus.io/guides/validation"
   serialization:
     status: used
@@ -29,7 +31,7 @@ features:
     source: "https://quarkus.io/guides/rest-json"
   orm:
     status: used
-    note: "Hibernate ORM with a Panache entity; create runs in a @Transactional transaction"
+    note: "Hibernate ORM with Panache entities (notes, and app_mix's users and posts); creates run in a @Transactional transaction"
     source: "https://quarkus.io/guides/hibernate-orm-panache"
   migrations:
     status: used
@@ -40,12 +42,12 @@ features:
     note: "the resource is an ArC (CDI) bean, and @Transactional on create runs as a CDI interceptor"
     source: "https://quarkus.io/guides/cdi-reference"
   authentication:
-    status: built_in
-    note: "Quarkus Security extensions; none is a dependency"
-    source: "https://quarkus.io/guides/security-overview"
+    status: used
+    note: "app_mix only: the SmallRye JWT extension verifies the HS256 bearer token on the @Authenticated app_mix resource; lazy authentication (proactive off) keeps it off the notes routes"
+    source: "https://quarkus.io/guides/security-jwt"
   permissions:
     status: built_in
-    note: "@RolesAllowed and HTTP permission rules; not used"
+    note: "@RolesAllowed and HTTP permission rules; app_mix only requires a signed-in user (@Authenticated)"
     source: "https://quarkus.io/guides/security-authorize-web-endpoints-reference"
   sessions:
     status: built_in

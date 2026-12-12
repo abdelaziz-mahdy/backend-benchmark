@@ -10,7 +10,10 @@ use loco_rs::{
     task::Tasks,
     Result,
 };
-use axum::{routing::get, Router as AxumRouter};
+use axum::{
+    routing::{get, post},
+    Router as AxumRouter,
+};
 use migration::Migrator;
 use std::path::Path;
 
@@ -39,14 +42,18 @@ impl Hooks for App {
     /// (`/notes/` becomes `/notes`), but the benchmark contract calls
     /// `/notes/` and `/no_db_endpoint/`. Register those exact paths on the
     /// base Axum router, pointing at the same controller handlers; Loco's
-    /// middleware stack still wraps them.
+    /// middleware stack still wraps them. app_mix's `/feed/` and `/posts/`
+    /// are registered the same way.
     async fn before_routes(_ctx: &AppContext) -> Result<AxumRouter<AppContext>> {
+        controllers::app::init();
         Ok(AxumRouter::new()
             .route("/no_db_endpoint/", get(controllers::health::no_db_endpoint))
             .route(
                 "/notes/",
                 get(controllers::notes::list).post(controllers::notes::create),
-            ))
+            )
+            .route("/feed/", get(controllers::app::feed))
+            .route("/posts/", post(controllers::app::create)))
     }
 
     async fn initializers(_ctx: &AppContext) -> Result<Vec<Box<dyn Initializer>>> {
@@ -57,6 +64,7 @@ impl Hooks for App {
         AppRoutes::with_default_routes()
             .add_route(controllers::health::routes())
             .add_route(controllers::notes::routes())
+            .add_route(controllers::app::routes())
     }
 
     async fn connect_workers(_ctx: &AppContext, _queue: &Queue) -> Result<()> {

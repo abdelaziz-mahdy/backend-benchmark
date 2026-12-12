@@ -12,6 +12,10 @@
             .url = "git+https://github.com/karlseguin/pg.zig#59e71ce87238b29a67b897e553d2b97db2cea75c",
             .hash = "pg-0.0.0-Wp_7ge14BwBOMOyvr9KuSEvtpuV_NcASU5B3t-zxVa0G",
         },
+        .@"zig-jwt" = .{
+            .url = "git+https://github.com/deatil/zig-jwt#1291c0de123023e830222443073b1dee8837bd3f",
+            .hash = "zig_jwt-1.7.9-w3q9SFPhHwCUs0MI5Z7FeuMZx6Y4rRCoX9KubMU7SkRh",
+        },
     },
     .paths = .{ "build.zig", "build.zig.zon", "src" },
 }

@@ -4,6 +4,8 @@ framework: actix-web
 kind: web_server
 version: "4.15.0"
 runtime: rust 1.99
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -20,7 +22,7 @@ features:
   routing: used
   validation:
     status: none
-    note: "serde only checks the JSON shape; no field rules"
+    note: "serde only checks the JSON shape; app_mix's title and body lengths are checked by hand"
   serialization:
     status: used
     note: "web::Json and web::Query extractors and HttpResponse::json, over serde"
@@ -35,9 +37,9 @@ features:
     status: none
     note: "the pool is shared app state (web::Data), not a DI container"
   authentication:
-    status: built_in
-    note: "actix-web-httpauth and actix-identity in actix-extras; not used"
-    source: "https://github.com/actix/actix-extras"
+    status: used
+    note: "app_mix only: actix-web-httpauth's bearer middleware (actix-extras) wraps the /feed and /posts scopes and checks the HS256 JWT with jsonwebtoken; the notes routes have no auth"
+    source: "https://docs.rs/actix-web-httpauth/latest/actix_web_httpauth/middleware/struct.HttpAuthentication.html"
   permissions: none
   sessions:
     status: built_in
