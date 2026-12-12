@@ -990,12 +990,12 @@ String metricMeaning(Metric m, RunSummary run) {
   final cores = appCoreCount(run);
   return switch (m.id) {
     'sustainable_rps' =>
-      'The main result: \${passedLoad(run)}, while 99 of every 100 '
+      'The main result: ${passedLoad(run)}, while 99 of every 100 '
           'replies came back ${sloPhrase(run)}, ${errorPhrase(run)} and it '
           'kept up with at least ${keptUp(run)} of the requests. '
           'Higher is better.',
     'peak_rps' =>
-      'The most replies a second it gave \${peakWhere(run)}, however slow '
+      'The most replies a second it gave ${peakWhere(run)}, however slow '
           'they were. The result only counts load where replies stayed fast, '
           'so the two can differ.',
     'avg_rps' =>
