@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // The app_mix login tokens (HS256), checked by App\Http\Middleware\AuthenticateJwt.
+    'jwt' => [
+        'secret' => env('JWT_SECRET', ''),
+    ],
+
 ];

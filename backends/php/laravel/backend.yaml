@@ -4,6 +4,8 @@ framework: laravel
 kind: framework
 version: "13.46.0"
 runtime: php 8.5 (FrankenPHP 1.14)
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -23,7 +25,7 @@ features:
     source: "https://laravel.com/php/docs/13.x/middleware"
   validation:
     status: used
-    note: "$request->validate checks the POST body"
+    note: "$request->validate checks the POST bodies (app_mix's title and body lengths too); a Validator checks app_mix's feed limit"
     source: "https://laravel.com/php/docs/13.x/validation"
   serialization:
     status: used
@@ -42,9 +44,9 @@ features:
     note: "the service container builds the controller and injects Request into each action"
     source: "https://laravel.com/php/docs/13.x/container"
   authentication:
-    status: built_in
-    note: "no auth middleware on the api routes"
-    source: "https://laravel.com/php/docs/13.x/authentication"
+    status: used
+    note: "app_mix only: Laravel's guards are session or Sanctum (database) tokens, so a route middleware checks the HS256 JWT with firebase/php-jwt; the notes routes have no auth middleware"
+    source: "https://github.com/firebase/php-jwt"
   permissions:
     status: built_in
     note: "gates and policies; not used"
