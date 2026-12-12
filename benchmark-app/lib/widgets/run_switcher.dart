@@ -11,13 +11,15 @@ String runLabel(RunIndexEntry e, {RunIndexEntry? newest}) {
   final date = longDate(e.date);
   return switch (e.kind) {
     RunKind.latest when newest == null || e == newest =>
-      'Latest results · ${e.machine.cpu}',
+      'Latest results, ${methodName(e.methodology).toLowerCase()} · '
+          '${e.machine.cpu}',
     RunKind.latest =>
-      'Combined results, older method (version ${methodNumber(e)}) · '
+      '${methodName(e.methodology)} results (version ${methodNumber(e)}) · '
           '${e.machine.cpu}',
     RunKind.legacy => 'Old method (v1) · $date',
     RunKind.run => [
       date,
+      methodName(e.methodology),
       if (e.contributor != null) 'by ${e.contributor}',
       e.machine.cpu,
       if (e.backends.length == 1)
@@ -27,6 +29,14 @@ String runLabel(RunIndexEntry e, {RunIndexEntry? newest}) {
     ].join(' · '),
   };
 }
+
+/// How a run measured: quick mode (probe, holds, burst), deep mode (the
+/// step search, three tries) or the old v1 method.
+String methodName(String methodology) => methodology.endsWith('-quick')
+    ? 'Quick mode'
+    : methodology == 'v1'
+    ? 'Old method'
+    : 'Deep mode';
 
 /// "2.1" from "v2.1".
 String methodNumber(RunIndexEntry e) =>

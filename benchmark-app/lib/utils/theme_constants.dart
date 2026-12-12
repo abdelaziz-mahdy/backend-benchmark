@@ -91,6 +91,9 @@ const kMaxContentWidth = 1280.0;
 /// Width of the home page column (the design's `.page`).
 const kHomeWidth = 860.0;
 const kNarrow = 760.0;
+
+/// Width of the results views (the ranking and its numbers).
+const kResultsWidth = 1040.0;
 const kRadius = 12.0;
 
 // Type. Bundled fonts (pubspec.yaml), so nothing loads at runtime.

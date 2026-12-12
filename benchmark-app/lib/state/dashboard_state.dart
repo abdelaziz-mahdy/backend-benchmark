@@ -133,6 +133,18 @@ class DashboardState extends ChangeNotifier {
   /// kind. Kept across runs; Compare and One framework ignore it.
   BackendKind? shownKind;
 
+  /// Only frameworks written in this language (null: all). Cleared when a
+  /// run without that language loads, so a filter never hides everything.
+  String? shownLanguage;
+
+  /// The ranking and the table show only names matching this text (name,
+  /// language, framework); ranks stay those of the filtered list.
+  String query = '';
+
+  /// What the ranking on the home page sorts by: one of
+  /// [Measure.ranking].
+  Measure rankBy = Measure.load;
+
   Future<void> load() async {
     try {
       index = await _service.loadIndex();
@@ -224,6 +236,16 @@ class DashboardState extends ChangeNotifier {
         } else if (!back && next != near) {
           sortDesc = measure.higherIsBetter;
         }
+      }
+      // Filters and measures the run cannot show go back to their default,
+      // so nothing is hidden by a choice made on another run.
+      if (shownLanguage != null &&
+          !loaded.backends.any((b) => b.language == shownLanguage)) {
+        shownLanguage = null;
+      }
+      if (!loaded.isQuick) {
+        if (rankBy.quickOnly) rankBy = Measure.load;
+        if (measure.quickOnly) measure = Measure.load;
       }
       final keys = loaded.backends.map((b) => b.key).toSet();
       // Picks the run lacks are parked, not dropped, and parked picks the
@@ -359,6 +381,37 @@ class DashboardState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setShownLanguage(String? next) {
+    if (shownLanguage == next) return;
+    shownLanguage = next;
+    notifyListeners();
+  }
+
+  void setQuery(String next) {
+    if (query == next) return;
+    query = next;
+    notifyListeners();
+  }
+
+  void setRankBy(Measure next) {
+    _act();
+    if (rankBy == next || !Measure.ranking.contains(next)) return;
+    if (next.quickOnly && !(run?.isQuick ?? false)) return;
+    rankBy = next;
+    notifyListeners();
+  }
+
+  /// The languages of the run with how many backends each has, by name.
+  List<(String, int)> get runLanguages {
+    final counts = <String, int>{};
+    for (final b in run?.backends ?? const <BackendResult>[]) {
+      counts[b.language] = (counts[b.language] ?? 0) + 1;
+    }
+    final out = [for (final e in counts.entries) (e.key, e.value)];
+    out.sort((a, b) => a.$1.compareTo(b.$1));
+    return out;
+  }
+
   /// Every kind the run has, in declaration order; empty when the run
   /// predates `kind` or holds only one kind (then there is nothing to pick).
   List<BackendKind> get runKinds {
@@ -374,11 +427,12 @@ class DashboardState extends ChangeNotifier {
   /// picked and the run has more than one kind.
   RunSummary? get shownRun {
     final r = run;
-    final k = shownKind;
-    if (r == null || k == null || runKinds.isEmpty) return r;
+    final k = runKinds.isEmpty ? null : shownKind;
+    final l = shownLanguage;
+    if (r == null || (k == null && l == null)) return r;
     return r.withBackends([
       for (final b in r.backends)
-        if (b.kind == k) b,
+        if ((k == null || b.kind == k) && (l == null || b.language == l)) b,
     ]);
   }
 
@@ -414,6 +468,27 @@ class DashboardState extends ChangeNotifier {
         compareKeys.add(back);
       }
     }
+    notifyListeners();
+  }
+
+  /// Room left in Compare for [keys] (those already picked need none).
+  bool canCompareWith(Iterable<String> keys) =>
+      compareKeys.length +
+          keys.toSet().where((k) => !compareKeys.contains(k)).length <=
+      maxCompare;
+
+  /// "Compare with…": picks [a] and [b] (keeping every pick already made)
+  /// and opens Compare. Does nothing when Compare has no room for both.
+  void compareWith(String a, String b) {
+    if (!canCompareWith([a, b])) return;
+    _act();
+    comparePicked = true;
+    for (final k in [a, b]) {
+      parkedCompare.remove(k);
+      if (!compareKeys.contains(k)) compareKeys.add(k);
+    }
+    page = DashboardPage.home;
+    view = HomeView.compare;
     notifyListeners();
   }
 
