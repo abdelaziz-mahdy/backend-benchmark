@@ -101,6 +101,36 @@ for (const k of new Set(index.flatMap((e) => e.backends))) {
   if (!pages.has(join('backend', k, 'index.html'))) problems.push(`backend/${k}/: missing`);
 }
 
+// All results: a row for every framework with its Sustained number in
+// every test, and the Overall score column.
+{
+  const html = pages.get(join('all', 'index.html'));
+  if (!html) problems.push('all/: missing');
+  else {
+    if (!html.includes('data-sort="overall"')) problems.push('all/: no Overall score column');
+    for (const b of run.backends) {
+      const row = new RegExp(`<tr data-key="${b.key.replace(/[.]/g, '\\.')}"[^]*?</tr>`).exec(html)?.[0];
+      if (!row) {
+        problems.push(`all/: no row for ${b.key}`);
+        continue;
+      }
+      for (const t of tests) {
+        const sc = b.scenarios[t];
+        if (!row.includes(`data-col="${t}"`)) problems.push(`all/: ${b.key} has no cell in ${t}`);
+        else if (sc && !row.includes(`>${sustained(sc)}</span>`)) problems.push(`all/: ${b.key} has no ${sustained(sc)} in ${t}`);
+      }
+      if (!row.includes('data-col="overall"')) problems.push(`all/: ${b.key} has no overall score cell`);
+    }
+  }
+}
+
+// History: the default chart is drawn in the HTML.
+{
+  const html = pages.get(join('history', 'index.html'));
+  if (!html) problems.push('history/: missing');
+  else if (!/<svg class="chart line-chart"/.test(html)) problems.push('history/: no chart in the HTML');
+}
+
 for (const p of problems) console.error(`problem: ${p}`);
 console.log(`${pages.size} pages checked, ${problems.length} problems`);
 process.exit(problems.length ? 1 : 0);

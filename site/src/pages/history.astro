@@ -1,0 +1,33 @@
+---
+// History (/history/[?test=<id>][&number=<metric>]): the newest run's
+// first test and main result are built ahead of time, charts and all.
+// Another test or number is drawn by the page script from index.json and
+// history.json, with the same renderer; today's names and words ride along
+// in the page so nothing else has to load.
+import Frame from '../layouts/Frame.astro';
+import '../styles/history.css';
+import { buildHistory, latestContext } from '../lib/build';
+import { appCoreCount } from '../lib/metrics';
+import { historyData, historyPage, historyTests } from '../lib/render/history-page';
+
+const ctx = await latestContext();
+const d = historyData(ctx.index, ctx.run, await buildHistory(), appCoreCount(ctx.run));
+const test = historyTests(ctx.index)[0] ?? 'db_mixed';
+const words = JSON.stringify({ names: d.names, cores: d.cores, labels: d.labels, meanings: d.meanings }).replace(/</g, '\\u003c');
+---
+
+<Frame
+  title="History: how the results changed from run to run · Backend Bench"
+  description="Every framework's number across every benchmark run, one chart per computer and test method, with what changed between the first and latest run."
+  path="history/"
+  current="history"
+>
+  <div id="page" data-page="history" data-test={test} data-number="sustainable_rps">
+    <Fragment set:html={historyPage(d, test, 'sustainable_rps')} />
+  </div>
+  <script type="application/json" id="history-words" set:html={words} />
+</Frame>
+
+<script>
+  import '../scripts/history';
+</script>

@@ -1,0 +1,22 @@
+---
+// All results (/all/[?run=<id>][&m=<measure>]): every framework in every
+// test, built ahead of time for the newest run's main result. Another
+// measure or run is drawn by the page script with the same renderer.
+import Frame from '../layouts/Frame.astro';
+import '../styles/all.css';
+import { latestContext } from '../lib/build';
+import { allMeta, allPage } from '../lib/render/all';
+
+const ctx = await latestContext();
+const meta = allMeta(ctx);
+---
+
+<Frame title={meta.title} description={meta.description} path="all/" current="all">
+  <div id="page" data-page="all" data-run={ctx.run.id} data-newest={ctx.index[0]?.id}>
+    <Fragment set:html={allPage(ctx)} />
+  </div>
+</Frame>
+
+<script>
+  import '../scripts/all';
+</script>

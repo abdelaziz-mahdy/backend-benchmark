@@ -1,0 +1,190 @@
+/* All results (/all/): every framework in every test. The filters and the
+   toggles come from ranking.css; this is the table and its phone layout. */
+
+.all-measure {
+  margin-top: 14px;
+  align-items: flex-end;
+}
+.all-measure .measure select {
+  min-width: 260px;
+}
+.all-measure .sort-by {
+  display: none;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.measure-meaning {
+  margin: 16px 0 0;
+  max-width: var(--read);
+}
+.all .note {
+  margin-top: 12px;
+}
+.all-box {
+  margin-top: 14px;
+}
+.all-error {
+  margin: 12px 0;
+}
+.all-body[aria-busy='true'] .all-table {
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
+.all-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.all-table caption {
+  text-align: left;
+  font-size: var(--fs-small);
+  color: var(--muted);
+  padding-bottom: 6px;
+}
+.all-table th,
+.all-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 8px;
+  vertical-align: top;
+}
+.all-table thead th {
+  vertical-align: bottom;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+}
+.all-table thead th.num {
+  text-align: right;
+}
+.all-table thead th.num .sort {
+  justify-content: flex-end;
+}
+.all-table thead .test-icon {
+  margin-right: 4px;
+}
+.all-table thead th.overall {
+  white-space: nowrap;
+}
+th[aria-sort='ascending'] .sort .sort-on {
+  transform: rotate(180deg);
+}
+.all-table th.fw {
+  font-weight: 400;
+  text-align: left;
+}
+.all-table th.fw .fw-link {
+  gap: 8px;
+}
+.all-table td.num {
+  text-align: right;
+  white-space: nowrap;
+  padding-top: 14px;
+  width: 15%;
+}
+.all-table td.num .v {
+  display: block;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.all-table td.num .bar {
+  height: 6px;
+  margin: 6px 14px 0 0;
+}
+.all-table td.none .v {
+  color: var(--muted);
+}
+.all-table .range {
+  display: none;
+  white-space: normal;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.all-table.show-range .range {
+  display: block;
+}
+.all-table .cmp {
+  width: 56px;
+  text-align: right;
+  vertical-align: middle;
+}
+/* The sorted column's numbers in bold, as Flutter's table did. */
+.all-table td.on .v {
+  font-weight: 700;
+}
+.all-table tr[hidden] {
+  display: none;
+}
+
+/* Phones: one block per framework, its name and compare toggle on top and
+   the numbers under it, two to a line, each with its test's name. Column
+   heads are gone, so "Sort by" takes their place. */
+@media (max-width: 719px) {
+  .all-measure .sort-by {
+    display: grid;
+  }
+  .all-measure .measure select {
+    min-width: 0;
+  }
+  .all-table thead {
+    display: none;
+  }
+  .all-table,
+  .all-table tbody {
+    display: block;
+  }
+  .all-table caption {
+    display: block;
+  }
+  .all-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 8px;
+    padding: 8px 0 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .all-table tr[hidden] {
+    display: none;
+  }
+  .all-table th,
+  .all-table td {
+    border: 0;
+    padding: 0;
+  }
+  .all-table th.fw {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+  .all-table td.cmp {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    width: auto;
+  }
+  .all-table td.num {
+    width: auto;
+    text-align: left;
+    padding: 0;
+  }
+  .all-table td.num::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: normal;
+  }
+}

@@ -3,8 +3,8 @@
 // compare toggles. Listeners sit on the page container, and the choices are
 // kept here, so a redraw (?run=) keeps them and wires nothing twice.
 
-import { longDate, methodName, numberWord } from '../lib/copy';
-import { MAX_COMPARE, isPicked, onPicks, picksFull, togglePick } from './picks';
+import { longDate, methodName } from '../lib/copy';
+import { clickCompareToggle, drawCompareToggles, onPicks } from './picks';
 
 type Measure = 'load' | 'peak' | 'burst' | 'recovery';
 
@@ -86,26 +86,7 @@ function apply(root: HTMLElement): void {
   for (const radio of root.querySelectorAll<HTMLInputElement>('input[name="kind"]')) {
     radio.checked = radio.value === state.kind;
   }
-  drawToggles(root);
-}
-
-function drawToggles(root: HTMLElement): void {
-  const full = picksFull();
-  for (const b of root.querySelectorAll<HTMLButtonElement>('[data-cmp]')) {
-    const key = b.dataset.cmp!;
-    const name = b.closest<HTMLElement>('tr')?.dataset.name ?? key;
-    const picked = isPicked(key);
-    b.setAttribute('aria-pressed', String(picked));
-    const blocked = !picked && full;
-    b.setAttribute('aria-disabled', String(blocked));
-    const label = picked
-      ? `Remove ${name} from compare`
-      : blocked
-        ? `Compare holds ${numberWord(MAX_COMPARE)}. Remove one to add ${name}.`
-        : `Compare ${name} with others`;
-    b.setAttribute('aria-label', label);
-    b.title = label;
-  }
+  drawCompareToggles(root);
 }
 
 function wire(root: HTMLElement): void {
@@ -117,13 +98,7 @@ function wire(root: HTMLElement): void {
       apply(root);
       return;
     }
-    const cmp = t.closest<HTMLButtonElement>('[data-cmp]');
-    if (cmp) {
-      if (cmp.getAttribute('aria-disabled') === 'true') return;
-      const name = cmp.closest<HTMLElement>('tr')?.dataset.name ?? cmp.dataset.cmp!;
-      togglePick({ key: cmp.dataset.cmp!, name });
-      return;
-    }
+    if (clickCompareToggle(t)) return;
     if (t.closest('[data-clear]')) {
       Object.assign(state, { query: '', lang: '', kind: '' });
       apply(root);
@@ -144,7 +119,7 @@ function wire(root: HTMLElement): void {
     else return;
     apply(root);
   });
-  onPicks(() => drawToggles(root));
+  onPicks(() => drawCompareToggles(root));
 }
 
 async function start(root: HTMLElement): Promise<void> {

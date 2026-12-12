@@ -118,3 +118,35 @@ export function mountTray(runQuery: () => string): void {
   // An older run drawn after load (?run=): its link keeps the run.
   document.addEventListener('bb:run', () => draw(current()));
 }
+
+/** The compare toggles in [root]'s table rows ([data-cmp], the row's
+ * data-name): pressed when picked, blocked when Compare is full. */
+export function drawCompareToggles(root: HTMLElement): void {
+  const full = picksFull();
+  for (const b of root.querySelectorAll<HTMLButtonElement>('[data-cmp]')) {
+    const key = b.dataset.cmp!;
+    const name = b.closest<HTMLElement>('tr')?.dataset.name ?? key;
+    const picked = isPicked(key);
+    b.setAttribute('aria-pressed', String(picked));
+    const blocked = !picked && full;
+    b.setAttribute('aria-disabled', String(blocked));
+    const label = picked
+      ? `Remove ${name} from compare`
+      : blocked
+        ? `Compare holds ${numberWord(MAX_COMPARE)}. Remove one to add ${name}.`
+        : `Compare ${name} with others`;
+    b.setAttribute('aria-label', label);
+    b.title = label;
+  }
+}
+
+/** A click on a compare toggle in a table row; true when it was one. */
+export function clickCompareToggle(target: HTMLElement): boolean {
+  const cmp = target.closest<HTMLButtonElement>('[data-cmp]');
+  if (!cmp) return false;
+  if (cmp.getAttribute('aria-disabled') !== 'true') {
+    const name = cmp.closest<HTMLElement>('tr')?.dataset.name ?? cmp.dataset.cmp!;
+    togglePick({ key: cmp.dataset.cmp!, name });
+  }
+  return true;
+}
