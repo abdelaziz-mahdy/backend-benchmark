@@ -21,7 +21,9 @@ Future<Response> Function(Request) _authed(
       userId = claims is Map && claims['exp'] is int
           ? int.tryParse('${claims['sub']}')
           : null;
-    } on JWTException {
+    } catch (_) {
+      // Any failure is a bad token: dart_jsonwebtoken throws Errors, not
+      // JWTExceptions, for some malformed ones (no alg, a non-HMAC alg).
       return _unauthorized();
     }
     if (userId == null) return _unauthorized();

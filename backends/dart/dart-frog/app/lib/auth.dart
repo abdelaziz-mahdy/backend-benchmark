@@ -24,7 +24,9 @@ final Middleware requireUser = bearerAuthentication<AuthUser>(
       if (claims is! Map || claims['exp'] is! int) return null;
       final id = int.tryParse('${claims['sub']}');
       return id == null ? null : AuthUser(id);
-    } on JWTException {
+    } catch (_) {
+      // Any failure is a bad token: dart_jsonwebtoken throws Errors, not
+      // JWTExceptions, for some malformed ones (no alg, a non-HMAC alg).
       return null;
     }
   },

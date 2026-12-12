@@ -24,7 +24,9 @@ Future<AuthenticationInfo?> _authenticate(Session session, String token) async {
     final sub = '${claims['sub']}';
     if (int.tryParse(sub) == null) return null;
     return AuthenticationInfo(sub, {}, authId: sub);
-  } on JWTException {
+  } catch (_) {
+    // Any failure is a bad token: dart_jsonwebtoken throws Errors, not
+    // JWTExceptions, for some malformed ones (no alg, a non-HMAC alg).
     return null;
   }
 }
