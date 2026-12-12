@@ -3,8 +3,9 @@ rates until a step misses the SLO, then halves the gap. Hours per full run;
 quick mode (quick.py) is the default. See bench/README.md."""
 import time
 
-from . import manifest, recovery, slo
-from .stack import PROJECT, health_probe, log, read_summary, start, usage_fields, wait_healthy, write_csv, write_timeseries
+from . import recovery, slo
+from .stack import (PROJECT, health_probe, log, needs_seed, read_summary, start, usage_fields, wait_healthy,
+                    write_csv, write_timeseries)
 from .stats import Sampler
 
 # What a rep's meta keeps of a step that was set aside and run again.
@@ -14,7 +15,7 @@ RETRY_KEYS = ("target_rps", "achieved_rps", "p50_ms", "p90_ms", "p99_ms", "error
 def run_rep(stack, item, scenario, steps, rep_dir, digest, k6_cores, best=0, best_from="rep 1"):
     rep_dir.mkdir(parents=True, exist_ok=True)
     stack.env["OUT_DIR"] = str(rep_dir)
-    failed = start(stack, seed=scenario in manifest.DB_SCENARIOS)
+    failed = start(stack, seed=needs_seed([scenario]))
     if failed:
         return failed
 

@@ -193,7 +193,8 @@ def start(stack, seed):
 
 
 def needs_seed(scenarios):
-    return any(s in manifest.DB_SCENARIOS for s in scenarios)
+    """Whether seed.js has to insert notes: app_mix's data comes from bench/sql."""
+    return any(s in manifest.DB_SCENARIOS and s not in manifest.APP_SCENARIOS for s in scenarios)
 
 
 def read_summary(path):

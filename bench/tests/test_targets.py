@@ -2,7 +2,7 @@ import base64
 import json
 from collections import Counter
 
-from benchlib import slo, stats, targets
+from benchlib import appdata, slo, stats, targets
 
 
 def load(tmp_path, scenario, style, gzip=False, count=4000):
@@ -98,3 +98,59 @@ def test_write_returns_the_mean_head_size(tmp_path):
     mean = targets.write(tmp_path / "w.jsonl", "db_write", "rest", "http://benchmark:8000", count=10)
     t = json.loads((tmp_path / "w.jsonl").read_text().splitlines()[0])
     assert mean == targets.head_bytes(t)
+
+
+def app_kind(t):
+    if t["method"] == "GET":
+        return "feed" if "/feed/" in t["url"] else "post"
+    return "create"
+
+
+def bearer_user(t, tokens):
+    (auth,) = t["header"]["Authorization"]
+    assert auth.startswith("Bearer ")
+    return tokens[auth.removeprefix("Bearer ")]
+
+
+def all_tokens():
+    return {appdata.token(u): u for u in range(1, appdata.USERS + 1)}
+
+
+def test_app_mix_shares(tmp_path):
+    tokens = all_tokens()
+    ts = load(tmp_path, "app_mix", "rest", count=20000)
+    share = {k: v / len(ts) for k, v in Counter(app_kind(t) for t in ts).items()}
+    assert abs(share["feed"] - 0.60) < 0.02
+    assert abs(share["post"] - 0.25) < 0.02
+    assert abs(share["create"] - 0.15) < 0.02
+    users = Counter(bearer_user(t, tokens) for t in ts)
+    assert users[1] > 10 * max(users[500], 1)
+    for t in ts:
+        if app_kind(t) == "feed":
+            assert t["url"].endswith(f"/feed/?limit={appdata.FEED_LIMIT}")
+        elif app_kind(t) == "post":
+            assert 1 <= int(t["url"].rsplit("/", 1)[1]) <= appdata.POSTS
+        else:
+            assert t["url"].endswith("/posts/")
+            assert t["header"]["Content-Type"] == ["application/json"]
+            body = json.loads(base64.b64decode(t["body"]))
+            assert body == {"title": appdata.POST_TITLE, "body": appdata.POST_BODY}
+
+
+def test_app_mix_rpc_bodies(tmp_path):
+    tokens = all_tokens()
+    seen = set()
+    for t in load(tmp_path, "app_mix", "serverpod_rpc", count=2000):
+        assert t["method"] == "POST"
+        bearer_user(t, tokens)
+        method = t["url"].rsplit("/app/", 1)[1]
+        body = json.loads(base64.b64decode(t["body"]))
+        seen.add(method)
+        if method == "feed":
+            assert body == {"limit": appdata.FEED_LIMIT}
+        elif method == "getPost":
+            assert 1 <= body["id"] <= appdata.POSTS
+        else:
+            assert method == "createPost"
+            assert body == {"post": {"title": appdata.POST_TITLE, "body": appdata.POST_BODY}}
+    assert seen == {"feed", "getPost", "createPost"}
