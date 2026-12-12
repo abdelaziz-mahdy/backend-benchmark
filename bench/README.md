@@ -20,30 +20,41 @@ python3 bench/report/report.py --check       # validate results/, exit 1 on prob
 
 ## What a run does
 
-### Quick mode (default, methodology v4-quick)
+### Quick mode (default, methodology v5-quick)
 
 One container per variant, seeded once (10,000 notes through the API, then
 `VACUUM ANALYZE`). Scenarios run in the order `no_db`, `db_read`, `db_mixed`,
 `db_write` (writes last, so the reads see the seeded table). Per scenario,
-about two minutes:
+about three minutes:
 
 | Phase | Load | Records |
 |---|---|---|
 | warm-up | closed loop, 256 workers, 20 s (10 s after the first scenario) | |
-| probe | closed loop, 256 workers, 20 s | peak: successful replies per second |
-| sustained | fixed rate, 80% of peak, 60 s | pass/fail against the SLO below; the headline |
-| fallback | only if sustained failed: 65%, then 50% of peak, 30 s each, until one passes | |
+| probe-64, probe-256 | closed loops, 64 then 256 workers, 10 s each | peak: the most successful replies per second of the two (some backends slow down with many requests in flight) |
+| search | fixed-rate steps of 15 s: first 80% of peak, then 15% higher after each pass until one fails, then halfway between the best rate that passed the SLO and the lowest that failed (60% of a miss if nothing passed yet), up to 7 steps, until the two are within 4% of peak. A passing step raises the peak | the limit, to within 4% of peak |
+| confirm | 5 s idle, then fixed rate for 30 s at the best search rate; on a miss, at 95%, 90% and 85% of it until one holds | the headline: the highest confirmed rate |
 | burst | fixed rate, 2× peak, 10 s | errors, p99, what got through |
-| recheck | only if the burst got its full rate through without errors (p99 not asked): 80% of what it got through, 60 s | a closed loop of 256 workers understated this backend, so this hold can raise the headline and the peak |
 | recovery | health path polled after the burst | seconds until it answers fast (under 100 ms) three times in a row |
+| confirm (after burst) | only if the burst got its full rate through without errors (p99 not asked): 80% of what it got through, 30 s | the closed loops understated this backend, so this hold can raise the headline and the peak |
 
+A failed step is followed by a wait for the backlog to drain before the next.
 In a closed loop each worker sends its next request as soon as the reply
 arrives, so the rate settles at what the app can answer without stepping.
-The headline is the highest sustained rate that met the SLO, the same meaning
-the step search's result has. Output per scenario in `rep-1/`: `phases.csv`
-(every phase), `steps.csv` (the sustained phases, for the step charts),
-`timeseries.csv`, the load generator's summaries (`vg-<rate>.json` for fixed rates,
-`vg-warmup.json` and `vg-probe.json` for the closed loops), and `meta.json` with a `quick` summary.
+The headline is the highest confirmed rate that met the SLO, the same meaning
+the step search's result has (`confirmed: false` when only a 15 s search step
+passed). Output per scenario in `rep-1/`: `phases.csv` (every phase),
+`steps.csv` (search and confirm steps, for the step charts), `timeseries.csv`,
+the load generator's summaries (`vg-<rate>-<phase>.json` for fixed rates,
+`vg-<phase>.json` for the closed loops), and `meta.json` with a `quick` summary.
+
+**Adapting to the machine.** Once per run, before the first backend, a
+do-nothing Go server (`bench/calibrate/`) runs on the app and database cores
+and the load tool hits it from its own cores; the best rate is stored in
+`run.json` as `params.loadgen` (total and per core). A probe within 90% of
+that ceiling, scaled to the cores it ran on, or a load tool that used nearly
+all of its cores, marks the scenario `loadgen_bound`: the number says how fast
+the tool is, not the backend. `no_db` leaves Postgres idle, so its phases give
+the load tool the database cores as well.
 
 On a laptop the runner only measures on mains power: before each scenario
 it waits for the charger, and a scenario during which the charger was pulled,

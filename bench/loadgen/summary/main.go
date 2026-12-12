@@ -38,6 +38,26 @@ type summary struct {
 	BytesIn   float64            `json:"bytes_in"`
 	BytesOut  float64            `json:"bytes_out"`
 	SpanS     float64            `json:"span_s"`
+	// One entry per second of the step, by send time: how many requests,
+	// how many succeeded and their p99, so a stall can be told from a
+	// rate the app could not keep up with.
+	PerSecond []second `json:"per_second"`
+}
+
+type second struct {
+	S     int     `json:"s"`
+	N     int     `json:"n"`
+	OK    int     `json:"ok"`
+	P99Ms float64 `json:"p99_ms"`
+}
+
+// p99 of lat (sorted in place), in ms.
+func p99(lat []time.Duration) float64 {
+	if len(lat) == 0 {
+		return 0
+	}
+	slices.Sort(lat)
+	return ms(lat[max(0, int(math.Ceil(0.99*float64(len(lat))))-1)])
 }
 
 func ms(d time.Duration) float64 { return float64(d) / float64(time.Millisecond) }
@@ -80,6 +100,12 @@ func main() {
 	s := summary{Codes: map[string]int{}, Errors: map[string]int{}, LatencyMs: map[string]float64{}}
 	var lat []time.Duration
 	var first, last time.Time
+	type sample struct {
+		at  time.Time
+		lat time.Duration
+		ok  bool
+	}
+	var samples []sample
 	dec := vegeta.NewDecoder(os.Stdin)
 	for {
 		var r vegeta.Result
@@ -105,6 +131,7 @@ func main() {
 			s.BytesIn += float64(r.BytesIn) + float64(replyHead(r.Code, r.Headers))
 		}
 		lat = append(lat, r.Latency)
+		samples = append(samples, sample{r.Timestamp, r.Latency, r.Code >= 200 && r.Code < 400})
 		if first.IsZero() || r.Timestamp.Before(first) {
 			first = r.Timestamp
 		}
@@ -126,6 +153,20 @@ func main() {
 		s.LatencyMs["max"] = ms(lat[n-1])
 		s.LatencyMs["mean"] = ms(total) / float64(n)
 		s.SpanS = last.Sub(first).Seconds()
+		byS := map[int][]time.Duration{}
+		okS := map[int]int{}
+		for _, x := range samples {
+			i := int(x.at.Sub(first) / time.Second)
+			byS[i] = append(byS[i], x.lat)
+			if x.ok {
+				okS[i]++
+			}
+		}
+		for i := 0; i <= int(last.Sub(first)/time.Second); i++ {
+			if l := byS[i]; len(l) > 0 {
+				s.PerSecond = append(s.PerSecond, second{S: i, N: len(l), OK: okS[i], P99Ms: p99(l)})
+			}
+		}
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(s); err != nil {
 		os.Exit(1)

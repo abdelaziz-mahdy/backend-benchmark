@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"net/http"
 	"testing"
+	"time"
 
 	vegeta "github.com/tsenart/vegeta/v12/lib"
 )
@@ -24,5 +25,18 @@ func TestPlainBodyKeepsIdentity(t *testing.T) {
 	r := vegeta.Result{Body: []byte("plain")}
 	if string(plainBody(r)) != "plain" {
 		t.Fatal("identity body changed")
+	}
+}
+
+func TestP99(t *testing.T) {
+	var lat []time.Duration
+	for i := 1; i <= 100; i++ {
+		lat = append(lat, time.Duration(101-i)*time.Millisecond)
+	}
+	if got := p99(lat); got != 99 {
+		t.Fatalf("p99 = %v, want 99", got)
+	}
+	if got := p99(nil); got != 0 {
+		t.Fatalf("p99(nil) = %v, want 0", got)
 	}
 }

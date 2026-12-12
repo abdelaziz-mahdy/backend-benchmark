@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from benchlib import deep, foam_rpc, machine, manifest, power, quick, recovery, slo
+from benchlib import calibrate, deep, foam_rpc, machine, manifest, power, quick, recovery, slo
 # Re-exported: tests and older scripts reach these through bench.
 from benchlib.deep import climb, run_rep, try_twice  # noqa: F401
 from benchlib.stack import BENCH, PORT, Stack, log, vacuum_db, wait_healthy  # noqa: F401
@@ -316,6 +316,13 @@ def main():
         {"key": i.key, "scenarios": [s for s in i.scenarios if not wanted or s in wanted]} for i in items
     ]
     write_json(run_json, run_meta)
+    if args.mode == "quick" and "loadgen" not in run_meta["params"]:
+        # Once per run: how fast the load tool itself is on this machine.
+        power.wait_for_ac(log)
+        run_meta["params"]["loadgen"] = calibrate.measure(cpus, BENCH / ".tmp" / "calibrate")
+        write_json(run_json, run_meta)
+    loadgen = run_meta["params"].get("loadgen")
+    ceilings = {s: calibrate.ceiling(loadgen, s) for s in quick.ORDER}
 
     for item in items:
         entry = run_meta["items"].setdefault(item.key, {"scenarios": {}})
@@ -390,7 +397,7 @@ def main():
                     if result["status"] != "ok":
                         log(f"   {scenario}: {result['status']} {result.get('error', '')[:200]}")
 
-                quick.run_variant(stack, item, todo, run_dir, digest, cpus["k6_cores"], on_done=done)
+                quick.run_variant(stack, item, todo, run_dir, digest, cpus, ceilings, on_done=done)
             for scenario in pending:
                 close(scenario)
             continue

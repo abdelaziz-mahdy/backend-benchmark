@@ -134,7 +134,10 @@ def rep_bytes(rep_dir, steps):
     passing = [s for s in steps if s["pass"]]
     step = max(passing, key=lambda s: s["target_rps"]) if passing else min(steps, key=lambda s: s["target_rps"])
     rate = int(step["target_rps"])
-    vg = rep_dir / f"vg-{rate:05d}.json"
+    # v5 quick runs name fixed-rate files by rate and phase (a search step
+    # and a confirm can share a rate); prefer the confirm.
+    named = sorted(rep_dir.glob(f"vg-{rate:05d}-*.json"), key=lambda p: "confirm" not in p.name)
+    vg = named[0] if named else rep_dir / f"vg-{rate:05d}.json"
     if vg.exists():
         try:
             m = json.loads(vg.read_text())
@@ -189,7 +192,7 @@ def scenario_summary(sdir, problems):
     out["steps"] = [{k: s.get(k) for k in STEP_FIELDS} for s in rep_steps[mid]]
     out["timeseries"] = read_timeseries(rep_dirs[mid] / "timeseries.csv")
     if quicks[mid]:
-        # Quick runs (v4-quick): capacity probe, sustained and burst phases.
+        # Quick runs (v4-quick, v5-quick): probe, hold or search, burst phases.
         out["quick"] = quicks[mid]
         phases_path = rep_dirs[mid] / "phases.csv"
         if phases_path.exists():

@@ -1,23 +1,29 @@
-"""Quick mode (methodology v4-quick), the default run: about two minutes per
-scenario, one container per variant.
+"""Quick mode (methodology v5-quick), the default run: about three minutes per
+scenario, one container per variant. Design:
+docs/superpowers/specs/2026-12-12-adaptive-quick-mode-design.md
 
 Per scenario:
   1. warm-up: closed loop (WARMUP_S, longer for the first scenario)
-  2. probe: closed loop with PROBE_WORKERS for PROBE_S; peak = successful
-     replies per second, the most the app answers
-  3. sustained: fixed rate at SUSTAIN_SHARE of peak for SUSTAIN_S; pass = the
-     SLO in slo.py. On a miss, FALLBACK_S tries at each FALLBACK_SHARES of
-     peak, highest first, until one passes.
-     The highest passing sustained rate is the headline, with the meaning the
-     step search's "sustainable req/s" had.
-  4. burst: fixed rate at BURST_FACTOR x peak for BURST_S
-  5. recovery: seconds until the health path answers fast again (three
-     fast answers in a row; the settle pause after them is not counted)
+  2. peak: two closed loops, PROBE_WORKERS each for PROBE_S; peak = the most
+     successful replies per second of the two (some backends do better with
+     fewer requests in flight)
+  3. search: fixed-rate steps of SEARCH_STEP_S, starting at SEARCH_START of
+     the peak and growing by SEARCH_GROW while they pass the SLO; after the
+     first miss, halving the gap between the best rate that passed and the
+     lowest that failed, until they are within SEARCH_PRECISION of the peak
+     or SEARCH_MAX_STEPS ran. A passing step raises the peak (a JVM still
+     warming up answers fewer in the closed loops than it can later).
+  4. confirm: after COOLDOWN_S idle, CONFIRM_S at the best search rate; on a
+     miss, at each of CONFIRM_BACKOFFS of it until one holds; the highest
+     confirmed hold is the headline
+  5. burst: fixed rate at BURST_FACTOR x peak for BURST_S, then recovery:
+     seconds until the health path answers fast again. A burst that got its
+     whole rate through means the peak was low, so one more confirm runs at
+     SUSTAIN_SHARE of what it got through.
 
-A closed loop measures capacity without stepping: workers send the next
-request as soon as a reply arrives, so the rate settles at what the app can
-answer (the method `hotpath ab` uses, noise about 2%). The fixed-rate phases
-then check that rate holds under the SLO and what a burst above it does.
+no_db leaves Postgres idle, so its phases give the load tool the database
+cores too. The fastest result possible on the machine, measured once per run
+(calibrate.py), marks results the tool, not the backend, limited.
 """
 import shutil
 import time
@@ -27,32 +33,44 @@ from .stack import (PROJECT, health_probe, log, needs_seed, read_summary, start,
                     wait_healthy, write_csv, write_timeseries)
 from .stats import Sampler
 
-METHODOLOGY = "v4-quick"
+METHODOLOGY = "v5-quick"
 # Writes last, so the read scenarios see exactly the seeded table.
 ORDER = ["no_db", "db_read", "db_mixed", "db_write"]
 FIRST_WARMUP_S = 20
 WARMUP_S = 10
-PROBE_S = 20
-PROBE_WORKERS = 256
-SUSTAIN_SHARE = 0.8
-SUSTAIN_S = 60
-FALLBACK_SHARES = (0.65, 0.5)
-FALLBACK_S = 30
+PROBE_S = 10
+PROBE_WORKERS = (64, 256)
+SEARCH_START = 0.8
+SEARCH_GROW = 1.15  # until a step fails, each pass grows the rate by this: a fixed rate can beat a closed loop
+SEARCH_DROP = 0.6  # before any pass, a miss drops to this share of the missed rate
+SEARCH_STEP_S = 15
+SEARCH_MAX_STEPS = 7
+SEARCH_PRECISION = 0.04  # stop when pass and fail are this close, as a share of peak
+CONFIRM_S = 30
+CONFIRM_BACKOFFS = (0.95, 0.9, 0.85)  # shares of the best search rate, tried in turn after a miss
+COOLDOWN_S = 5  # idle before a confirm, so a missed step's backlog can't spill into it
+SUSTAIN_SHARE = 0.8  # of what a burst got through, for its recheck
 BURST_FACTOR = 2
 BURST_S = 10
 MIN_RATE = 50
+CEILING_SHARE = 0.9  # within this share of the load tool's ceiling = tool-limited
 
 PARAMS = {
     "first_warmup_seconds": FIRST_WARMUP_S,
     "warmup_seconds": WARMUP_S,
     "probe_seconds": PROBE_S,
-    "probe_workers": PROBE_WORKERS,
-    "sustain_share": SUSTAIN_SHARE,
-    "sustain_seconds": SUSTAIN_S,
-    "fallback_shares": list(FALLBACK_SHARES),
-    "fallback_seconds": FALLBACK_S,
+    "probe_workers": list(PROBE_WORKERS),
+    "search_start_share": SEARCH_START,
+    "search_grow": SEARCH_GROW,
+    "search_step_seconds": SEARCH_STEP_S,
+    "search_max_steps": SEARCH_MAX_STEPS,
+    "search_precision_share": SEARCH_PRECISION,
+    "confirm_seconds": CONFIRM_S,
+    "confirm_backoffs": list(CONFIRM_BACKOFFS),
+    "cooldown_seconds": COOLDOWN_S,
     "burst_factor": BURST_FACTOR,
     "burst_seconds": BURST_S,
+    "ceiling_share": CEILING_SHARE,
     "order": ORDER,
 }
 
@@ -87,34 +105,79 @@ def kept_up(row):
             and row["achieved_rps"] >= slo.SLO_ACHIEVED_RATIO * row["target_rps"])
 
 
-def headline(phases):
+def next_search_rate(peak, best_pass, lowest_fail, tested):
+    """The next search step, or None to stop. best_pass / lowest_fail are the
+    best rate that passed and the lowest that failed so far (None if none)."""
+    if peak <= 0:
+        return None
+    if best_pass is None and lowest_fail is None:
+        rate = round_rate(SEARCH_START * peak)
+    elif best_pass is None:
+        rate = round_rate(SEARCH_DROP * lowest_fail)
+    elif lowest_fail is None:
+        rate = round_rate(SEARCH_GROW * best_pass)
+    else:
+        if lowest_fail - best_pass <= SEARCH_PRECISION * peak:
+            return None
+        rate = round_rate((best_pass + lowest_fail) / 2)
+    if rate in tested or (best_pass is None and lowest_fail is not None and rate >= lowest_fail):
+        return None
+    return rate
+
+
+def headline(phases, ceiling_rps=None):
     """Summary of one scenario's phases (dicts with phase, pass, ...)."""
-    by = {p["phase"]: p for p in phases}
-    probe = by.get("probe")
-    held = [p for p in phases if p["phase"] in ("sustained", "fallback") and p.get("pass")]
-    best = max(held, key=lambda p: p["target_rps"]) if held else None
-    burst = by.get("burst")
-    # The peak is the most answered within the SLO or in the probe: a passing
-    # fixed-rate phase can beat a probe that 256 workers held back.
+    probes = [p for p in phases if p["phase"].startswith("probe")]
+    probe = max(probes, key=lambda p: p["ok_rps"]) if probes else None
+    confirmed = [p for p in phases if p["phase"] == "confirm" and p.get("pass")]
+    searched = [p for p in phases if p["phase"] == "search" and p.get("pass")]
+    best = max(confirmed or searched, key=lambda p: p["target_rps"]) if (confirmed or searched) else None
+    bursts = [p for p in phases if p["phase"] == "burst"]
+    burst = bursts[-1] if bursts else None
+    # The peak is the most answered in a probe or a passing fixed-rate phase:
+    # a fixed rate can beat a closed loop that its workers held back.
     peak = max([probe["ok_rps"] if probe else 0.0]
                + [p["ok_rps"] for p in phases if p.get("pass") and p.get("ok_rps")])
+    fails = [p["target_rps"] for p in phases if p["phase"] == "search" and p.get("pass") is False]
+    above = [f for f in fails if best and f > best["target_rps"]]
+    tool_limited = any(p.get("k6_bound") for p in phases if p["phase"] != "burst" and p["phase"] != "warmup")
+    if ceiling_rps:
+        tool_limited = tool_limited or peak >= CEILING_SHARE * ceiling_rps
     return {
         "peak_rps": peak,
         "probe_p99_ms": probe["p99_ms"] if probe else None,
+        "probe_workers": probe.get("workers") if probe else None,
         "sustained_rps": best["target_rps"] if best else 0,
         "sustained_share": (best["target_rps"] / peak) if best and peak else 0.0,
         "sustained_p99_ms": best["p99_ms"] if best else None,
+        "confirmed": bool(confirmed),
+        "search_steps": sum(1 for p in phases if p["phase"] == "search"),
+        # How far the lowest failed step sat above the headline, as a share
+        # of peak: the headline is within this of the real limit.
+        "precision_share": ((min(above) - best["target_rps"]) / peak) if above and peak else None,
         "burst_rps": burst["target_rps"] if burst else 0,
         "burst_achieved_rps": burst["achieved_rps"] if burst else 0.0,
         "burst_error_rate": burst["error_rate"] if burst else None,
         "burst_p99_ms": burst["p99_ms"] if burst else None,
         "recovery_s": burst.get("recovery_s") if burst else None,
         "restarted": any(p.get("restarted") for p in phases),
-        "loadgen_bound": any(p.get("k6_bound") for p in phases if p["phase"] in ("probe", "sustained")),
+        "loadgen_ceiling_rps": ceiling_rps,
+        "loadgen_bound": tool_limited,
     }
 
 
-def run_variant(stack, item, scenarios, run_dir, digest, k6_cores, on_done=lambda scenario, result: None):
+def loadgen_cores(cpus, scenario):
+    """The load tool's cpuset and core count for a scenario: no_db adds the
+    idle database cores to its own."""
+    if scenario != "no_db" or "db" not in cpus:
+        return cpus["k6"], cpus["k6_cores"]
+    first = int(cpus["db"].split("-")[0])
+    last = int(cpus["k6"].split("-")[-1])
+    return f"{first}-{last}", last - first + 1
+
+
+def run_variant(stack, item, scenarios, run_dir, digest, cpus, ceilings=None,
+                on_done=lambda scenario, result: None):
     """Every given scenario of one variant on one container. Calls
     on_done(scenario, result) as each finishes (result is the dict for that
     scenario's rep-1/meta.json) and returns {scenario: result}."""
@@ -132,9 +195,12 @@ def run_variant(stack, item, scenarios, run_dir, digest, k6_cores, on_done=lambd
     try:
         for i, scenario in enumerate(scenarios):
             rep_dir = run_dir / item.key / scenario / "rep-1"
+            cpuset, cores = loadgen_cores(cpus, scenario)
+            ceiling = (ceilings or {}).get(scenario)
             results[scenario] = measured_on_ac(
-                lambda: run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler,
-                                     FIRST_WARMUP_S if i == 0 else WARMUP_S),
+                lambda: run_scenario(stack, scenario, rep_dir, digest, cores, sampler,
+                                     FIRST_WARMUP_S if i == 0 else WARMUP_S,
+                                     loadgen_cpuset=cpuset, ceiling_rps=ceiling),
                 watch, rep_dir, scenario)
             on_done(scenario, results[scenario])
     finally:
@@ -164,7 +230,8 @@ def measured_on_ac(measure, watch, rep_dir, what, wait=None):
     return result
 
 
-def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s):
+def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s,
+                 loadgen_cpuset=None, ceiling_rps=None):
     rep_dir.mkdir(parents=True, exist_ok=True)
     stack.env["OUT_DIR"] = str(rep_dir)
     stack.write_targets(scenario)
@@ -174,9 +241,9 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s):
     def run(phase, rate, duration_s, workers=0):
         # Fixed-rate phases are named by rate, as deep steps are, so the
         # report finds the summary of the headline step (bytes per request).
-        name = f"vg-{rate:05d}.json" if rate else f"vg-{phase}.json"
+        name = f"vg-{rate:05d}-{phase}.json" if rate else f"vg-{phase}.json"
         begin = time.time()
-        res = stack.load(scenario, rate, duration_s, out_name=name, workers=workers)
+        res = stack.load(scenario, rate, duration_s, out_name=name, workers=workers, cpuset=loadgen_cpuset)
         end = time.time()
         row = phase_row(phase, rate, duration_s, read_summary(rep_dir / name), workers)
         row.update(usage_fields(sampler, begin, end, k6_cores))
@@ -203,52 +270,67 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s):
         if not wait_healthy(stack):
             log("    backend did not come back after a restart")
             return False
-        stack.load(scenario, 0, WARMUP_S, workers=PROBE_WORKERS)
+        stack.load(scenario, 0, WARMUP_S, workers=PROBE_WORKERS[-1], cpuset=loadgen_cpuset)
         return True
 
-    run("warmup", 0, warmup_s, PROBE_WORKERS)
-    probe = run("probe", 0, PROBE_S, PROBE_WORKERS)
+    def hold(phase, rate, duration_s):
+        """A fixed-rate phase; settles after a miss. Returns (row, alive)."""
+        row = run(phase, rate, duration_s)
+        return row, (settle(row) if not row["pass"] else True)
+
+    run("warmup", 0, warmup_s, PROBE_WORKERS[-1])
+    probes = [run(f"probe-{w}", 0, PROBE_S, w) for w in PROBE_WORKERS]
+    peak = max(p["ok_rps"] for p in probes)
     alive = True
-    if probe["ok_rps"] > 0:
-        held = run("sustained", round_rate(SUSTAIN_SHARE * probe["ok_rps"]), SUSTAIN_S)
-        last = held
-        for share in FALLBACK_SHARES:
-            if last["pass"] or not alive:
+    if peak > 0:
+        best_pass, lowest_fail, tested = None, None, set()
+        for _ in range(SEARCH_MAX_STEPS):
+            rate = next_search_rate(peak, best_pass, lowest_fail, tested)
+            if rate is None or not alive:
                 break
-            alive = settle(last)
-            if alive:
-                last = run("fallback", round_rate(share * probe["ok_rps"]), FALLBACK_S)
-        if alive and not last["pass"]:
-            alive = settle(last)
+            tested.add(rate)
+            row, alive = hold("search", rate, SEARCH_STEP_S)
+            if row["pass"]:
+                best_pass = max(best_pass or 0, rate)
+                peak = max(peak, row["ok_rps"])
+            else:
+                lowest_fail = rate if lowest_fail is None else min(lowest_fail, rate)
+        if alive and best_pass:
+            for share in (1.0,) + CONFIRM_BACKOFFS:
+                time.sleep(COOLDOWN_S)
+                row, alive = hold("confirm", round_rate(share * best_pass), CONFIRM_S)
+                if row["pass"] or not alive:
+                    break
         if alive:
-            burst = run("burst", round_rate(BURST_FACTOR * probe["ok_rps"]), BURST_S)
+            burst = run("burst", round_rate(BURST_FACTOR * peak), BURST_S)
             alive = settle(burst)
             log(f"    recovered in {burst['recovery_s']:.1f} s" if not burst["restarted"]
                 else "    restarted after the burst")
-            # A burst at twice the probe's rate that the backend kept up with
-            # means the closed-loop probe understated it (some slow down with
-            # 256 requests in flight but not at a fixed rate), so hold once
-            # more at the usual share of what the burst got through. p99 is
-            # not asked of a 10 s burst: its first seconds include a queue.
+            # A burst at twice the peak that the backend kept up with means
+            # the peak was low (it slows down with many requests in flight but
+            # not at a fixed rate), so confirm once more at the usual share of
+            # what the burst got through. p99 is not asked of a 10 s burst:
+            # its first seconds include a queue.
             if alive and kept_up(burst):
-                log("    the burst kept up, so the probe was low; holding at its rate")
-                recheck = run("sustained", round_rate(SUSTAIN_SHARE * burst["ok_rps"]), SUSTAIN_S)
-                alive = settle(recheck)
+                log("    the burst kept up, so the peak was low; confirming at its rate")
+                time.sleep(COOLDOWN_S)
+                _, alive = hold("confirm", round_rate(SUSTAIN_SHARE * burst["ok_rps"]), CONFIRM_S)
 
     write_csv(rep_dir / "phases.csv", phases)
     # The fixed-rate phases that test the headline, as steps.csv rows, so
     # the report's step view keeps working (the burst is in phases.csv).
-    steps = [p for p in phases if p["phase"] in ("sustained", "fallback")]
+    steps = [p for p in phases if p["phase"] in ("search", "confirm")]
     write_csv(rep_dir / "steps.csv", sorted(steps, key=lambda r: r["target_rps"]))
     write_timeseries(rep_dir / "timeseries.csv", list(sampler.samples), t0)
-    result = {"status": "ok", "image_digest": digest, "quick": headline(phases)}
-    if probe["ok_rps"] <= 0:
+    result = {"status": "ok", "image_digest": digest, "quick": headline(phases, ceiling_rps)}
+    if peak <= 0:
         result = {"status": "error", "error": "no successful replies in the capacity probe", "image_digest": digest}
     elif not alive:
         result["status"] = "error"
         result["error"] = "backend did not come back after a restart"
     h = result.get("quick")
     if h:
-        log(f"    {scenario}: peak {h['peak_rps']:.0f}, sustained {h['sustained_rps']}, "
-            f"burst err {h['burst_error_rate'] or 0:.2%}")
+        log(f"    {scenario}: peak {h['peak_rps']:.0f}, sustained {h['sustained_rps']}"
+            f"{'' if h['confirmed'] else ' (unconfirmed)'}, burst err {h['burst_error_rate'] or 0:.2%}"
+            + (", at the load tool's limit" if h["loadgen_bound"] else ""))
     return result

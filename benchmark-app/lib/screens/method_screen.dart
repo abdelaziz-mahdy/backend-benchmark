@@ -548,10 +548,12 @@ class _MethodScreenState extends State<MethodScreen> {
           Point(
             'Search for the limit:',
             'steady steps of ${_param(run, 'search_step_seconds', 15)} '
-                'seconds, each at one rate. A step holds when 99 of every '
-                '100 replies come back within ${msText(slo.p99Ms)}, '
-                '${errorPhrase(run)}, and it answers at least '
-                '${_pct(slo.servedRatio)} of what was sent.',
+                'seconds, each at one rate, starting at '
+                '${_pct(_param(run, 'search_start_share', 0.8).toDouble())} '
+                'of the peak. A step holds when 99 of every 100 replies come '
+                'back within ${msText(slo.p99Ms)}, ${errorPhrase(run)}, and '
+                'it answers at least ${_pct(slo.servedRatio)} of what was '
+                'sent.${_growText(run)}',
           ),
           Point(
             'Narrow it down:',
@@ -559,11 +561,7 @@ class _MethodScreenState extends State<MethodScreen> {
                 'and the lowest that did not, until the two are within '
                 '$precision of the peak.',
           ),
-          Point(
-            'Confirm it:',
-            '${_param(run, 'confirm_seconds', 30)} seconds at the best '
-                'rate. That rate is the result.',
-          ),
+          Point('Confirm it:', _confirmText(run)),
           Point(
             'Burst:',
             '${whole(burst)} times the peak for '
@@ -573,11 +571,36 @@ class _MethodScreenState extends State<MethodScreen> {
           ),
         ]),
         const SizedBox(height: 14),
-        const Points([
-          Point('One try', 'per test, so a full run takes an hour, not a day.'),
-        ]),
+        const Points([Point('One try', 'per test, about three minutes each.')]),
       ],
     );
+  }
+
+  /// v5: " While steps hold, each next one is 15% higher." Runs from before
+  /// the search grew have no `search_grow`, so they get no sentence.
+  String _growText(RunSummary run) {
+    final grow = run.params['search_grow'];
+    if (grow is! num) return '';
+    return ' While steps hold, each next one is ${_pct(((grow - 1) * 100).round() / 100)} higher.';
+  }
+
+  /// v5: the confirm hold, with its back-off rates when the run has them.
+  String _confirmText(RunSummary run) {
+    final seconds = _param(run, 'confirm_seconds', 30);
+    final backoffs = [
+      for (final x in (run.params['confirm_backoffs'] as List? ?? const []))
+        if (x is num) _pct(x.toDouble()),
+    ];
+    if (backoffs.isEmpty) {
+      return '$seconds seconds at the best rate. That rate is the result.';
+    }
+    final list = backoffs.length == 1
+        ? backoffs.first
+        : '${backoffs.sublist(0, backoffs.length - 1).join(', ')} and '
+              '${backoffs.last}';
+    return 'after a short pause, $seconds seconds at the best rate. If it '
+        'does not hold, again at $list of it until one does. The highest '
+        'that holds is the result.';
   }
 
   Widget _quickLoad(RunSummary run) {
