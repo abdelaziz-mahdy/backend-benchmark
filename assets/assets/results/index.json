@@ -55,44 +55,44 @@
     "zig-http-zig"
    ],
    "names": {
-    "c_sharp-aspnet-mvc": "asp.net core mvc",
-    "c_sharp-dot-net": "asp.net core",
-    "cpp-drogon": "cpp drogon",
-    "dart-dart-frog": "dart frog",
-    "dart-relic-io": "relic (io)",
-    "dart-relic-native": "relic (native)",
-    "dart-server-pod": "serverpod",
-    "dart-server-pod-relic-native-2.0.1": "serverpod (relic native)",
-    "elixir-phoenix": "phoenix",
-    "elixir-plug-bandit": "plug bandit",
-    "go-gin": "go gin",
-    "go-mux": "go mux",
-    "java-foam3-embedded": "foam3 (embedded)",
-    "java-foam3-embedded-gzip": "foam3 (embedded-gzip)",
-    "java-foam3-postgres": "foam3 (postgres)",
-    "java-javalin": "javalin",
-    "java-quarkus": "quarkus",
-    "java-spring-boot": "spring boot",
-    "javascript-express-bun": "express (bun)",
-    "javascript-express-node": "express (node)",
-    "javascript-fastify-node": "fastify (node)",
-    "javascript-hono-bun": "hono (bun)",
-    "javascript-nestjs": "nestjs",
-    "kotlin-ktor": "ktor",
-    "php-laravel": "laravel",
-    "php-slim": "slim",
-    "python-django-async": "django (async)",
-    "python-django-sync": "django (sync)",
-    "python-fast-api": "fastapi",
-    "python-litestar": "litestar",
-    "ruby-rails": "rails",
-    "ruby-roda": "roda",
-    "rust-actix-web": "rust actix-web",
-    "rust-axum": "rust axum",
-    "rust-loco": "rust loco",
-    "swift-hummingbird": "swift hummingbird",
-    "swift-vapor": "swift vapor",
-    "zig-http-zig": "zig http.zig"
+    "c_sharp-aspnet-mvc": "ASP.NET Core MVC",
+    "c_sharp-dot-net": "ASP.NET Core",
+    "cpp-drogon": "Drogon",
+    "dart-dart-frog": "Dart Frog",
+    "dart-relic-io": "Relic",
+    "dart-relic-native": "Relic",
+    "dart-server-pod": "Serverpod",
+    "dart-server-pod-relic-native-2.0.1": "Serverpod",
+    "elixir-phoenix": "Phoenix",
+    "elixir-plug-bandit": "Plug + Bandit",
+    "go-gin": "Gin",
+    "go-mux": "gorilla/mux",
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-embedded-gzip": "FOAM3",
+    "java-foam3-postgres": "FOAM3",
+    "java-javalin": "Javalin",
+    "java-quarkus": "Quarkus",
+    "java-spring-boot": "Spring Boot",
+    "javascript-express-bun": "Express (Bun)",
+    "javascript-express-node": "Express (Node)",
+    "javascript-fastify-node": "Fastify (Node)",
+    "javascript-hono-bun": "Hono (Bun)",
+    "javascript-nestjs": "NestJS",
+    "kotlin-ktor": "Ktor",
+    "php-laravel": "Laravel",
+    "php-slim": "Slim",
+    "python-django-async": "Django (async)",
+    "python-django-sync": "Django (sync)",
+    "python-fast-api": "FastAPI",
+    "python-litestar": "Litestar",
+    "ruby-rails": "Rails",
+    "ruby-roda": "Roda",
+    "rust-actix-web": "Actix Web",
+    "rust-axum": "axum",
+    "rust-loco": "Loco",
+    "swift-hummingbird": "Hummingbird",
+    "swift-vapor": "Vapor",
+    "zig-http-zig": "http.zig"
    },
    "versions": {
     "c_sharp-aspnet-mvc": "10.0",
@@ -1942,23 +1942,23 @@
     "zig-http-zig"
    ],
    "names": {
-    "c_sharp-dot-net": "asp.net core",
-    "dart-relic-io": "relic (io)",
-    "dart-relic-native": "relic (native)",
-    "dart-server-pod": "serverpod",
-    "dart-server-pod-relic-native-2.0.1": "serverpod (relic native)",
-    "go-mux": "go mux",
-    "java-foam3-embedded": "foam3 (embedded)",
-    "java-foam3-embedded-gzip": "foam3 (embedded-gzip)",
-    "java-foam3-postgres": "foam3 (postgres)",
-    "java-spring-boot": "spring boot",
-    "javascript-express-bun": "express (bun)",
-    "javascript-express-node": "express (node)",
-    "python-django-async": "django (async)",
-    "python-django-sync": "django (sync)",
-    "python-fast-api": "fastapi",
-    "rust-actix-web": "rust actix-web",
-    "zig-http-zig": "zig http.zig"
+    "c_sharp-dot-net": "ASP.NET Core",
+    "dart-relic-io": "Relic",
+    "dart-relic-native": "Relic",
+    "dart-server-pod": "Serverpod",
+    "dart-server-pod-relic-native-2.0.1": "Serverpod",
+    "go-mux": "gorilla/mux",
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-embedded-gzip": "FOAM3",
+    "java-foam3-postgres": "FOAM3",
+    "java-spring-boot": "Spring Boot",
+    "javascript-express-bun": "Express (Bun)",
+    "javascript-express-node": "Express (Node)",
+    "python-django-async": "Django (async)",
+    "python-django-sync": "Django (sync)",
+    "python-fast-api": "FastAPI",
+    "rust-actix-web": "Actix Web",
+    "zig-http-zig": "http.zig"
    },
    "versions": {
     "c_sharp-dot-net": "10.0",
@@ -2815,20 +2815,20 @@
     "rust-actix-web"
    ],
    "names": {
-    "c_sharp-dot-net": "asp.net core",
-    "dart-relic-io": "relic (io)",
-    "dart-relic-native": "relic (native)",
-    "dart-server-pod": "serverpod",
-    "go-mux": "go mux",
-    "java-foam3-embedded": "foam3 (embedded)",
-    "java-foam3-postgres": "foam3 (postgres)",
-    "java-spring-boot": "spring boot",
-    "javascript-express-bun": "express (bun)",
-    "javascript-express-node": "express (node)",
-    "python-django-async": "django (async)",
-    "python-django-sync": "django (sync)",
-    "python-fast-api": "fastapi",
-    "rust-actix-web": "rust actix-web"
+    "c_sharp-dot-net": "ASP.NET Core",
+    "dart-relic-io": "Relic",
+    "dart-relic-native": "Relic",
+    "dart-server-pod": "Serverpod",
+    "go-mux": "gorilla/mux",
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-postgres": "FOAM3",
+    "java-spring-boot": "Spring Boot",
+    "javascript-express-bun": "Express (Bun)",
+    "javascript-express-node": "Express (Node)",
+    "python-django-async": "Django (async)",
+    "python-django-sync": "Django (sync)",
+    "python-fast-api": "FastAPI",
+    "rust-actix-web": "Actix Web"
    },
    "versions": {
     "c_sharp-dot-net": "10.0",
@@ -3547,18 +3547,18 @@
     "rust-actix-web"
    ],
    "names": {
-    "c_sharp-dot-net": "asp.net core",
-    "dart-server-pod": "serverpod",
-    "go-mux": "go mux",
-    "java-foam3-embedded": "foam3 (embedded)",
-    "java-foam3-postgres": "foam3 (postgres)",
-    "java-spring-boot": "spring boot",
-    "javascript-express-bun": "express (bun)",
-    "javascript-express-node": "express (node)",
-    "python-django-async": "django (async)",
-    "python-django-sync": "django (sync)",
-    "python-fast-api": "fastapi",
-    "rust-actix-web": "rust actix-web"
+    "c_sharp-dot-net": "ASP.NET Core",
+    "dart-server-pod": "Serverpod",
+    "go-mux": "gorilla/mux",
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-postgres": "FOAM3",
+    "java-spring-boot": "Spring Boot",
+    "javascript-express-bun": "Express (Bun)",
+    "javascript-express-node": "Express (Node)",
+    "python-django-async": "Django (async)",
+    "python-django-sync": "Django (sync)",
+    "python-fast-api": "FastAPI",
+    "rust-actix-web": "Actix Web"
    },
    "versions": {
     "c_sharp-dot-net": "10.0",
@@ -4201,44 +4201,44 @@
     "zig-http-zig"
    ],
    "names": {
-    "c_sharp-aspnet-mvc": "asp.net core mvc",
-    "c_sharp-dot-net": "asp.net core",
-    "cpp-drogon": "cpp drogon",
-    "dart-dart-frog": "dart frog",
-    "dart-relic-io": "relic (io)",
-    "dart-relic-native": "relic (native)",
-    "dart-server-pod": "serverpod",
-    "dart-server-pod-relic-native-2.0.1": "serverpod (relic native)",
-    "elixir-phoenix": "phoenix",
-    "elixir-plug-bandit": "plug bandit",
-    "go-gin": "go gin",
-    "go-mux": "go mux",
-    "java-foam3-embedded": "foam3 (embedded)",
-    "java-foam3-embedded-gzip": "foam3 (embedded-gzip)",
-    "java-foam3-postgres": "foam3 (postgres)",
-    "java-javalin": "javalin",
-    "java-quarkus": "quarkus",
-    "java-spring-boot": "spring boot",
-    "javascript-express-bun": "express (bun)",
-    "javascript-express-node": "express (node)",
-    "javascript-fastify-node": "fastify (node)",
-    "javascript-hono-bun": "hono (bun)",
-    "javascript-nestjs": "nestjs",
-    "kotlin-ktor": "ktor",
-    "php-laravel": "laravel",
-    "php-slim": "slim",
-    "python-django-async": "django (async)",
-    "python-django-sync": "django (sync)",
-    "python-fast-api": "fastapi",
-    "python-litestar": "litestar",
-    "ruby-rails": "rails",
-    "ruby-roda": "roda",
-    "rust-actix-web": "rust actix-web",
-    "rust-axum": "rust axum",
-    "rust-loco": "rust loco",
-    "swift-hummingbird": "swift hummingbird",
-    "swift-vapor": "swift vapor",
-    "zig-http-zig": "zig http.zig"
+    "c_sharp-aspnet-mvc": "ASP.NET Core MVC",
+    "c_sharp-dot-net": "ASP.NET Core",
+    "cpp-drogon": "Drogon",
+    "dart-dart-frog": "Dart Frog",
+    "dart-relic-io": "Relic",
+    "dart-relic-native": "Relic",
+    "dart-server-pod": "Serverpod",
+    "dart-server-pod-relic-native-2.0.1": "Serverpod",
+    "elixir-phoenix": "Phoenix",
+    "elixir-plug-bandit": "Plug + Bandit",
+    "go-gin": "Gin",
+    "go-mux": "gorilla/mux",
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-embedded-gzip": "FOAM3",
+    "java-foam3-postgres": "FOAM3",
+    "java-javalin": "Javalin",
+    "java-quarkus": "Quarkus",
+    "java-spring-boot": "Spring Boot",
+    "javascript-express-bun": "Express (Bun)",
+    "javascript-express-node": "Express (Node)",
+    "javascript-fastify-node": "Fastify (Node)",
+    "javascript-hono-bun": "Hono (Bun)",
+    "javascript-nestjs": "NestJS",
+    "kotlin-ktor": "Ktor",
+    "php-laravel": "Laravel",
+    "php-slim": "Slim",
+    "python-django-async": "Django (async)",
+    "python-django-sync": "Django (sync)",
+    "python-fast-api": "FastAPI",
+    "python-litestar": "Litestar",
+    "ruby-rails": "Rails",
+    "ruby-roda": "Roda",
+    "rust-actix-web": "Actix Web",
+    "rust-axum": "axum",
+    "rust-loco": "Loco",
+    "swift-hummingbird": "Hummingbird",
+    "swift-vapor": "Vapor",
+    "zig-http-zig": "http.zig"
    },
    "versions": {
     "c_sharp-aspnet-mvc": "10.0",
@@ -6071,8 +6071,8 @@
     "dart-relic-native"
    ],
    "names": {
-    "dart-relic-io": "relic (io)",
-    "dart-relic-native": "relic (native)"
+    "dart-relic-io": "Relic",
+    "dart-relic-native": "Relic"
    },
    "versions": {
     "dart-relic-io": "2.0.1",
@@ -6208,15 +6208,15 @@
     "zig-http-zig"
    ],
    "names": {
-    "dart-server-pod": "serverpod",
-    "dart-server-pod-relic-2.0.1": "serverpod (relic-2.0.1)",
-    "dart-server-pod-relic-native-2.0.1": "serverpod (relic native)",
-    "dart-server-pod-v4.0.3": "serverpod 4.0.3",
-    "dart-server-pod-v4.1.1": "serverpod 4.1.1",
-    "java-foam3-embedded": "foam3 (embedded)",
-    "java-foam3-embedded-gzip": "foam3 (embedded-gzip)",
-    "java-foam3-postgres": "foam3 (postgres)",
-    "zig-http-zig": "zig http.zig"
+    "dart-server-pod": "Serverpod",
+    "dart-server-pod-relic-2.0.1": "serverpod",
+    "dart-server-pod-relic-native-2.0.1": "Serverpod",
+    "dart-server-pod-v4.0.3": "Serverpod 4.0.3",
+    "dart-server-pod-v4.1.1": "Serverpod 4.1.1",
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-embedded-gzip": "FOAM3",
+    "java-foam3-postgres": "FOAM3",
+    "zig-http-zig": "http.zig"
    },
    "versions": {
     "dart-server-pod": "4.1.2",
@@ -6679,27 +6679,27 @@
     "rust-actix-web"
    ],
    "names": {
-    "c_sharp-dot-net": "asp.net core",
-    "dart-relic-io": "relic (io)",
-    "dart-relic-io-v1.2.0": "relic 1.2.0 (io)",
-    "dart-relic-native": "relic (native)",
-    "dart-relic-native-fixed": "relic (native-fixed)",
-    "dart-server-pod": "serverpod",
-    "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
-    "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
-    "dart-server-pod-relic-native-fixed-2.0.0": "serverpod (relic-native-fixed-2.0.0)",
-    "dart-server-pod-v4.0.3": "serverpod 4.0.3",
-    "go-mux": "go mux",
-    "java-foam3-embedded": "foam3 (embedded)",
-    "java-foam3-embedded-gzip": "foam3 (embedded-gzip)",
-    "java-foam3-postgres": "foam3 (postgres)",
-    "java-spring-boot": "spring boot",
-    "javascript-express-bun": "express (bun)",
-    "javascript-express-node": "express (node)",
-    "python-django-async": "django (async)",
-    "python-django-sync": "django (sync)",
-    "python-fast-api": "fastapi",
-    "rust-actix-web": "rust actix-web"
+    "c_sharp-dot-net": "ASP.NET Core",
+    "dart-relic-io": "Relic",
+    "dart-relic-io-v1.2.0": "Relic 1.2.0",
+    "dart-relic-native": "Relic",
+    "dart-relic-native-fixed": "relic",
+    "dart-server-pod": "Serverpod",
+    "dart-server-pod-relic-2.0.0": "serverpod",
+    "dart-server-pod-relic-native-2.0.0": "serverpod",
+    "dart-server-pod-relic-native-fixed-2.0.0": "serverpod",
+    "dart-server-pod-v4.0.3": "Serverpod 4.0.3",
+    "go-mux": "gorilla/mux",
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-embedded-gzip": "FOAM3",
+    "java-foam3-postgres": "FOAM3",
+    "java-spring-boot": "Spring Boot",
+    "javascript-express-bun": "Express (Bun)",
+    "javascript-express-node": "Express (Node)",
+    "python-django-async": "Django (async)",
+    "python-django-sync": "Django (sync)",
+    "python-fast-api": "FastAPI",
+    "rust-actix-web": "Actix Web"
    },
    "versions": {
     "c_sharp-dot-net": "10.0",
@@ -7731,14 +7731,14 @@
     "java-spring-boot"
    ],
    "names": {
-    "c_sharp-dot-net": "asp.net core",
-    "dart-relic-io-v1.2.0": "relic 1.2.0 (io)",
-    "dart-relic-native-fixed": "relic (native-fixed)",
-    "go-mux": "go mux",
-    "java-foam3-embedded": "foam3 (embedded)",
-    "java-foam3-embedded-gzip": "foam3 (embedded-gzip)",
-    "java-foam3-postgres": "foam3 (postgres)",
-    "java-spring-boot": "spring boot"
+    "c_sharp-dot-net": "ASP.NET Core",
+    "dart-relic-io-v1.2.0": "Relic 1.2.0",
+    "dart-relic-native-fixed": "relic",
+    "go-mux": "gorilla/mux",
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-embedded-gzip": "FOAM3",
+    "java-foam3-postgres": "FOAM3",
+    "java-spring-boot": "Spring Boot"
    },
    "versions": {
     "c_sharp-dot-net": "10.0",
@@ -7938,10 +7938,10 @@
     "dart-server-pod-relic-native-fixed-2.0.0"
    ],
    "names": {
-    "dart-relic-native": "relic (native)",
-    "dart-relic-native-fixed": "relic (native-fixed)",
-    "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
-    "dart-server-pod-relic-native-fixed-2.0.0": "serverpod (relic-native-fixed-2.0.0)"
+    "dart-relic-native": "Relic",
+    "dart-relic-native-fixed": "relic",
+    "dart-server-pod-relic-2.0.0": "serverpod",
+    "dart-server-pod-relic-native-fixed-2.0.0": "serverpod"
    },
    "versions": {
     "dart-relic-native": "2.0.0",
@@ -8164,7 +8164,7 @@
     "rust-actix-web"
    ],
    "names": {
-    "rust-actix-web": "rust actix-web"
+    "rust-actix-web": "Actix Web"
    },
    "versions": {
     "rust-actix-web": "4.15.0"
@@ -8265,27 +8265,27 @@
     "rust-actix-web"
    ],
    "names": {
-    "c_sharp-dot-net": "asp.net core",
-    "dart-relic-io": "relic (io)",
-    "dart-relic-io-v1.2.0": "relic 1.2.0 (io)",
-    "dart-relic-native": "relic (native)",
-    "dart-relic-native-fixed": "relic (native-fixed)",
-    "dart-server-pod": "serverpod",
-    "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
-    "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
-    "dart-server-pod-relic-native-fixed-2.0.0": "serverpod (relic-native-fixed-2.0.0)",
-    "dart-server-pod-v4.0.3": "serverpod 4.0.3",
-    "go-mux": "go mux",
-    "java-foam3-embedded": "foam3 (embedded)",
-    "java-foam3-embedded-gzip": "foam3 (embedded-gzip)",
-    "java-foam3-postgres": "foam3 (postgres)",
-    "java-spring-boot": "spring boot",
-    "javascript-express-bun": "express (bun)",
-    "javascript-express-node": "express (node)",
-    "python-django-async": "django (async)",
-    "python-django-sync": "django (sync)",
-    "python-fast-api": "fastapi",
-    "rust-actix-web": "rust actix-web"
+    "c_sharp-dot-net": "ASP.NET Core",
+    "dart-relic-io": "Relic",
+    "dart-relic-io-v1.2.0": "Relic 1.2.0",
+    "dart-relic-native": "Relic",
+    "dart-relic-native-fixed": "relic",
+    "dart-server-pod": "Serverpod",
+    "dart-server-pod-relic-2.0.0": "serverpod",
+    "dart-server-pod-relic-native-2.0.0": "serverpod",
+    "dart-server-pod-relic-native-fixed-2.0.0": "serverpod",
+    "dart-server-pod-v4.0.3": "Serverpod 4.0.3",
+    "go-mux": "gorilla/mux",
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-embedded-gzip": "FOAM3",
+    "java-foam3-postgres": "FOAM3",
+    "java-spring-boot": "Spring Boot",
+    "javascript-express-bun": "Express (Bun)",
+    "javascript-express-node": "Express (Node)",
+    "python-django-async": "Django (async)",
+    "python-django-sync": "Django (sync)",
+    "python-fast-api": "FastAPI",
+    "rust-actix-web": "Actix Web"
    },
    "versions": {
     "c_sharp-dot-net": "10.0",
@@ -9310,8 +9310,8 @@
     "dart-server-pod-relic-native-fixed-2.0.0"
    ],
    "names": {
-    "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
-    "dart-server-pod-relic-native-fixed-2.0.0": "serverpod (relic-native-fixed-2.0.0)"
+    "dart-server-pod-relic-native-2.0.0": "serverpod",
+    "dart-server-pod-relic-native-fixed-2.0.0": "serverpod"
    },
    "versions": {
     "dart-server-pod-relic-native-2.0.0": "4.1.1",
@@ -9442,10 +9442,10 @@
     "dart-server-pod-relic-native-fixed-2.0.0"
    ],
    "names": {
-    "dart-relic-native-fixed": "relic (native-fixed)",
-    "dart-server-pod-relic-2.0.0": "serverpod (relic-2.0.0)",
-    "dart-server-pod-relic-native-2.0.0": "serverpod (relic-native-2.0.0)",
-    "dart-server-pod-relic-native-fixed-2.0.0": "serverpod (relic-native-fixed-2.0.0)"
+    "dart-relic-native-fixed": "relic",
+    "dart-server-pod-relic-2.0.0": "serverpod",
+    "dart-server-pod-relic-native-2.0.0": "serverpod",
+    "dart-server-pod-relic-native-fixed-2.0.0": "serverpod"
    },
    "versions": {
     "dart-relic-native-fixed": "2.0.0",
@@ -9669,7 +9669,7 @@
     "dart-relic-native"
    ],
    "names": {
-    "dart-relic-native": "relic (native)"
+    "dart-relic-native": "Relic"
    },
    "versions": {
     "dart-relic-native": "2.0.0"
@@ -9751,8 +9751,8 @@
     "dart-relic-io-v1.2.0"
    ],
    "names": {
-    "dart-relic-io": "relic (io)",
-    "dart-relic-io-v1.2.0": "relic 1.2.0 (io)"
+    "dart-relic-io": "Relic",
+    "dart-relic-io-v1.2.0": "Relic 1.2.0"
    },
    "versions": {
     "dart-relic-io": "2.0.0",
@@ -9881,7 +9881,7 @@
     "dart-relic-io-v1.2.0"
    ],
    "names": {
-    "dart-relic-io-v1.2.0": "relic 1.2.0 (io)"
+    "dart-relic-io-v1.2.0": "Relic 1.2.0"
    },
    "versions": {
     "dart-relic-io-v1.2.0": "1.2.0"
@@ -9963,8 +9963,8 @@
     "java-foam3-postgres"
    ],
    "names": {
-    "java-foam3-embedded": "foam3 (embedded)",
-    "java-foam3-postgres": "foam3 (postgres)"
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-postgres": "FOAM3"
    },
    "versions": {},
    "scenarios": [
@@ -10097,16 +10097,16 @@
     "rust-actix-web"
    ],
    "names": {
-    "c_sharp-dot-net": "asp.net core",
-    "dart-server-pod": "serverpod",
-    "go-mux": "go mux",
-    "java-spring-boot": "spring boot",
-    "javascript-express-bun": "express (bun)",
-    "javascript-express-node": "express (node)",
-    "python-django-async": "django (async)",
-    "python-django-sync": "django (sync)",
-    "python-fast-api": "fastapi",
-    "rust-actix-web": "rust actix-web"
+    "c_sharp-dot-net": "ASP.NET Core",
+    "dart-server-pod": "Serverpod",
+    "go-mux": "gorilla/mux",
+    "java-spring-boot": "Spring Boot",
+    "javascript-express-bun": "Express (Bun)",
+    "javascript-express-node": "Express (Node)",
+    "python-django-async": "Django (async)",
+    "python-django-sync": "Django (sync)",
+    "python-fast-api": "FastAPI",
+    "rust-actix-web": "Actix Web"
    },
    "versions": {
     "c_sharp-dot-net": "10.0",
@@ -10628,18 +10628,18 @@
     "rust-actix-web"
    ],
    "names": {
-    "c_sharp-dot-net": "asp.net core",
-    "dart-server-pod": "serverpod",
-    "go-mux": "go mux",
-    "java-foam3-embedded": "foam3 (embedded)",
-    "java-foam3-postgres": "foam3 (postgres)",
-    "java-spring-boot": "spring boot",
-    "javascript-express-bun": "express (bun)",
-    "javascript-express-node": "express (node)",
-    "python-django-async": "django (async)",
-    "python-django-sync": "django (sync)",
-    "python-fast-api": "fastapi",
-    "rust-actix-web": "rust actix-web"
+    "c_sharp-dot-net": "ASP.NET Core",
+    "dart-server-pod": "Serverpod",
+    "go-mux": "gorilla/mux",
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-postgres": "FOAM3",
+    "java-spring-boot": "Spring Boot",
+    "javascript-express-bun": "Express (Bun)",
+    "javascript-express-node": "Express (Node)",
+    "python-django-async": "Django (async)",
+    "python-django-sync": "Django (sync)",
+    "python-fast-api": "FastAPI",
+    "rust-actix-web": "Actix Web"
    },
    "versions": {
     "c_sharp-dot-net": "10.0",
@@ -11243,8 +11243,8 @@
     "java-foam3-postgres"
    ],
    "names": {
-    "java-foam3-embedded": "foam3 (embedded)",
-    "java-foam3-postgres": "foam3 (postgres)"
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-postgres": "FOAM3"
    },
    "versions": {},
    "scenarios": [
