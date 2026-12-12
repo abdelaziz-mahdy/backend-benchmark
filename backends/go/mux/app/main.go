@@ -119,6 +119,8 @@ func main() {
 		writeJSON(w, http.StatusOK, n)
 	}).Methods("GET")
 
+	registerApp(r, db)
+
 	log.Println("Server running on port 8000")
 	log.Fatal(http.ListenAndServe(":8000", r))
 }
