@@ -4,6 +4,8 @@ framework: slim
 kind: web_server
 version: "4.16.1"
 runtime: php 8.5 (FrankenPHP 1.14)
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -22,10 +24,10 @@ features:
     note: "Slim's routing and error middleware run on every request"
   validation:
     status: none
-    note: "fields checked by hand in the handler"
+    note: "fields checked by hand in the handler (app_mix's feed limit and post title and body lengths too)"
   serialization:
     status: none
-    note: "json_encode written to the PSR-7 body"
+    note: "json_encode written to the PSR-7 body; app_mix timestamps turned into ISO 8601 by hand"
   orm:
     status: none
     note: "hand-written SQL through PDO"
@@ -35,7 +37,10 @@ features:
   dependency_injection:
     status: none
     note: "Slim 4 accepts any PSR-11 container, such as PHP-DI; none is set here"
-  authentication: none
+  authentication:
+    status: used
+    note: "app_mix only: a PSR-15 middleware on the app_mix route group checks the HS256 JWT with firebase/php-jwt (Slim ships no auth); the notes routes have no middleware"
+    source: "https://github.com/firebase/php-jwt"
   permissions: none
   sessions: none
   admin_ui: none
