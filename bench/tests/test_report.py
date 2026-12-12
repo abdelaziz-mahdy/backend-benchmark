@@ -75,6 +75,29 @@ def test_check_flags_bad_runs(tmp_path):
     assert "steps.csv is empty" in text
 
 
+def test_quick_run_reports_its_phases_in_time_order(tmp_path):
+    run = make_run(tmp_path, "2026-12-11_m_c_0003", {"go-mux": {"name": "go mux", "scenarios": {"no_db": {"status": "ok"}}}})
+    rep = run / "go-mux" / "no_db" / "rep-1"
+    make_rep(rep, [(800, True)])
+    quick = {"peak_rps": 1000, "sustained_rps": 800, "burst_rps": 2000, "burst_achieved_rps": 900,
+             "burst_error_rate": 0.0, "recovery_s": 2.0, "loadgen_bound": False}
+    (rep / "meta.json").write_text(json.dumps({"status": "ok", "quick": quick}))
+    header = ["phase", "workers", "target_rps", "achieved_rps", "error_rate", "p99_ms", "k6_bound", "start_s",
+              "end_s", "recovery_s", "restarted", "pass"]
+    with (rep / "phases.csv").open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerow(["probe", 256, 0, 1000, 0.0, 9, False, 10, 30, 0, False, ""])
+        w.writerow(["sustained", 0, 800, 800, 0.0, 12, False, 30, 90, 0, False, True])
+        w.writerow(["burst", 0, 2000, 900, 0.0, 900, False, 90, 100, 2.0, False, False])
+    s = report.build_run(run, report.Problems())
+    sc = s["backends"][0]["scenarios"]["no_db"]
+    assert sc["quick"]["peak_rps"] == 1000
+    assert [p["phase"] for p in sc["phases"]] == ["probe", "sustained", "burst"]
+    assert sc["phases"][1]["pass"] is True
+    assert sc["phases"][0]["start_s"] == 10 and sc["phases"][2]["end_s"] == 100
+
+
 def test_clean_nan():
     assert report.clean({"a": [float("nan"), 1.0], "b": float("inf")}) == {"a": [None, 1.0], "b": None}
 
