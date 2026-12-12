@@ -10122,15 +10122,15 @@ else if(B.d.cR(s,"-quick")){s=b.ghs()?"confirm_seconds":"sustain_seconds"
 r=b.x.h(0,s)
 if(typeof r=="number")s=A.bv(r)
 else s=b.ghs()?"30":"60"
-s="Requests a second it held for "+s+" seconds while 99 of every 100 replies came back "+A.n3(b)+" and "+A.p1(b)+"."}else s="The busiest rate it kept up with while 99 of every 100 replies came back "+A.n3(b)+" and "+A.p1(b)+"."
+s="How much traffic it handles and stays fast. It held this many requests a second for "+s+" seconds: 99 of every 100 replies came back "+A.n3(b)+", and "+A.p1(b)+"."}else s="How much traffic it handles and stays fast: the busiest rate where 99 of every 100 replies came back "+A.n3(b)+", and "+A.p1(b)+"."
 break
-case 1:if(b.ghs())s="The most requests a second it answered in the better of two tries, with "+A.bhe(b)+" requests at once sent as fast as it replied, however slow the replies got."
-else s=B.d.cR(b.e,"-quick")?"The most requests a second it answered with 256 clients sending as fast as it replied, however slow the replies got.":"The most replies a second it gave at any step, however slow they were."
+case 1:if(b.ghs())s="Its top speed, even if replies got slow: the most requests a second it answered with "+A.bhe(b)+" requests sent at once."
+else s=B.d.cR(b.e,"-quick")?"Its top speed, even if replies got slow: the most requests a second it answered with 256 requests sent at once.":"Its top speed, even if replies got slow: the most replies a second it gave at any step."
 break
 case 2:s=b.x
-s="Requests a second that got through while we sent twice its peak for "+(typeof s.h(0,q)=="number"?A.bv(A.cL(s.h(0,q))):"10")+" seconds. Red: the share that failed."
+s="How it copes with a sudden rush. We sent twice its peak for "+(typeof s.h(0,q)=="number"?A.bv(A.cL(s.h(0,q))):"10")+" seconds; this many requests a second got through. Red: the share that failed."
 break
-case 3:s="Seconds after the burst until it answered normally again."
+case 3:s="How fast it bounced back: seconds after the rush until replies were normal again."
 break
 default:s=A.b2h(a,b)
 break}return s},
