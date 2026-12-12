@@ -8,4 +8,9 @@ Rails.application.routes.draw do
   get "notes/", to: "notes#index"
   post "notes/", to: "notes#create"
   get "notes/:id", to: "notes#show", constraints: { id: /\d+/ }
+
+  # app_mix, behind a JWT check (AppMixController)
+  get "feed/", to: "app_mix#feed"
+  get "posts/:id", to: "app_mix#show", constraints: { id: /\d+/ }
+  post "posts/", to: "app_mix#create"
 end
