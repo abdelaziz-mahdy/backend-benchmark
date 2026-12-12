@@ -95,6 +95,7 @@ def test_quick_run_reports_its_phases_in_time_order(tmp_path):
     assert sc["quick"]["peak_rps"] == 1000
     assert [p["phase"] for p in sc["phases"]] == ["probe", "sustained", "burst"]
     assert sc["phases"][1]["pass"] is True
+    assert sc["phases"][0]["workers"] == 256
     assert sc["phases"][0]["start_s"] == 10 and sc["phases"][2]["end_s"] == 100
 
 

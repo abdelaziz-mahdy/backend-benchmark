@@ -58,6 +58,7 @@ STEP_FIELDS = [
 # dashboard can chart them and mark them on the time axis.
 PHASE_FIELDS = [
     "phase",
+    "workers",
     "target_rps",
     "achieved_rps",
     "error_rate",

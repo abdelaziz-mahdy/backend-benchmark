@@ -89,7 +89,11 @@ String rankHelp(Measure m, RunSummary run) => switch (m) {
         : 'The busiest rate it kept up with while 99 of every 100 replies '
               'came back ${sloPhrase(run)} and ${errorPhrase(run)}.',
   Measure.peak =>
-    run.isQuick
+    run.searchesLimit
+        ? 'The most requests a second it answered in the better of two tries, '
+              'with ${_probeWorkers(run)} requests at once sent as fast as it '
+              'replied, however slow the replies got.'
+        : run.isQuick
         ? 'The most requests a second it answered with 256 clients sending '
               'as fast as it replied, however slow the replies got.'
         : 'The most replies a second it gave at any step, however slow they '
@@ -102,9 +106,21 @@ String rankHelp(Measure m, RunSummary run) => switch (m) {
   _ => measureMeaning(m, run),
 };
 
-String _holdSeconds(RunSummary run) => run.params['sustain_seconds'] is num
-    ? whole(run.params['sustain_seconds'] as num)
-    : '60';
+/// How long the result was held: the confirm (v5) or the first hold (v4).
+String _holdSeconds(RunSummary run) {
+  final s =
+      run.params[run.searchesLimit ? 'confirm_seconds' : 'sustain_seconds'];
+  return s is num ? whole(s) : (run.searchesLimit ? '30' : '60');
+}
+
+/// "64 and 256": requests in flight in the v5 peak tries.
+String _probeWorkers(RunSummary run) {
+  final w = run.params['probe_workers'];
+  if (w is List && w.isNotEmpty) {
+    return joinAnd([for (final x in w) '$x']);
+  }
+  return '64 and 256';
+}
 
 String _burstSeconds(RunSummary run) => run.params['burst_seconds'] is num
     ? whole(run.params['burst_seconds'] as num)

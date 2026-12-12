@@ -235,6 +235,21 @@ class QuickResult {
   final bool restarted;
   final bool loadgenBound;
 
+  /// v5: the result held for the whole confirm phase.
+  final bool? confirmed;
+
+  /// v5: how many search steps it took to find the limit.
+  final int? searchSteps;
+
+  /// v5: the result is within this share of the peak of the real limit.
+  final double? precisionShare;
+
+  /// v5: requests in flight in the better of the two peak tries.
+  final int? probeWorkers;
+
+  /// v5: the most the testing tool could send in this run.
+  final double? loadgenCeilingRps;
+
   const QuickResult({
     this.peakRps,
     this.probeP99Ms,
@@ -248,6 +263,11 @@ class QuickResult {
     this.recoveryS,
     this.restarted = false,
     this.loadgenBound = false,
+    this.confirmed,
+    this.searchSteps,
+    this.precisionShare,
+    this.probeWorkers,
+    this.loadgenCeilingRps,
   });
 
   /// Successful replies a second during the burst: what was sent through,
@@ -273,6 +293,11 @@ class QuickResult {
       recoveryS: _num(json['recovery_s']),
       restarted: json['restarted'] == true,
       loadgenBound: json['loadgen_bound'] == true,
+      confirmed: json['confirmed'] is bool ? json['confirmed'] as bool : null,
+      searchSteps: _num(json['search_steps'])?.round(),
+      precisionShare: _num(json['precision_share']),
+      probeWorkers: _num(json['probe_workers'])?.round(),
+      loadgenCeilingRps: _num(json['loadgen_ceiling_rps']),
     );
   }
 }
@@ -280,7 +305,12 @@ class QuickResult {
 /// One phase of a quick run, in time order: warmup, probe, a hold at a
 /// share of the peak ("sustained", then "fallback"), burst.
 class Phase {
+  /// v4: warmup, probe, sustained, fallback, burst. v5: warmup, probe-64,
+  /// probe-256, search (several), confirm, burst, maybe confirm again.
   final String name;
+
+  /// Requests kept in flight (the probes); 0 for fixed-rate phases.
+  final int workers;
   final double targetRps;
   final double achievedRps;
   final double errorRate;
@@ -295,6 +325,7 @@ class Phase {
 
   const Phase({
     required this.name,
+    this.workers = 0,
     required this.targetRps,
     required this.achievedRps,
     required this.errorRate,
@@ -308,6 +339,7 @@ class Phase {
 
   factory Phase.fromJson(Map<String, dynamic> j) => Phase(
     name: j['phase'] as String? ?? '',
+    workers: _num(j['workers'])?.round() ?? 0,
     targetRps: _num(j['target_rps']) ?? 0,
     achievedRps: _num(j['achieved_rps']) ?? 0,
     errorRate: _num(j['error_rate']) ?? 0,
@@ -320,6 +352,9 @@ class Phase {
   );
 
   bool get isHold => name == 'sustained' || name == 'fallback';
+
+  /// A closed-loop peak try: "probe" (v4), "probe-64" and "probe-256" (v5).
+  bool get isProbe => name == 'probe' || name.startsWith('probe-');
 }
 
 class ScenarioResult {
@@ -860,6 +895,16 @@ class RunSummary {
   /// Quick mode (v4-quick and later): one probe, holds and a burst per
   /// test, one try.
   bool get isQuick => methodology.endsWith('-quick');
+
+  /// Quick mode v5 and later: two peak tries, a search for the limit and a
+  /// confirm, instead of fixed holds at 80%, 65% and 50%.
+  bool get searchesLimit {
+    if (!isQuick) return false;
+    final v = int.tryParse(
+      RegExp(r'^v(\d+)').firstMatch(methodology)?.group(1) ?? '',
+    );
+    return v != null && v >= 5;
+  }
 
   /// Cores pinned to each app, from the "0-1" cpuset; "2" when unknown.
   String get appCores {

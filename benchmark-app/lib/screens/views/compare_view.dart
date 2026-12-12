@@ -662,10 +662,7 @@ class _ChartsState extends State<_Charts> {
         if (phases.isNotEmpty)
           ChartBlock(
             title: 'What happened in each phase',
-            subtitle:
-                'Bars: requests a second answered. Dashed: what we sent. A '
-                'hold is green when it stayed within the limits, red when '
-                'not. All on the same scale.',
+            subtitle: 'Bars: requests a second answered, all on one scale.',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -686,6 +683,11 @@ class _ChartsState extends State<_Charts> {
                   const SizedBox(height: 6),
                   PhaseChart(bars: bars, top: top, height: 110),
                 ],
+                const SizedBox(height: 16),
+                PhaseLegend(
+                  bars: [for (final (_, bars) in phases) ...bars],
+                  run: run,
+                ),
               ],
             ),
           )

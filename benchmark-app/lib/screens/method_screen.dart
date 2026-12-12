@@ -1469,12 +1469,13 @@ class _QuickExample extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${capFirst(top.name)}, ${testInfo(test).inSentence}. Green held '
-          'within the limits, red did not; dashed is what we sent.',
+          '${capFirst(top.name)}, ${testInfo(test).inSentence}.',
           style: t.small,
         ),
         const SizedBox(height: 12),
         PhaseChart(bars: phaseBars(run, top.scenarios[test]!), height: 130),
+        const SizedBox(height: 12),
+        PhaseLegend(bars: phaseBars(run, top.scenarios[test]!), run: run),
       ],
     );
   }
