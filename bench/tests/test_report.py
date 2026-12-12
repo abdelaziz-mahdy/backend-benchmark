@@ -443,3 +443,17 @@ def test_features_from_current_manifest_else_run(tmp_path):
     gone = {"features": {"sessions": {"status": "none", "note": None, "source": None}}}
     assert report.describe_backend(backends, "gone", gone)["features"]["sessions"]["status"] == "none"
     report._manifests.clear()
+
+
+def test_app_mix_stays_out_of_the_overall_score():
+    # While app_mix rolls out backend by backend, a backend without it must
+    # still get a score, and one with it must not be scored on it.
+    def entry(key, rps, app=None):
+        sc = {s: {"sustainable_rps": {"median": rps}} for s in report.SCORE_SCENARIOS}
+        if app is not None:
+            sc["app_mix"] = {"sustainable_rps": {"median": app}}
+        return {"key": key, "scenarios": sc}
+    summary = report.add_overall_scores({"backends": [entry("a", 100, app=10), entry("b", 50)]})
+    a, b = summary["backends"]
+    assert "app_mix" not in report.SCORE_SCENARIOS
+    assert a["overall"]["score"] == 100 and b["overall"]["score"] == 50

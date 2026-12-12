@@ -29,6 +29,7 @@ class TestInfo {
 /// Display order: the closest to a real app first.
 const kTestOrder = [
   'db_mixed',
+  'app_mix',
   'db_read',
   'db_write',
   'no_db',
@@ -37,6 +38,14 @@ const kTestOrder = [
 ];
 
 TestInfo testInfo(String id) => switch (id) {
+  'app_mix' => const TestInfo(
+    'app_mix',
+    'Real app: logged-in users',
+    'Real app',
+    'Logged-in users load a feed, open posts and write new ones. Every '
+        'request checks a login token, and a feed reads the database twice '
+        'and sends back about 8 KB.',
+  ),
   'db_mixed' => const TestInfo(
     'db_mixed',
     'Reading and saving to the database',
