@@ -12,8 +12,9 @@ import '../utils/theme_constants.dart';
 import '../widgets/calm.dart';
 import '../widgets/common.dart';
 import '../widgets/implementation.dart' show SourceLink;
+import '../widgets/phase_chart.dart';
 import '../widgets/prose.dart';
-import '../widgets/race_replay.dart' show Slo;
+import '../models/slo.dart';
 import '../widgets/run_switcher.dart';
 import '../widgets/setup_diagram.dart';
 import '../widgets/site_frame.dart' show SiteFooter, SiteWidth, kSiteWidth;
@@ -132,7 +133,14 @@ class _MethodScreenState extends State<MethodScreen> {
               onBack: () => state.setPage(DashboardPage.home),
             ),
             RunLoadFailedNote(state: state, inPlace: false),
-            if (!run.isLegacy) ...[
+            if (run.isQuick) ...[
+              const SizedBox(height: kSectionGap),
+              SetupDiagram(run: run, flowOnly: true),
+              const SizedBox(height: kSectionGap),
+              _quickFacts(run),
+              const SizedBox(height: kSectionGap),
+              _QuickExample(run: run),
+            ] else if (!run.isLegacy) ...[
               const SizedBox(height: kSectionGap),
               SetupDiagram(run: run, flowOnly: true),
               const SizedBox(height: kSectionGap),
@@ -241,7 +249,23 @@ class _MethodScreenState extends State<MethodScreen> {
           Icons.history,
           _overview(run),
         ),
-      if (!run.isLegacy)
+      if (run.isQuick) ...[
+        section(
+          'load',
+          'How the traffic is sent',
+          'A short flood finds the peak, then steady holds below it, then a '
+              'burst.',
+          Icons.speed,
+          _quickLoad(run),
+        ),
+        section(
+          'sustainable',
+          'What the numbers mean',
+          'Sustained, peak, burst and recovery, each in one line.',
+          Icons.flag_outlined,
+          _quickMeaning(run),
+        ),
+      ] else if (!run.isLegacy)
         section(
           'load',
           'How the traffic is sent',
@@ -250,16 +274,17 @@ class _MethodScreenState extends State<MethodScreen> {
           Icons.stairs_outlined,
           _load(run),
         ),
-      section(
-        'sustainable',
-        run.isLegacy ? 'What the old numbers are' : 'What the result means',
-        run.isLegacy
-            ? 'The average requests a second while users were added.'
-            : 'The busiest step it handled while replies stayed fast, few '
-                  'failed and it kept up.',
-        Icons.flag_outlined,
-        _sustainable(run),
-      ),
+      if (!run.isQuick)
+        section(
+          'sustainable',
+          run.isLegacy ? 'What the old numbers are' : 'What the result means',
+          run.isLegacy
+              ? 'The average requests a second while users were added.'
+              : 'The busiest step it handled while replies stayed fast, few '
+                    'failed and it kept up.',
+          Icons.flag_outlined,
+          _sustainable(run),
+        ),
       section(
         'scenarios',
         'The tests',
@@ -276,6 +301,15 @@ class _MethodScreenState extends State<MethodScreen> {
           'Same processor, memory and data for every framework.',
           Icons.balance,
           _fairness(run),
+        ),
+      if (run.isQuick)
+        section(
+          'deep',
+          'Deep mode: the step search',
+          'Our slower, older method: steps up the rate until the app '
+              'fails, three tries each.',
+          Icons.stairs_outlined,
+          _deep(run),
         ),
       section(
         'run',
@@ -358,6 +392,189 @@ class _MethodScreenState extends State<MethodScreen> {
       ],
     );
   }
+
+  num _param(RunSummary run, String key, num fallback) =>
+      run.params[key] is num ? run.params[key] as num : fallback;
+
+  /// Quick mode at a glance: cores, the limits, the phases, one try.
+  Widget _quickFacts(RunSummary run) {
+    final slo = Slo.of(run.params);
+    final cores = appCoreCount(run);
+    final share = _param(run, 'sustain_share', 0.8);
+    final burst = _param(run, 'burst_factor', 2);
+    return TileGrid(
+      minTileWidth: 190,
+      children: [
+        FactCard(
+          icon: Icons.memory,
+          label: 'Each app gets',
+          value: capFirst(
+            '${numberWord(cores)} ${cores == 1 ? 'core' : 'cores'}',
+          ),
+          detail:
+              'Processor cores kept for it alone. Nothing else runs on '
+              'them.',
+        ),
+        FactCard(
+          icon: Icons.speed,
+          label: 'First',
+          value: 'Find the peak',
+          detail:
+              'As many requests as it can answer, for '
+              '${_param(run, 'probe_seconds', 20)} seconds.',
+        ),
+        FactCard(
+          icon: Icons.check_circle_outline,
+          label: 'Then',
+          value: 'Hold ${_pct(share.toDouble())} of it',
+          detail:
+              'Steady for ${_param(run, 'sustain_seconds', 60)} seconds: 99 '
+              'of every 100 replies within ${msText(slo.p99Ms)}, '
+              '${errorPhrase(run)}. If not, lower.',
+        ),
+        FactCard(
+          icon: Icons.bolt,
+          label: 'Last',
+          value: 'A ${whole(burst)}× burst',
+          detail:
+              '${whole(burst)} times the peak for '
+              '${_param(run, 'burst_seconds', 10)} seconds, then how fast it '
+              'recovers.',
+        ),
+      ],
+    );
+  }
+
+  Widget _quickLoad(RunSummary run) {
+    final slo = Slo.of(run.params);
+    final share = _param(run, 'sustain_share', 0.8).toDouble();
+    final fallbacks = [
+      for (final x in (run.params['fallback_shares'] as List? ?? const []))
+        if (x is num) _pct(x.toDouble()),
+    ];
+    final burst = _param(run, 'burst_factor', 2);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Lead(
+          'Four short phases per test, about two minutes per framework '
+          'and test.',
+        ),
+        const SizedBox(height: 14),
+        Points([
+          Point(
+            'Warm-up:',
+            '${_param(run, 'warmup_seconds', 10)} seconds of light traffic. '
+                'Not counted.',
+          ),
+          Point(
+            'Finding the peak:',
+            '${whole(_param(run, 'probe_workers', 256))} simulated clients '
+                'send the next request as soon as a reply comes back, for '
+                '${_param(run, 'probe_seconds', 20)} seconds. The most it '
+                'answered is its peak.',
+          ),
+          Point(
+            'Hold:',
+            'a steady ${_pct(share)} of the peak for '
+                '${_param(run, 'sustain_seconds', 60)} seconds. It passes '
+                'when 99 of every 100 replies come back within '
+                '${msText(slo.p99Ms)}, ${errorPhrase(run)}, and it answers '
+                'at least ${_pct(slo.servedRatio)} of what was sent.',
+          ),
+          if (fallbacks.isNotEmpty)
+            Point(
+              'If the hold fails:',
+              'it tries ${joinAnd(fallbacks)} of the peak, '
+                  '${_param(run, 'fallback_seconds', 30)} seconds each, and '
+                  'stops at the first that passes.',
+            ),
+          Point(
+            'Burst:',
+            '${whole(burst)} times the peak for '
+                '${_param(run, 'burst_seconds', 10)} seconds, like a sudden '
+                'rush of visitors.',
+          ),
+          Point(
+            'Recovery:',
+            'then light traffic again, timing how long until replies are '
+                'fast again (up to ${whole(_param(run, 'recovery_timeout_s', 30))} '
+                'seconds).',
+          ),
+          const Point(
+            'One try',
+            'per test, so a full run takes an hour, not a day.',
+          ),
+        ]),
+      ],
+    );
+  }
+
+  Widget _quickMeaning(RunSummary run) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Lead('Sustained is the headline: the load it can carry all day.'),
+      const SizedBox(height: 14),
+      Points([
+        Point(
+          'Sustained:',
+          'requests a second in the highest hold that passed. The ranking '
+              'uses it.',
+        ),
+        const Point(
+          'Peak:',
+          'the most it answered while finding the peak, however slow the '
+              'replies.',
+        ),
+        const Point(
+          'Burst:',
+          'requests a second it answered during the burst, and the share '
+              'that failed.',
+        ),
+        const Point(
+          'Recovery:',
+          'seconds after the burst until replies were fast again.',
+        ),
+        Point(
+          'A "+" after a number:',
+          "our testing tool could send no more${toolLimit(run) == null ? "" : " (about ${whole((toolLimit(run)! / 1000).round() * 1000)} a second)"}; the "
+              'framework may go higher.',
+        ),
+      ]),
+    ],
+  );
+
+  /// The older step search, for readers of deep-mode runs.
+  Widget _deep(RunSummary run) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Lead(
+        'Deep mode finds the busiest steady rate more precisely, but takes '
+        'a day. Its runs are listed under Change run.',
+      ),
+      const SizedBox(height: 14),
+      const Points([
+        Point(
+          'Steps:',
+          'a fixed rate, 30 seconds each, from 250 requests a second up, '
+              'doubling.',
+        ),
+        Point(
+          'Result:',
+          'the busiest step that passed the same limits as a hold here.',
+        ),
+        Point(
+          'Extra steps:',
+          'between the last pass and the first fail, halving the gap.',
+        ),
+        Point(
+          'Three tries',
+          'per test; the result is the middle one, with the lowest and '
+              'highest shown.',
+        ),
+      ]),
+    ],
+  );
 
   // ------------------------------------------------------------ sections
 
@@ -1221,6 +1438,49 @@ String _whySentence(LoadStep s, Slo slo) {
 /// answered under an outline of what was asked; teal steps passed, red
 /// ones broke a limit, amber ones failed because the testing tool itself
 /// was the limit. The flag marks the result.
+/// One real quick test drawn phase by phase: the fastest framework in the
+/// first test of this run.
+class _QuickExample extends StatelessWidget {
+  final RunSummary run;
+
+  const _QuickExample({required this.run});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Txt.of(context);
+    final tests = testsOf(run);
+    if (tests.isEmpty) return const SizedBox.shrink();
+    final test = tests.first;
+    BackendResult? top;
+    double best = -1;
+    for (final b in run.backends) {
+      final v = b.scenarios[test]?.quick?.sustainedRps;
+      if (v != null && v > best && b.scenarios[test]!.phases.isNotEmpty) {
+        best = v;
+        top = b;
+      }
+    }
+    if (top == null) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text('One real test, phase by phase', style: t.h3),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '${capFirst(top.name)}, ${testInfo(test).inSentence}. Green held '
+          'within the limits, red did not; dashed is what we sent.',
+          style: t.small,
+        ),
+        const SizedBox(height: 12),
+        PhaseChart(bars: phaseBars(run, top.scenarios[test]!), height: 130),
+      ],
+    );
+  }
+}
+
 class _RunStaircase extends StatelessWidget {
   final DashboardState state;
 
