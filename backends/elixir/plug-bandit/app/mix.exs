@@ -21,7 +21,8 @@ defmodule Notes.MixProject do
       {:bandit, "1.15.0"},
       {:plug, "1.20.5"},
       {:postgrex, "0.23.0"},
-      {:jason, "1.4.5"}
+      {:jason, "1.4.5"},
+      {:joken, "2.8.0"}
     ]
   end
 end

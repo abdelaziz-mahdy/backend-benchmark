@@ -71,6 +71,11 @@ defmodule Notes.Router do
     end
   end
 
+  # app_mix: only these paths go through Notes.AppRouter and its JWT check.
+  @app_router Notes.AppRouter.init([])
+  match "/feed/*_rest", do: Notes.AppRouter.call(conn, @app_router)
+  match "/posts/*_rest", do: Notes.AppRouter.call(conn, @app_router)
+
   match _ do
     json(conn, 404, %{detail: "Not found"})
   end
