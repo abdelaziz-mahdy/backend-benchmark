@@ -10,7 +10,7 @@ import base64
 import json
 import random
 
-from . import slo
+from . import appdata, slo
 
 PAGE = 20
 # Paged reads start within the first PAGE_WINDOW rows; see scenarios/lib.js.
@@ -97,6 +97,32 @@ class Requests:
             return self._rpc("noDbEndpoint", {})
         return self._target("GET", "/no_db_endpoint/")
 
+    # ---- app_mix: a logged-in user's requests; see appdata.py.
+
+    def _app(self, user, rest, rpc_method, rpc_args):
+        """An app_mix request as `user`: rest is (method, path, body or None).
+        Serverpod gets the same operations as methods of its `app` endpoint,
+        the arguments as a JSON body."""
+        auth = {"Authorization": [f"Bearer {appdata.user_token(user)}"]}
+        if self.style == "serverpod_rpc":
+            body = json.dumps(rpc_args, separators=(",", ":"))
+            return self._target("POST", f"/app/{rpc_method}", body, "application/json", auth)
+        method, path, body = rest
+        return self._target(method, path, body, "application/json" if body else None, auth)
+
+    def feed(self, user):
+        limit = appdata.FEED_LIMIT
+        return self._app(user, ("GET", f"/feed/?limit={limit}", None), "feed", {"limit": limit})
+
+    def post_one(self, user):
+        post_id = 1 + self.rand.randrange(appdata.POSTS)
+        return self._app(user, ("GET", f"/posts/{post_id}", None), "getPost", {"id": post_id})
+
+    def create_post(self, user):
+        post = {"title": appdata.POST_TITLE, "body": appdata.POST_BODY}
+        body = json.dumps(post, separators=(",", ":"))
+        return self._app(user, ("POST", "/posts/", body), "createPost", {"post": post})
+
     def pick(self, scenario):
         """One request of the scenario's mix, as scenarios/<scenario>.js draws it."""
         r = self.rand.random()
@@ -110,6 +136,18 @@ class Requests:
             if r < 0.4:
                 return self.read_page()
             return self.read_one() if r < 0.8 else self.write_one()
+        if scenario == "app_mix":
+            # 60% feed, 25% post by id, 15% new post; each request is a
+            # Zipf-drawn user's, so a few users are hot.
+            user = appdata.zipf_user(self.rand)
+            if r < 0.6:
+                return self.feed(user)
+            return self.post_one(user) if r < 0.85 else self.create_post(user)
+        if scenario == "calibrate_app":
+            # The calibration server's 8 KB reply (calibrate.py), sent with a
+            # login token like app_mix's requests.
+            return self._target("GET", "/app_reply/", extra={
+                "Authorization": [f"Bearer {appdata.user_token(appdata.zipf_user(self.rand))}"]})
         raise ValueError(f"unknown scenario {scenario}")
 
 

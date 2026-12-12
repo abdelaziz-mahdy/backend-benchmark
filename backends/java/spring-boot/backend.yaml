@@ -4,6 +4,8 @@ framework: spring-boot
 kind: framework
 version: "4.1.1"
 runtime: java 25
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -19,8 +21,8 @@ implementation:
 features:
   routing: used
   validation:
-    status: built_in
-    note: "Bean Validation (spring-boot-starter-validation) is not a dependency; nullable = false is only a database constraint"
+    status: used
+    note: "app_mix only: Bean Validation checks the new post (@Valid, @Size) and the feed limit (@Min, @Max); the notes routes are not validated"
     source: "https://docs.spring.io/spring-boot/reference/io/validation.html"
   serialization:
     status: used
@@ -39,12 +41,12 @@ features:
     note: "the controller gets its repository by constructor injection at start; the repository itself is a Spring proxy"
     source: "https://docs.spring.io/spring-boot/reference/using/spring-beans-and-dependency-injection.html"
   authentication:
-    status: built_in
-    note: "Spring Security is not a dependency, so no security filters run"
-    source: "https://docs.spring.io/spring-boot/reference/web/spring-security.html"
+    status: used
+    note: "app_mix only: Spring Security's OAuth2 resource server checks the HS256 JWT with NimbusJwtDecoder; its filter chain matches /feed/** and /posts/**, so the notes routes run no security filters"
+    source: "https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html"
   permissions:
     status: built_in
-    note: "Spring Security authorization; not a dependency here"
+    note: "Spring Security authorization; app_mix only requires a signed-in user"
     source: "https://docs.spring.io/spring-security/reference/servlet/authorization/index.html"
   sessions:
     status: built_in

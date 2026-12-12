@@ -4,8 +4,10 @@ Once per run, a do-nothing Go server (bench/calibrate) runs on the app's own
 cores and the load tool hits it with closed loops, once from its usual cores
 and once from the no_db layout (its cores plus the idle database cores). The
 best rate of each is the ceiling for that layout: past it, the load tool and
-Docker's network, not the backend, set the number. Stored in run.json as
-params.loadgen; quick mode marks results within CEILING_SHARE of it."""
+Docker's network, not the backend, set the number. A third measurement, "app",
+reads an 8 KB reply from the usual cores, about what an app_mix feed weighs,
+so app_mix gets a ceiling of its own. Stored in run.json as params.loadgen;
+quick mode marks results within CEILING_SHARE of it."""
 from . import quick
 from .manifest import Item, Variant
 from .stack import BENCH, Stack, log, read_summary, wait_healthy
@@ -21,12 +23,12 @@ def calibration_item():
                 scenarios=["no_db"])
 
 
-def _best(stack, out_dir, layout, cpuset):
-    stack.load("no_db", 0, WARMUP_S, workers=WORKERS[0], cpuset=cpuset)
+def _best(stack, out_dir, layout, cpuset, scenario="no_db"):
+    stack.load(scenario, 0, WARMUP_S, workers=WORKERS[0], cpuset=cpuset)
     best, best_workers = 0.0, None
     for w in WORKERS:
         name = f"calibrate-{layout}-{w}.json"
-        stack.load("no_db", 0, MEASURE_S, out_name=name, workers=w, cpuset=cpuset)
+        stack.load(scenario, 0, MEASURE_S, out_name=name, workers=w, cpuset=cpuset)
         summary = read_summary(out_dir / name)
         span = summary.get("span_s") or MEASURE_S
         rps = summary.get("success", 0) / span if span else 0.0
@@ -37,8 +39,8 @@ def _best(stack, out_dir, layout, cpuset):
 
 
 def measure(cpus, out_dir):
-    """{"default": {"rps", "workers"}, "no_db": {...}}, or None when the
-    calibration server would not start."""
+    """{"default": {"rps", "workers"}, "no_db": {...}, "app": {...}}, or None
+    when the calibration server would not start."""
     stack = Stack(calibration_item(), cpus, out_dir=out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     log("== fastest possible result on this machine (load tool calibration)")
@@ -52,8 +54,10 @@ def measure(cpus, out_dir):
             log("   calibration server did not start")
             return None
         stack.write_targets("no_db")
+        stack.write_targets("calibrate_app")
         out = {"default": _best(stack, out_dir, "default", None),
-               "no_db": _best(stack, out_dir, "no_db", quick.loadgen_cores(cpus, "no_db")[0])}
+               "no_db": _best(stack, out_dir, "no_db", quick.loadgen_cores(cpus, "no_db")[0]),
+               "app": _best(stack, out_dir, "app", None, scenario="calibrate_app")}
     finally:
         stack.down()
     for layout, r in out.items():
@@ -63,8 +67,12 @@ def measure(cpus, out_dir):
 
 
 def ceiling(loadgen, scenario):
-    """The ceiling for a scenario's layout, or None."""
+    """The ceiling for a scenario's layout, or None. app_mix uses the 8 KB
+    reply's ceiling; runs from before it was measured fall back to "default"."""
     if not loadgen:
         return None
-    r = loadgen.get("no_db" if scenario == "no_db" else "default")
+    if scenario == "app_mix":
+        r = loadgen.get("app") or loadgen.get("default")
+    else:
+        r = loadgen.get("no_db" if scenario == "no_db" else "default")
     return r["rps"] if r else None

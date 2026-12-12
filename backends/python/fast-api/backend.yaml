@@ -4,6 +4,8 @@ framework: fastapi
 kind: web_server
 version: "0.142.2"
 runtime: python 3.14
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -37,9 +39,9 @@ features:
     note: "Depends(get_session) opens an SQLAlchemy session for every notes request"
     source: "https://fastapi.tiangolo.com/tutorial/dependencies/"
   authentication:
-    status: built_in
-    note: "fastapi.security reads OAuth2, HTTP Basic and API key credentials; checking them is your code"
-    source: "https://fastapi.tiangolo.com/tutorial/security/"
+    status: used
+    note: "app_mix only: an HTTPBearer dependency reads the token and PyJWT checks it (HS256, signature and exp), as in FastAPI's JWT tutorial; the notes routes have no auth"
+    source: "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/"
   permissions:
     status: built_in
     note: "OAuth2 scopes declared with Security(); enforcing them is your code"

@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from benchlib import calibrate, deep, foam_rpc, machine, manifest, power, quick, recovery, slo
+from benchlib import appcheck, calibrate, deep, foam_rpc, machine, manifest, power, quick, recovery, slo
 # Re-exported: tests and older scripts reach these through bench.
 from benchlib.deep import climb, run_rep, try_twice  # noqa: F401
 from benchlib.stack import BENCH, PORT, Stack, log, vacuum_db, wait_healthy  # noqa: F401
@@ -255,6 +255,8 @@ def smoke(item, cpus):
             elif item.api_style == "foam_rpc":
                 status, body = op("get", 999999)
                 checks.append(("get missing -> null", (status if body == "null" else 0, body), {200}))
+        if "app_mix" in item.scenarios:
+            checks += appcheck.checks(call, item.api_style)
     else:
         print(stack.logs())
     stack.down()

@@ -1,6 +1,8 @@
 // Shared helpers for every scenario. The runner invokes one k6 process per
 // load step with RATE (requests/s) and DURATION (e.g. "30s").
 import http from 'k6/http';
+import crypto from 'k6/crypto';
+import encoding from 'k6/encoding';
 import { Rate } from 'k6/metrics';
 
 export const BASE = __ENV.BASE_URL || 'http://benchmark:8000';
@@ -127,4 +129,77 @@ export function noDb() {
   if (FOAM) return foam(`${foamHead()}noDb","args":[null${FOAM_TAIL}`, 'no_db');
   if (RPC) return rpc('noDbEndpoint', {}, 'no_db');
   return http.get(`${BASE}/no_db_endpoint/`, { tags: { name: 'no_db' } });
+}
+
+// ---- app_mix: a logged-in user's requests. Copied from
+// bench/benchlib/appdata.py (tests/test_appdata.py checks they match); the
+// data itself is bench/sql/app_schema.sql.
+const JWT_SECRET = 'bench-app-mix-secret-not-a-real-secret';
+const APP_IAT = 1767225600;
+const APP_EXP = 4102444800;
+const APP_USERS = 1000;
+const APP_POSTS = 50000;
+const FEED_LIMIT = 20;
+const POST = {
+  title: 'Sample Post',
+  body:
+    'This is the body of a sample post written during the benchmark. It is ' +
+    'about as long as the seeded posts, so a reply that echoes it back costs ' +
+    'what a real one would. Nothing in it matters; only its length does, and ' +
+    'every backend receives exactly the same bytes for every write it serves.',
+};
+
+// The same bytes as appdata.token(): compact HS256 JWT, base64url without padding.
+const JWT_HEAD = encoding.b64encode('{"alg":"HS256","typ":"JWT"}', 'rawurl');
+export function token(userId) {
+  const payload = encoding.b64encode(`{"sub":"${userId}","iat":${APP_IAT},"exp":${APP_EXP}}`, 'rawurl');
+  const signingInput = `${JWT_HEAD}.${payload}`;
+  return `${signingInput}.${crypto.hmac('sha256', JWT_SECRET, signingInput, 'base64rawurl')}`;
+}
+
+// Built once per user per VU, like appdata.user_token().
+const tokens = {};
+function authHeaders(userId, json) {
+  if (!tokens[userId]) tokens[userId] = `Bearer ${token(userId)}`;
+  const headers = { Authorization: tokens[userId] };
+  if (json) headers['Content-Type'] = 'application/json';
+  return headers;
+}
+
+// Zipf with s = 1 over the users (weight 1/k), as appdata.zipf_user().
+const ZIPF = [];
+for (let k = 1, sum = 0; k <= APP_USERS; k++) {
+  sum += 1 / k;
+  ZIPF.push(sum);
+}
+export function zipfUser() {
+  const x = Math.random() * ZIPF[ZIPF.length - 1];
+  let lo = 0;
+  let hi = ZIPF.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (ZIPF[mid] < x) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo + 1;
+}
+
+function app(userId, method, args, name) {
+  return http.post(`${BASE}/app/${method}`, JSON.stringify(args), { tags: { name }, headers: authHeaders(userId, true) });
+}
+
+export function feed(userId) {
+  if (RPC) return app(userId, 'feed', { limit: FEED_LIMIT }, 'feed');
+  return http.get(`${BASE}/feed/?limit=${FEED_LIMIT}`, { tags: { name: 'feed' }, headers: authHeaders(userId, false) });
+}
+
+export function postOne(userId) {
+  const id = 1 + Math.floor(Math.random() * APP_POSTS);
+  if (RPC) return app(userId, 'getPost', { id }, 'post');
+  return http.get(`${BASE}/posts/${id}`, { tags: { name: 'post' }, headers: authHeaders(userId, false) });
+}
+
+export function createPost(userId) {
+  if (RPC) return app(userId, 'createPost', { post: POST }, 'create_post');
+  return http.post(`${BASE}/posts/`, JSON.stringify(POST), { tags: { name: 'create_post' }, headers: authHeaders(userId, true) });
 }

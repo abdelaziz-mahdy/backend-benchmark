@@ -4,8 +4,14 @@ from pathlib import Path
 
 import yaml
 
-ALL_SCENARIOS = ["no_db", "db_read", "db_write", "db_mixed"]
-DB_SCENARIOS = {"db_read", "db_write", "db_mixed"}
+ALL_SCENARIOS = ["no_db", "db_read", "db_write", "db_mixed", "app_mix"]
+DB_SCENARIOS = {"db_read", "db_write", "db_mixed", "app_mix"}
+# Need the backend to implement more than the notes contract, so a backend runs
+# them only when its backend.yaml lists them under `extra_scenarios:`, and only
+# in its Postgres variants. Their data comes from bench/sql, not seed.js.
+APP_SCENARIOS = {"app_mix"}
+# What every backend runs unless its backend.yaml lists `scenarios:`.
+BASE_SCENARIOS = [s for s in ALL_SCENARIOS if s not in APP_SCENARIOS]
 
 # What a backend gives you, so readers can weigh its numbers: a framework
 # that checks permissions on every request does more work than a bare
@@ -86,7 +92,7 @@ class Item:
     app_dir: Path
     manifest: dict
     variant: Variant
-    scenarios: list = field(default_factory=lambda: list(ALL_SCENARIOS))
+    scenarios: list = field(default_factory=lambda: list(BASE_SCENARIOS))
     # Set for an older release listed under `history:` in backend.yaml. The
     # app is built with FRAMEWORK_VERSION=<version>; empty for the current one.
     history_version: str = ""
@@ -128,7 +134,11 @@ def load_items(root: Path):
         rel = backend_dir.relative_to(root / "backends").as_posix()
         slug = rel.replace("/", "-")
         variants = [Variant(**v) for v in manifest.get("variants") or [{"id": "postgres"}]]
-        scenarios = manifest.get("scenarios") or list(ALL_SCENARIOS)
+        scenarios = manifest.get("scenarios") or list(BASE_SCENARIOS)
+        extra = [s for s in manifest.get("extra_scenarios") or [] if s not in scenarios]
+        unknown = [s for s in extra if s not in ALL_SCENARIOS]
+        if unknown:
+            raise ValueError(f"{manifest_path}: unknown extra_scenarios {unknown}")
         history = [str(h["version"]) for h in manifest.get("history") or []]
         for variant in variants:
             key = slug if len(variants) == 1 or not variant.suffix else f"{slug}-{variant.id}"
@@ -141,7 +151,7 @@ def load_items(root: Path):
                         app_dir=backend_dir / "app",
                         manifest=manifest,
                         variant=variant,
-                        scenarios=list(scenarios),
+                        scenarios=list(scenarios) + (extra if variant.db == "postgres" else []),
                         history_version=version,
                     )
                 )

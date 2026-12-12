@@ -34,8 +34,9 @@ from .stack import (PROJECT, health_probe, log, needs_seed, read_summary, start,
 from .stats import Sampler
 
 METHODOLOGY = "v5-quick"
-# Writes last, so the read scenarios see exactly the seeded table.
-ORDER = ["no_db", "db_read", "db_mixed", "db_write"]
+# Writes last, so the read scenarios see exactly the seeded table. app_mix
+# writes only to its own post table, so it can run before db_write.
+ORDER = ["no_db", "db_read", "db_mixed", "app_mix", "db_write"]
 FIRST_WARMUP_S = 20
 WARMUP_S = 10
 PROBE_S = 10
