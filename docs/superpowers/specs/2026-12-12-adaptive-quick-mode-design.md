@@ -89,6 +89,10 @@ them.
   with 1 s p99 spikes; on an idle machine the same backend gave Gin no_db
   99k (v4: 77k) and db_read 27.8k confirmed (v4: 24.7k). Load runs need the
   machine to themselves.
+- Spring Boot's JVM was still warming up during the probes (peak 14k), and
+  every search step passed up to the old 120%-of-peak cap (16.6k at p99
+  2.5 ms). The search now grows 15% per pass until something fails, and a
+  passing step raises the peak.
 - The load tool now reports p99 for every second of a step, which tells a
   stall at a step's start (backlog from the step before) from a rate the
   app can't keep up with (p99 climbing the whole step). That led to the

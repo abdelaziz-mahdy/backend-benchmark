@@ -31,7 +31,7 @@ about three minutes:
 |---|---|---|
 | warm-up | closed loop, 256 workers, 20 s (10 s after the first scenario) | |
 | probe-64, probe-256 | closed loops, 64 then 256 workers, 10 s each | peak: the most successful replies per second of the two (some backends slow down with many requests in flight) |
-| search | fixed-rate steps of 15 s: first 80% of peak, then halfway between the best rate that passed the SLO and the lowest that failed (120% of peak until one fails; 60% of a miss until one passes), up to 6 steps, until the two are within 4% of peak | the limit, to within 4% of peak |
+| search | fixed-rate steps of 15 s: first 80% of peak, then 15% higher after each pass until one fails, then halfway between the best rate that passed the SLO and the lowest that failed (60% of a miss if nothing passed yet), up to 7 steps, until the two are within 4% of peak. A passing step raises the peak | the limit, to within 4% of peak |
 | confirm | 5 s idle, then fixed rate for 30 s at the best search rate; on a miss, at 95%, 90% and 85% of it until one holds | the headline: the highest confirmed rate |
 | burst | fixed rate, 2× peak, 10 s | errors, p99, what got through |
 | recovery | health path polled after the burst | seconds until it answers fast (under 100 ms) three times in a row |

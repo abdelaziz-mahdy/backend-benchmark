@@ -8,9 +8,11 @@ Per scenario:
      successful replies per second of the two (some backends do better with
      fewer requests in flight)
   3. search: fixed-rate steps of SEARCH_STEP_S, starting at SEARCH_START of
-     the peak, halving the gap between the best rate that passed the SLO and
-     the lowest that failed, until they are within SEARCH_PRECISION of the
-     peak or SEARCH_MAX_STEPS ran
+     the peak and growing by SEARCH_GROW while they pass the SLO; after the
+     first miss, halving the gap between the best rate that passed and the
+     lowest that failed, until they are within SEARCH_PRECISION of the peak
+     or SEARCH_MAX_STEPS ran. A passing step raises the peak (a JVM still
+     warming up answers fewer in the closed loops than it can later).
   4. confirm: after COOLDOWN_S idle, CONFIRM_S at the best search rate; on a
      miss, at each of CONFIRM_BACKOFFS of it until one holds; the highest
      confirmed hold is the headline
@@ -39,10 +41,10 @@ WARMUP_S = 10
 PROBE_S = 10
 PROBE_WORKERS = (64, 256)
 SEARCH_START = 0.8
-SEARCH_UPPER = 1.2  # untested upper bound, share of peak: a fixed rate can beat a closed loop
+SEARCH_GROW = 1.15  # until a step fails, each pass grows the rate by this: a fixed rate can beat a closed loop
 SEARCH_DROP = 0.6  # before any pass, a miss drops to this share of the missed rate
 SEARCH_STEP_S = 15
-SEARCH_MAX_STEPS = 6
+SEARCH_MAX_STEPS = 7
 SEARCH_PRECISION = 0.04  # stop when pass and fail are this close, as a share of peak
 CONFIRM_S = 30
 CONFIRM_BACKOFFS = (0.95, 0.9, 0.85)  # shares of the best search rate, tried in turn after a miss
@@ -59,7 +61,7 @@ PARAMS = {
     "probe_seconds": PROBE_S,
     "probe_workers": list(PROBE_WORKERS),
     "search_start_share": SEARCH_START,
-    "search_upper_share": SEARCH_UPPER,
+    "search_grow": SEARCH_GROW,
     "search_step_seconds": SEARCH_STEP_S,
     "search_max_steps": SEARCH_MAX_STEPS,
     "search_precision_share": SEARCH_PRECISION,
@@ -112,11 +114,12 @@ def next_search_rate(peak, best_pass, lowest_fail, tested):
         rate = round_rate(SEARCH_START * peak)
     elif best_pass is None:
         rate = round_rate(SEARCH_DROP * lowest_fail)
+    elif lowest_fail is None:
+        rate = round_rate(SEARCH_GROW * best_pass)
     else:
-        top = lowest_fail if lowest_fail is not None else SEARCH_UPPER * peak
-        if top - best_pass <= SEARCH_PRECISION * peak:
+        if lowest_fail - best_pass <= SEARCH_PRECISION * peak:
             return None
-        rate = round_rate((best_pass + top) / 2)
+        rate = round_rate((best_pass + lowest_fail) / 2)
     if rate in tested or (best_pass is None and lowest_fail is not None and rate >= lowest_fail):
         return None
     return rate
@@ -289,6 +292,7 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s,
             row, alive = hold("search", rate, SEARCH_STEP_S)
             if row["pass"]:
                 best_pass = max(best_pass or 0, rate)
+                peak = max(peak, row["ok_rps"])
             else:
                 lowest_fail = rate if lowest_fail is None else min(lowest_fail, rate)
         if alive and best_pass:

@@ -23,8 +23,8 @@ def test_closed_loop_row_uses_span_and_success():
 
 def test_search_starts_at_80_percent_then_halves_the_gap():
     assert quick.next_search_rate(10_000, None, None, set()) == 8_000
-    # A pass with nothing failed yet aims halfway to the untested 120%.
-    assert quick.next_search_rate(10_000, 8_000, None, {8_000}) == 10_000
+    # Until something fails, each pass grows the rate by 15%.
+    assert quick.next_search_rate(10_000, 8_000, None, {8_000}) == 9_200
     assert quick.next_search_rate(10_000, 8_000, 10_000, {8_000, 10_000}) == 9_000
     # Within 4% of peak of each other: done.
     assert quick.next_search_rate(10_000, 9_000, 9_350, {9_000, 9_350}) is None
@@ -126,14 +126,14 @@ def test_run_scenario_searches_then_confirms(tmp_path, monkeypatch):
     stack = FakeStack(tmp_path)
     result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
     assert result["status"] == "ok"
-    # warm-up, two probes, search 8k pass / 10k fail / 9k pass / 9.5k fail /
-    # 9.25k fail (within 4% of peak: stop), confirm 9k, burst 20k.
-    assert rates(stack) == [0, 0, 0, 8_000, 10_000, 9_000, 9_500, 9_250, 9_000, 20_000]
+    # warm-up, two probes, search 8k pass / 9.2k fail / 8.6k pass / 8.9k
+    # pass (within 4% of peak of the miss: stop), confirm 8.9k, burst 20k.
+    assert rates(stack) == [0, 0, 0, 8_000, 9_200, 8_600, 8_900, 8_900, 20_000]
     q = result["quick"]
-    assert q["sustained_rps"] == 9_000 and q["confirmed"]
+    assert q["sustained_rps"] == 8_900 and q["confirmed"]
     assert q["peak_rps"] == 10_000
     steps = (tmp_path / "steps.csv").read_text().splitlines()
-    assert len(steps) == 1 + 6  # header, five search steps and the confirm
+    assert len(steps) == 1 + 5  # header, four search steps and the confirm
 
 
 def test_run_scenario_backs_off_when_the_confirm_misses(tmp_path, monkeypatch):
@@ -150,9 +150,9 @@ def test_run_scenario_backs_off_when_the_confirm_misses(tmp_path, monkeypatch):
 
     stack = Drifting(tmp_path)
     result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
-    # 9k misses, 95% (8,550) misses, 90% (8,100) holds.
-    assert rates(stack)[-4:] == [9_000, 8_550, 8_100, 20_000]
-    assert result["quick"]["sustained_rps"] == 8_100 and result["quick"]["confirmed"]
+    # 8.9k misses, 95% (8,450) misses, 90% (8,000) holds.
+    assert rates(stack)[-4:] == [8_900, 8_450, 8_000, 20_000]
+    assert result["quick"]["sustained_rps"] == 8_000 and result["quick"]["confirmed"]
 
 
 def test_peak_takes_the_better_concurrency(tmp_path, monkeypatch):
@@ -169,9 +169,12 @@ def test_burst_that_keeps_up_confirms_at_its_rate(tmp_path, monkeypatch):
     fake(monkeypatch)
     stack = FakeStack(tmp_path, capacity=40_000, limit=30_000, closed={64: 10_000, 256: 10_000})
     result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
-    assert rates(stack)[-2:] == [20_000, 16_000]
-    assert result["quick"]["sustained_rps"] == 16_000
-    assert result["quick"]["peak_rps"] == 20_000
+    # The search grows past the low peak (8k, 9.2k ... 18.55k, all passing),
+    # the burst at twice that keeps up, and the confirm after it holds 29.7k.
+    assert rates(stack)[3:10] == [8_000, 9_200, 10_600, 12_200, 14_050, 16_150, 18_550]
+    assert rates(stack)[-2:] == [37_100, 29_700]
+    assert result["quick"]["sustained_rps"] == 29_700
+    assert result["quick"]["peak_rps"] == 29_700
 
 
 def test_nothing_passes(tmp_path, monkeypatch):
