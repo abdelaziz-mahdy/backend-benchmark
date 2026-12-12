@@ -118,6 +118,109 @@ function startWorker() {
     return reply.code(201).send(result.rows[0]);
   });
 
+  // ---- app_mix: a logged-in user's feed, posts and new posts. The tables and
+  // data come from the benchmark's own init script (app_user, post). The login
+  // check is @fastify/jwt (HS256, signature and exp on every request, no
+  // verified-token cache) in an onRequest hook on these three routes only.
+  // JSON schemas validate the limit and the new post and serialize replies.
+  app.register(require('@fastify/jwt'), {
+    secret: process.env.JWT_SECRET || '',
+    verify: { algorithms: ['HS256'], requiredClaims: ['exp'] },
+  });
+
+  const authenticate = async (req, reply) => {
+    try {
+      await req.jwtVerify();
+    } catch (err) {
+      return reply.code(401).send({ error: 'invalid or missing token' });
+    }
+    const userId = Number(req.user.sub);
+    if (!Number.isInteger(userId)) return reply.code(401).send({ error: 'invalid token' });
+    req.userId = userId;
+  };
+
+  const feedPost = {
+    type: 'object',
+    properties: {
+      id: { type: 'integer' },
+      title: { type: 'string' },
+      body: { type: 'string' },
+      created_at: { type: 'string', format: 'date-time' },
+    },
+  };
+  const post = {
+    type: 'object',
+    properties: { ...feedPost.properties, user_id: { type: 'integer' } },
+  };
+  const feedSchema = {
+    querystring: {
+      type: 'object',
+      properties: { limit: { type: 'integer', minimum: 1, maximum: 50, default: 20 } },
+    },
+    response: {
+      200: {
+        type: 'object',
+        properties: {
+          user: {
+            type: 'object',
+            properties: { id: { type: 'integer' }, name: { type: 'string' }, bio: { type: 'string' } },
+          },
+          posts: { type: 'array', items: feedPost },
+          count: { type: 'integer' },
+        },
+      },
+    },
+  };
+  const postSchema = {
+    params: { type: 'object', properties: { id: { type: 'integer' } } },
+    response: { 200: post },
+  };
+  const createSchema = {
+    body: {
+      type: 'object',
+      required: ['title', 'body'],
+      properties: {
+        title: { type: 'string', minLength: 1, maxLength: 200 },
+        body: { type: 'string', minLength: 1, maxLength: 5000 },
+      },
+    },
+    response: { 201: post },
+  };
+
+  app.get('/feed/', { onRequest: authenticate, schema: feedSchema }, async (req, reply) => {
+    const users = await pool.query({
+      name: 'app-user',
+      text: 'SELECT id, name, bio FROM app_user WHERE id = $1',
+      values: [req.userId],
+    });
+    if (users.rows.length === 0) return reply.code(404).send({ error: 'user not found' });
+    const posts = await pool.query({
+      name: 'app-feed',
+      text: 'SELECT id, title, body, created_at FROM post WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2',
+      values: [req.userId, req.query.limit],
+    });
+    return { user: users.rows[0], posts: posts.rows, count: posts.rows.length };
+  });
+
+  app.get('/posts/:id', { onRequest: authenticate, schema: postSchema }, async (req, reply) => {
+    const result = await pool.query({
+      name: 'app-post',
+      text: 'SELECT id, user_id, title, body, created_at FROM post WHERE id = $1',
+      values: [req.params.id],
+    });
+    if (result.rows.length === 0) return reply.code(404).send({ error: 'not found' });
+    return result.rows[0];
+  });
+
+  app.post('/posts/', { onRequest: authenticate, schema: createSchema }, async (req, reply) => {
+    const result = await pool.query({
+      name: 'app-create-post',
+      text: 'INSERT INTO post (user_id, title, body) VALUES ($1, $2, $3) RETURNING id, user_id, title, body, created_at',
+      values: [req.userId, req.body.title, req.body.body],
+    });
+    return reply.code(201).send(result.rows[0]);
+  });
+
   app.listen({ port: 8000, host: '0.0.0.0' }).then(
     () => console.log(`worker ${process.pid} listening on 8000`),
     (err) => {
