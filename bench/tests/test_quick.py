@@ -112,6 +112,7 @@ class FakeStack:
 
 
 def fake(monkeypatch, wait=1.0):
+    monkeypatch.setattr(quick.time, "sleep", lambda s: None)
     monkeypatch.setattr(quick, "health_probe", lambda stack: (True, 0.001))
     monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, wait))
 
@@ -138,19 +139,20 @@ def test_run_scenario_searches_then_confirms(tmp_path, monkeypatch):
 def test_run_scenario_backs_off_when_the_confirm_misses(tmp_path, monkeypatch):
     fake(monkeypatch)
 
-    class Flaky(FakeStack):
+    class Drifting(FakeStack):
         def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
-            # A 30 s hold at 9k misses (a pause); 15 s steps and lower rates pass.
-            if rate == 9_000 and duration_s == quick.CONFIRM_S:
-                self.limit = 8_600
+            # 30 s holds see a lower limit than 15 s steps (a table that grows).
+            if duration_s == quick.CONFIRM_S:
+                self.limit = 8_200
             r = super().load(scenario, rate, duration_s, out_name, workers, cpuset)
             self.limit = 9_000
             return r
 
-    stack = Flaky(tmp_path)
+    stack = Drifting(tmp_path)
     result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
-    assert rates(stack)[-3:] == [9_000, 8_550, 20_000]
-    assert result["quick"]["sustained_rps"] == 8_550 and result["quick"]["confirmed"]
+    # 9k misses, 95% (8,550) misses, 90% (8,100) holds.
+    assert rates(stack)[-4:] == [9_000, 8_550, 8_100, 20_000]
+    assert result["quick"]["sustained_rps"] == 8_100 and result["quick"]["confirmed"]
 
 
 def test_peak_takes_the_better_concurrency(tmp_path, monkeypatch):

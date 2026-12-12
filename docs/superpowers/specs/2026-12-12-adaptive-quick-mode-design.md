@@ -40,9 +40,12 @@ Per scenario, after the warm-up:
    when the bounds are within 4% of the peak, after 6 steps, or when the next
    step would repeat a rate already tested. A failed step is followed by the
    usual settle (recovery) before the next.
-3. **Confirm.** One 30 s hold at the best rate that passed. If it fails, one
-   more at 95% of it. The headline is the highest confirmed hold. If neither
-   confirm passes, the headline is the best search step, marked unconfirmed.
+3. **Confirm.** After 5 s idle, one 30 s hold at the best rate that passed.
+   On a miss, again at 95%, 90% and 85% of it until one holds. The headline
+   is the highest confirmed hold. Write scenarios need this: the table grows
+   during the test, so a rate that held for 15 s early can miss for 30 s
+   later. If nothing confirms, the headline is the best search step, marked
+   unconfirmed.
 4. **Burst and recovery** as before (2x peak, 10 s). If the burst gets its
    full rate through without errors, the probe was low, so one more confirm
    hold runs at 80% of what the burst got through.
@@ -53,11 +56,13 @@ the same 2.5-3 min as v4 per scenario, with the sustained rate within about
 
 ## Adapting to the machine
 
-- **Load tool ceiling, measured once per run.** Before the first backend, a
-  tiny Go server built from the local golang image (no download) runs with
-  the app and database cores, so it is not the bottleneck, and the load tool
-  hits it with a closed loop from its normal cores. The result, in requests
-  a second per load-tool core, is stored in run.json.
+- **The fastest possible result, measured once per run.** Before the first
+  backend, a tiny Go server built from the local golang image (no download)
+  runs on the app's own two cores, and the load tool hits it from its usual
+  cores and from the no_db layout. That is the most any backend can score on
+  this machine: past it, the load tool and Docker's network set the number.
+  (Scaling one measurement by cores was tried and dropped: at 100k a second
+  the tool used under five of seven cores.) Stored in run.json.
 - **More cores for the load tool when the database is idle.** no_db does not
   use Postgres, so its phases run the load tool on the database cores as
   well as its own. This raises the ceiling for the scenario where it bites.
@@ -77,3 +82,14 @@ and the dashboard read the new phase names.
 
 Exact constants may move after the first smoke runs; the run's params record
 them.
+
+## Findings from the smoke runs (2026-12-12)
+
+- A smoke run that overlapped other heavy work on the Mac read 10-40% low
+  with 1 s p99 spikes; on an idle machine the same backend gave Gin no_db
+  99k (v4: 77k) and db_read 27.8k confirmed (v4: 24.7k). Load runs need the
+  machine to themselves.
+- The load tool now reports p99 for every second of a step, which tells a
+  stall at a step's start (backlog from the step before) from a rate the
+  app can't keep up with (p99 climbing the whole step). That led to the
+  idle pause before a confirm and the confirm back-off ladder.

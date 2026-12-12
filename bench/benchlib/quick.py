@@ -11,8 +11,9 @@ Per scenario:
      the peak, halving the gap between the best rate that passed the SLO and
      the lowest that failed, until they are within SEARCH_PRECISION of the
      peak or SEARCH_MAX_STEPS ran
-  4. confirm: CONFIRM_S at the best search rate (once more at CONFIRM_BACKOFF
-     of it on a miss); the highest confirmed hold is the headline
+  4. confirm: after COOLDOWN_S idle, CONFIRM_S at the best search rate; on a
+     miss, at each of CONFIRM_BACKOFFS of it until one holds; the highest
+     confirmed hold is the headline
   5. burst: fixed rate at BURST_FACTOR x peak for BURST_S, then recovery:
      seconds until the health path answers fast again. A burst that got its
      whole rate through means the peak was low, so one more confirm runs at
@@ -44,7 +45,8 @@ SEARCH_STEP_S = 15
 SEARCH_MAX_STEPS = 6
 SEARCH_PRECISION = 0.04  # stop when pass and fail are this close, as a share of peak
 CONFIRM_S = 30
-CONFIRM_BACKOFF = 0.95
+CONFIRM_BACKOFFS = (0.95, 0.9, 0.85)  # shares of the best search rate, tried in turn after a miss
+COOLDOWN_S = 5  # idle before a confirm, so a missed step's backlog can't spill into it
 SUSTAIN_SHARE = 0.8  # of what a burst got through, for its recheck
 BURST_FACTOR = 2
 BURST_S = 10
@@ -62,7 +64,8 @@ PARAMS = {
     "search_max_steps": SEARCH_MAX_STEPS,
     "search_precision_share": SEARCH_PRECISION,
     "confirm_seconds": CONFIRM_S,
-    "confirm_backoff": CONFIRM_BACKOFF,
+    "confirm_backoffs": list(CONFIRM_BACKOFFS),
+    "cooldown_seconds": COOLDOWN_S,
     "burst_factor": BURST_FACTOR,
     "burst_seconds": BURST_S,
     "ceiling_share": CEILING_SHARE,
@@ -289,9 +292,11 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s,
             else:
                 lowest_fail = rate if lowest_fail is None else min(lowest_fail, rate)
         if alive and best_pass:
-            row, alive = hold("confirm", best_pass, CONFIRM_S)
-            if alive and not row["pass"]:
-                _, alive = hold("confirm", round_rate(CONFIRM_BACKOFF * best_pass), CONFIRM_S)
+            for share in (1.0,) + CONFIRM_BACKOFFS:
+                time.sleep(COOLDOWN_S)
+                row, alive = hold("confirm", round_rate(share * best_pass), CONFIRM_S)
+                if row["pass"] or not alive:
+                    break
         if alive:
             burst = run("burst", round_rate(BURST_FACTOR * peak), BURST_S)
             alive = settle(burst)
@@ -304,6 +309,7 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s,
             # its first seconds include a queue.
             if alive and kept_up(burst):
                 log("    the burst kept up, so the peak was low; confirming at its rate")
+                time.sleep(COOLDOWN_S)
                 _, alive = hold("confirm", round_rate(SUSTAIN_SHARE * burst["ok_rps"]), CONFIRM_S)
 
     write_csv(rep_dir / "phases.csv", phases)
