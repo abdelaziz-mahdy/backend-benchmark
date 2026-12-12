@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A multi-language backend benchmarking suite. Each backend runs in Docker against PostgreSQL (or its own store), is load-tested with vegeta (quick mode: capacity probe, sustained and burst phases; deep mode: fixed-rate steps), and results are kept as append-only history. A Flutter web app (GitHub Pages) visualizes them.
+A multi-language backend benchmarking suite. Each backend runs in Docker against PostgreSQL (or its own store), is load-tested with vegeta (quick mode: capacity probes, a binary search for the sustained rate, a confirm hold and a burst; deep mode: fixed-rate steps), and results are kept as append-only history. A Flutter web app (GitHub Pages) visualizes them.
 
 ## Layout
 
@@ -25,7 +25,7 @@ DB settings from `DATABASE_HOST/PORT/NAME/USER/PASSWORD` (defaults db/5432/postg
 ```bash
 bench/run.sh --smoke                 # build + check every backend, no load
 bench/run.sh --only go/mux           # subset
-bench/run.sh                         # quick run (~8 min/variant), writes results/runs/<run_id>/
+bench/run.sh                         # quick run (~12 min/variant), writes results/runs/<run_id>/
 bench/run.sh --mode deep             # step search, 3 reps, hours
 python3 bench/report/report.py       # regenerate benchmark-app/assets/results/
 cd bench && python3 -m pytest tests  # runner/report unit tests
