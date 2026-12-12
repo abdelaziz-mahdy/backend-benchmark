@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:benchmark_app/models/results.dart';
+import 'package:benchmark_app/state/dashboard_state.dart';
 import 'package:benchmark_app/widgets/phase_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,6 +85,19 @@ void main() {
       find.textContaining('the best rate found, held for 30 s'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the Method page explains v5, first section open', (t) async {
+    final state = await pumpApp(t, v5Bundle(), size: const Size(1400, 3000));
+    state.setPage(DashboardPage.method);
+    await settle(t);
+    expect(find.text('Search for the limit'), findsOneWidget);
+    // Section 1 (how the traffic is sent) is open, the rest are closed.
+    expect(find.textContaining('Narrow it down'), findsOneWidget);
+    expect(find.textContaining('in the confirm. The ranking'), findsNothing);
+    await t.tap(find.text('2. What the numbers mean').first);
+    await settle(t);
+    expect(find.textContaining('in the confirm. The ranking'), findsOneWidget);
   });
 
   testWidgets('on a phone the search folds into one column', (t) async {

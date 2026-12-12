@@ -528,9 +528,9 @@ class PhaseLegend extends StatelessWidget {
         ),
       if (kinds.contains(PhaseKind.tryStep))
         (
-          'Try',
-          '${n('search_step_seconds', '15')} s at one rate, searching for the '
-              'highest it can hold.',
+          'Search',
+          'steps of ${n('search_step_seconds', '15')} s at one rate each '
+              '(Try 1, Try 2…), searching for the highest it can hold.',
         ),
       if (kinds.contains(PhaseKind.confirm))
         (

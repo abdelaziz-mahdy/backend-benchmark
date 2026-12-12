@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../support.dart';
+import '../v5_quick_test.dart' show v5Bundle;
 
 /// Which shots to take: all, or those whose name contains SHOTS.
 const _only = String.fromEnvironment('SHOTS');
@@ -70,6 +71,50 @@ void main() {
 
   for (final size in const [Size(1440, 2600), Size(390, 3400)]) {
     final w = size.width.toInt();
+    testWidgets('tour at $w of a v5 quick run', (t) async {
+      if (_only.isNotEmpty &&
+          !'14-v5-framework 14b-v5-method'.contains(_only)) {
+        return;
+      }
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.runAsync(() async {
+        await t.pumpWidget(BenchmarkApp(service: ResultsService(v5Bundle())));
+        for (var i = 0; i < 20; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await t.pump();
+        }
+      });
+      final state = Provider.of<DashboardState>(
+        t.element(find.byType(Scaffold).first),
+        listen: false,
+      );
+      Future<void> shot(String name) async {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 150)),
+        );
+        for (var i = 0; i < 3; i++) {
+          await t.pump(const Duration(milliseconds: 600));
+        }
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('../../screenshots/$w-$name.png'),
+        );
+      }
+
+      state.selectFramework('go-gin');
+      await t.pump();
+      final details = find.text('Test details');
+      await t.ensureVisible(details);
+      await t.tap(details);
+      await t.pump();
+      await t.ensureVisible(details);
+      await shot('14-v5-framework');
+      state.setPage(DashboardPage.method);
+      await shot('14b-v5-method');
+    });
+
     testWidgets('tour at $w with 100 frameworks', (t) async {
       if (_only.isNotEmpty && !'11-hundred'.contains(_only)) return;
       t.view.physicalSize = size;
