@@ -4,6 +4,8 @@ framework: drogon
 kind: web_server
 version: "1.9.14"
 runtime: g++ 14 (C++17, Release)
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -19,10 +21,10 @@ implementation:
 features:
   routing:
     status: used
-    note: "registerHandler lambdas; no filters or middleware"
+    note: "registerHandler lambdas; only the app_mix routes have a filter (JwtFilter)"
   validation:
     status: none
-    note: "fields checked by hand in the handler"
+    note: "fields checked by hand in the handler (app_mix post title and body lengths too)"
   serialization:
     status: none
     note: "getJsonObject and newHttpJsonResponse hand over untyped jsoncpp values; fields are read by hand"
@@ -38,8 +40,9 @@ features:
     note: "plugins: framework-created singletons with declared dependencies, fetched by getPlugin"
     source: "https://github.com/drogonframework/drogon/wiki/ENG-10-Plugins"
   authentication:
-    status: none
-    note: "write a filter or middleware yourself"
+    status: used
+    note: "app_mix only: a Drogon filter (JwtFilter) on the app_mix routes checks the HS256 JWT with jwt-cpp; Drogon has no JWT support of its own, and the notes routes have no filter"
+    source: "https://github.com/Thalhammer/jwt-cpp"
   permissions: none
   sessions:
     status: built_in

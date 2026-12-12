@@ -7,6 +7,8 @@
 #include <string>
 #include <thread>
 
+#include "app_mix.h"
+
 using namespace drogon;
 using Callback = std::function<void(const HttpResponsePtr &)>;
 
@@ -201,6 +203,8 @@ int main()
                 static_cast<int32_t>(id));
         },
         {Get});
+
+    registerAppMix();
 
     app()
         .setLogLevel(trantor::Logger::kWarn)
