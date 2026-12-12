@@ -11,6 +11,7 @@ ALLOWED_HOSTS = ["*"]
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "notes",
+    "posts",
 ]
 MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
