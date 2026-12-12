@@ -109,7 +109,7 @@ export function phaseSentence(bars: PhaseBar[]): string {
 const H = 150; // bar area
 const TOP = 26; // room for the value over the tallest bar
 
-type Column = { kind: 'bar'; bar: PhaseBar } | { kind: 'search'; tries: PhaseBar[] };
+type Column = { kind: 'bar'; bar: PhaseBar } | { kind: 'search'; label: string; tries: PhaseBar[] };
 
 /** Words broken into lines of at most [max] characters. */
 export function wrapWords(text: string, max: number): string[] {
@@ -132,7 +132,7 @@ function captions(col: Column): { cls: string; text: string }[] {
   if (col.kind === 'search') {
     const held = col.tries.filter((t) => t.pass === true).length;
     return [
-      { cls: 'phase-label', text: 'Search' },
+      { cls: 'phase-label', text: col.label },
       { cls: 'phase-sub', text: `${col.tries.length} tries` },
       { cls: 'phase-sub ok', text: `${held} held` },
     ];
@@ -203,6 +203,11 @@ export interface PhaseChartOptions {
   subject: string;
   /** The top of the scale, so charts side by side share it. */
   top?: number;
+  /** Only the folded drawing, with narrow columns: Compare's side-by-side
+   * columns, where the wide drawing would shrink its words too far. */
+  compact?: boolean;
+  /** The legend under the chart; Compare shows it once under them all. */
+  legend?: boolean;
 }
 
 /** The phase chart, its legend and its numbers. Two drawings: one column
@@ -218,20 +223,24 @@ export function phaseChart(run: RunSummary, r: ScenarioResult, opts: PhaseChartO
   const colW = 112;
   const w = drawColumns(wideCols, colW, max, 14.5);
   const wide = `${svgOpen(`${opts.id}-w`, wideCols.length * colW, w.height, title, desc, 'chart phase-chart')}${w.svg}</svg>`;
-  const tries = bars.filter((b) => b.kind === 'tryStep');
+  // Search tries share one column; in Compare's narrow columns repeated
+  // confirms do too.
+  const folds: [PhaseKind, string][] = opts.compact ? [['tryStep', 'Search'], ['confirm', 'Confirm']] : [['tryStep', 'Search']];
   const narrowCols: Column[] = [];
-  let shown = false;
+  const shown = new Set<PhaseKind>();
   for (const bar of bars) {
-    if (bar.kind !== 'tryStep' || tries.length < 2) narrowCols.push({ kind: 'bar', bar });
-    else if (!shown) {
-      shown = true;
-      narrowCols.push({ kind: 'search', tries });
+    const fold = folds.find(([k]) => k === bar.kind);
+    const group = fold ? bars.filter((b) => b.kind === fold[0]) : [];
+    if (!fold || group.length < 2) narrowCols.push({ kind: 'bar', bar });
+    else if (!shown.has(fold[0])) {
+      shown.add(fold[0]);
+      narrowCols.push({ kind: 'search', label: fold[1], tries: group });
     }
   }
-  const nW = 84;
+  const nW = opts.compact ? 64 : 84;
   const n = drawColumns(narrowCols, nW, max, 13.5);
   const narrow = `${svgOpen(`${opts.id}-n`, narrowCols.length * nW, n.height, title, desc, 'chart phase-chart')}${n.svg}</svg>`;
-  const svg = `<div class="only-wide">${wide}</div><div class="only-narrow">${narrow}</div>`;
+  const svg = opts.compact ? narrow : `<div class="only-wide">${wide}</div><div class="only-narrow">${narrow}</div>`;
   const rows = bars.map((b) => [b.label, b.asked === null ? 'as fast as it replied' : whole(b.asked), whole(b.achieved), msText(b.p99Ms), b.outcome]);
   const table = numbersTable(
     `Each phase of ${opts.subject}`,
@@ -239,7 +248,7 @@ export function phaseChart(run: RunSummary, r: ScenarioResult, opts: PhaseChartO
     rows,
     [false, true, true, true, false],
   );
-  return `<figure class="phase">${svg}${phaseLegend(run, bars)}${table}</figure>`;
+  return `<figure class="phase">${svg}${opts.legend === false ? '' : phaseLegend(run, bars)}${table}</figure>`;
 }
 
 /** One plain line for each kind of phase shown, then the colours. */

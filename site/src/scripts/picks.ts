@@ -6,7 +6,8 @@ import { capFirst, joinAnd, numberWord } from '../lib/copy';
 import { href } from '../lib/href';
 import { esc } from '../lib/html';
 
-export const MAX_COMPARE = 4;
+export { MAX_COMPARE } from '../lib/compare';
+import { MAX_COMPARE } from '../lib/compare';
 const KEY = 'bb-compare';
 
 export interface Pick {

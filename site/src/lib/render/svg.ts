@@ -3,7 +3,7 @@
 // a little darker in light mode, as identityColor in the Flutter app), and
 // the "numbers as a table" fold under each chart.
 
-import { backendColor, lightIdentity } from '../colors';
+import { backendColor, towardBlack } from '../colors';
 import { esc } from '../html';
 
 /** A step for about five gridlines up to [max]: 1, 2, 2.5 or 5 × 10^n. */
@@ -22,7 +22,12 @@ export function c(v: number): string {
 }
 
 /** style="--c:…;--cl:…" for a framework's line or bar. */
-export const colorVars = (key: string) => `--c:${backendColor(key)};--cl:${lightIdentity(key)}`;
+/** [color] overrides the identity colour: Compare gives two frameworks of
+ * one language different colours. */
+export function colorVars(key: string, color?: string): string {
+  const c = color ?? backendColor(key);
+  return `--c:${c};--cl:${towardBlack(c, 0.25)}`;
+}
 
 /** The opening of a chart's <svg>: sized by its viewBox, labelled by its
  * own <title> and <desc>. */

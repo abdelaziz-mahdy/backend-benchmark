@@ -17,9 +17,11 @@ interface Props {
   path?: string;
   /** Which header link is this page. */
   current?: 'home' | 'method' | 'all' | 'history' | 'contributions';
+  /** A wider page for side-by-side columns (Compare). */
+  wide?: boolean;
 }
 
-const { title, description, path, current } = Astro.props;
+const { title, description, path, current, wide } = Astro.props;
 const canonical = path === undefined ? undefined : new URL(href(path), Astro.site).href;
 const favicon =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e6b5c'/%3E%3Cpath transform='translate(4 4)' fill='white' d='M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z'/%3E%3C/svg%3E";
@@ -45,7 +47,7 @@ const more = [
   <body>
     <a class="skip" href="#main">Skip to the results</a>
     <header class="site-header">
-      <div class="wrap header-row">
+      <div class:list={['wrap header-row', { wide }]}>
         <a class="wordmark" href={href('')} aria-label="Backend Bench, home: who's fastest">
           <span class="mark" set:html={icon('speed', 21)} />
           <span class="wordmark-text">Backend Bench</span>
@@ -86,12 +88,12 @@ const more = [
       </div>
     </header>
 
-    <main id="main" class="wrap">
+    <main id="main" class:list={['wrap', { wide }]}>
       <slot />
     </main>
 
     <footer class="site-footer">
-      <div class="wrap footer-row">
+      <div class:list={['wrap footer-row', { wide }]}>
         <div class="footer-about">
           <p class="wordmark static">
             <span class="mark" set:html={icon('speed', 21)} />

@@ -16,6 +16,8 @@ export interface StepLine {
   steps: LoadStep[];
   /** Its result hit the testing tool's limit. */
   capped: boolean;
+  /** Overrides the identity colour (Compare). */
+  color?: string;
 }
 
 export type StepMode = 'throughput' | 'p99';
@@ -115,8 +117,8 @@ export function stepChart(lines: StepLine[], o: StepChartOptions): string {
     const st = line.steps.filter((s) => s.targetRps > 0);
     if (!st.length) continue;
     const d = st.map((s, i) => `${i ? 'L' : 'M'}${c(x(lx(s.targetRps)))} ${c(y(yv(s)))}`).join('');
-    if (single) p.push(`<path class="area" style="${colorVars(line.key)}" d="${d}L${c(x(lx(st[st.length - 1].targetRps)))} ${HT - B}L${c(x(lx(st[0].targetRps)))} ${HT - B}Z"/>`);
-    p.push(`<path class="line" style="${colorVars(line.key)}" d="${d}"/>`);
+    if (single) p.push(`<path class="area" style="${colorVars(line.key, line.color)}" d="${d}L${c(x(lx(st[st.length - 1].targetRps)))} ${HT - B}L${c(x(lx(st[0].targetRps)))} ${HT - B}Z"/>`);
+    p.push(`<path class="line" style="${colorVars(line.key, line.color)}" d="${d}"/>`);
     for (const s of st) {
       const px = c(x(lx(s.targetRps)));
       const py = c(y(yv(s)));
@@ -125,7 +127,7 @@ export function stepChart(lines: StepLine[], o: StepChartOptions): string {
         p.push(`<rect class="pt tool" x="${c(Number(px) - 3.5)}" y="${c(Number(py) - 3.5)}" width="7" height="7" data-tip="${esc(tip)}"><title>${esc(tip)}</title></rect>`);
       else
         p.push(
-          `<circle class="pt ${s.pass ? 'ok' : 'bad'}" style="${colorVars(line.key)}" cx="${px}" cy="${py}" r="${s.pass ? 3 : 4}" data-tip="${esc(tip)}"><title>${esc(tip)}</title></circle>`,
+          `<circle class="pt ${s.pass ? 'ok' : 'bad'}" style="${colorVars(line.key, line.color)}" cx="${px}" cy="${py}" r="${s.pass ? 3 : 4}" data-tip="${esc(tip)}"><title>${esc(tip)}</title></circle>`,
         );
     }
   }
