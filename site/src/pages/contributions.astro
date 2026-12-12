@@ -1,0 +1,15 @@
+---
+// Contributions (/contributions/): static, from contributions.json.
+import Frame from '../layouts/Frame.astro';
+import '../styles/contributions.css';
+import { buildSource } from '../lib/data-fs';
+import { contributionsDescription, contributionsPage, parseContributions } from '../lib/render/contributions';
+
+const list = parseContributions(await buildSource().read('contributions.json'));
+---
+
+<Frame title="Contributions: fixes this benchmark led to · Backend Bench" description={contributionsDescription(list)} path="contributions/" current="contributions">
+  <div id="page" data-page="contributions">
+    <Fragment set:html={contributionsPage(list)} />
+  </div>
+</Frame>

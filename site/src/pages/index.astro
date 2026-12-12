@@ -13,3 +13,9 @@ const meta = rankingMeta(ctx, test, true);
 <Frame title={meta.title} description={meta.description} path="" current="home">
   <Ranking ctx={ctx} test={test} />
 </Frame>
+
+<script>
+  // Old dashboard links (#/one/gin) land here; send them on.
+  import { redirectLegacyHash } from '../scripts/legacy-hash';
+  redirectLegacyHash();
+</script>
