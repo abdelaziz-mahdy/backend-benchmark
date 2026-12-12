@@ -4,6 +4,8 @@ framework: litestar
 kind: framework
 version: "2.25.0"
 runtime: python 3.14
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -20,7 +22,7 @@ features:
   routing: used
   validation:
     status: used
-    note: "msgspec decodes and checks the POST body; query and path params are parsed as int"
+    note: "msgspec decodes and checks the POST bodies (app_mix's title and body lengths through msgspec.Meta); query and path params are parsed as int, app_mix's limit bounded with Parameter(ge, le)"
     source: "https://docs.litestar.dev/latest/usage/requests.html"
   serialization:
     status: used
@@ -39,9 +41,9 @@ features:
     note: "Provide() dependencies are not used; the pool is a module global"
     source: "https://docs.litestar.dev/latest/usage/dependency-injection.html"
   authentication:
-    status: built_in
-    note: "session and JWT security backends; not used"
-    source: "https://docs.litestar.dev/latest/usage/security/security-backends.html"
+    status: used
+    note: "app_mix only: Litestar's JWTAuth security backend (HS256, signature and exp, PyJWT underneath) as middleware on the three handlers; the user id comes from sub with no lookup, and the notes routes have no auth"
+    source: "https://docs.litestar.dev/latest/usage/security/jwt.html"
   permissions:
     status: built_in
     note: "guards; none on these routes"
