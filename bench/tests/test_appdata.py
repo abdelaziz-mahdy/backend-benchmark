@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import random
+import re
 from pathlib import Path
 
 import yaml
@@ -55,6 +56,20 @@ def test_compose_secret_matches():
     compose = yaml.safe_load((BENCH / "compose.yaml").read_text())
     assert compose["services"]["benchmark"]["environment"]["JWT_SECRET"] == appdata.JWT_SECRET
     assert "./sql/app_schema.sql:/docker-entrypoint-initdb.d/10-app.sql:ro" in compose["services"]["db"]["volumes"]
+
+
+def test_lib_js_matches_appdata():
+    """scenarios/lib.js copies appdata's constants; with them its token() was
+    checked against GOLDEN_TOKEN_USER_1 by running k6 once."""
+    lib = (BENCH / "scenarios" / "lib.js").read_text()
+    assert f"const JWT_SECRET = '{appdata.JWT_SECRET}';" in lib
+    for name, value in (("APP_IAT", appdata.IAT), ("APP_EXP", appdata.EXP), ("APP_USERS", appdata.USERS),
+                        ("APP_POSTS", appdata.POSTS), ("FEED_LIMIT", appdata.FEED_LIMIT)):
+        assert f"const {name} = {value};" in lib
+    post = lib.split("const POST = {", 1)[1].split("};", 1)[0]
+    title, body = post.split("body:", 1)
+    assert f"title: '{appdata.POST_TITLE}'" in title
+    assert "".join(re.findall(r"'([^']*)'", body)) == appdata.POST_BODY
 
 
 def test_schema_seeds_what_appdata_says():

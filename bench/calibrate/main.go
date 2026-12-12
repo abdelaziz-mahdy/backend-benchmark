@@ -6,16 +6,28 @@ package main
 import (
 	"net/http"
 	"os"
+	"strings"
 )
 
-func main() {
-	body := []byte(`{"message":"Hello World"}`)
-	answer := func(w http.ResponseWriter, _ *http.Request) {
+// appReplyBytes is about what an app_mix feed reply weighs, so the load
+// tool's ceiling for app_mix counts reading replies that large.
+const appReplyBytes = 8192
+
+func reply(body []byte) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(body)
 	}
+}
+
+func main() {
+	answer := reply([]byte(`{"message":"Hello World"}`))
+	// {"data":"xxx...x"}, exactly appReplyBytes long.
+	pad := appReplyBytes - len(`{"data":""}`)
+	appReply := reply([]byte(`{"data":"` + strings.Repeat("x", pad) + `"}`))
 	http.HandleFunc("/health", answer)
 	http.HandleFunc("/no_db_endpoint/", answer)
+	http.HandleFunc("/app_reply/", appReply)
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8000"

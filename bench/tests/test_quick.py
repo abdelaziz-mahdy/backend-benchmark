@@ -228,3 +228,27 @@ def test_ceiling_per_layout():
     assert calibrate.ceiling(loadgen, "no_db") == 150_000.0
     assert calibrate.ceiling(loadgen, "db_read") == 110_000.0
     assert calibrate.ceiling(None, "db_read") is None
+
+
+def test_app_mix_ceiling_reads_the_8kb_measurement():
+    from benchlib import calibrate
+    loadgen = {"default": {"rps": 120_000, "workers": 128}, "no_db": {"rps": 150_000, "workers": 256},
+               "app": {"rps": 60_000, "workers": 512}}
+    assert calibrate.ceiling(loadgen, "app_mix") == 60_000
+    assert calibrate.ceiling(loadgen, "db_mixed") == 120_000
+    # A run calibrated before the 8 KB measurement existed, or where it failed.
+    del loadgen["app"]
+    assert calibrate.ceiling(loadgen, "app_mix") == 120_000
+    assert calibrate.ceiling({**loadgen, "app": None}, "app_mix") == 120_000
+
+
+def test_calibrate_app_targets(tmp_path):
+    import json
+    from benchlib import targets
+    path = tmp_path / "c.jsonl"
+    targets.write(path, "calibrate_app", "rest", "http://benchmark:8000", count=100)
+    for line in path.read_text().splitlines():
+        t = json.loads(line)
+        assert (t["method"], t["url"]) == ("GET", "http://benchmark:8000/app_reply/")
+        assert t["header"]["Authorization"][0].startswith("Bearer ey")
+        assert "body" not in t

@@ -143,6 +143,11 @@ class Requests:
             if r < 0.6:
                 return self.feed(user)
             return self.post_one(user) if r < 0.85 else self.create_post(user)
+        if scenario == "calibrate_app":
+            # The calibration server's 8 KB reply (calibrate.py), sent with a
+            # login token like app_mix's requests.
+            return self._target("GET", "/app_reply/", extra={
+                "Authorization": [f"Bearer {appdata.user_token(appdata.zipf_user(self.rand))}"]})
         raise ValueError(f"unknown scenario {scenario}")
 
 
