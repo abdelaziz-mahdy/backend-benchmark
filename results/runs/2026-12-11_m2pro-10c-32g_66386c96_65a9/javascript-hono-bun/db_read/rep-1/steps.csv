@@ -1,0 +1,2 @@
+phase,workers,target_rps,achieved_rps,requests,dropped,error_rate,p50_ms,p90_ms,p99_ms,p999_ms,avg_ms,ok_rps,app_cpu,app_mem_mb,db_cpu,db_mem_mb,k6_cpu,k6_bound,k6_exit,start_s,end_s,refine,recovery_s,restarted,pass
+sustained,0,46850,46851.583333333336,2811095,0,0.0,1.88625,8.727959,70.746042,93.093583,4.843059772073159,46849.23733669154,177.90347826086958,83.40478260869565,187.73739130434785,109.7530434782609,264.5468695652172,False,0,30.8,91.3,False,0.0,False,True
