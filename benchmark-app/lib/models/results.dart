@@ -1,7 +1,10 @@
 // Data model for the files written by bench/report/report.py:
 // assets/results/index.json and assets/results/runs/<id>.json.
 
+import 'features.dart';
 import 'tests.dart';
+
+export 'features.dart';
 
 double? _num(Object? v) => v is num ? v.toDouble() : null;
 
@@ -135,6 +138,9 @@ class RunIndexEntry {
   String get groupKey => '${machine.slug}|$methodology';
 
   bool get isLegacy => methodology == 'v1';
+
+  /// Quick mode: one probe, holds and a burst per test.
+  bool get isQuick => methodology.endsWith('-quick');
 }
 
 /// One load step: target rate and what the backend delivered.
@@ -206,6 +212,108 @@ class TimeSeries {
   bool get isEmpty => t.isEmpty;
 }
 
+/// What a quick run (v4-quick) measured in one test: the closed-loop
+/// probe's peak, the highest hold that stayed within the limits, the 2x
+/// burst and how long it took to recover. Null fields were not recorded.
+class QuickResult {
+  final double? peakRps;
+  final double? probeP99Ms;
+  final double? sustainedRps;
+
+  /// The sustained rate as a share of the peak (0.8, 0.65 or 0.5).
+  final double? sustainedShare;
+  final double? sustainedP99Ms;
+
+  /// What the burst asked for (twice the peak) and what got through.
+  final double? burstRps;
+  final double? burstAchievedRps;
+  final double? burstErrorRate;
+  final double? burstP99Ms;
+
+  /// Seconds until it answered health checks again after the burst.
+  final double? recoveryS;
+  final bool restarted;
+  final bool loadgenBound;
+
+  const QuickResult({
+    this.peakRps,
+    this.probeP99Ms,
+    this.sustainedRps,
+    this.sustainedShare,
+    this.sustainedP99Ms,
+    this.burstRps,
+    this.burstAchievedRps,
+    this.burstErrorRate,
+    this.burstP99Ms,
+    this.recoveryS,
+    this.restarted = false,
+    this.loadgenBound = false,
+  });
+
+  static QuickResult? fromJson(Object? json) {
+    if (json is! Map) return null;
+    return QuickResult(
+      peakRps: _num(json['peak_rps']),
+      probeP99Ms: _num(json['probe_p99_ms']),
+      sustainedRps: _num(json['sustained_rps']),
+      sustainedShare: _num(json['sustained_share']),
+      sustainedP99Ms: _num(json['sustained_p99_ms']),
+      burstRps: _num(json['burst_rps']),
+      burstAchievedRps: _num(json['burst_achieved_rps']),
+      burstErrorRate: _num(json['burst_error_rate']),
+      burstP99Ms: _num(json['burst_p99_ms']),
+      recoveryS: _num(json['recovery_s']),
+      restarted: json['restarted'] == true,
+      loadgenBound: json['loadgen_bound'] == true,
+    );
+  }
+}
+
+/// One phase of a quick run, in time order: warmup, probe, a hold at a
+/// share of the peak ("sustained", then "fallback"), burst.
+class Phase {
+  final String name;
+  final double targetRps;
+  final double achievedRps;
+  final double errorRate;
+  final double p99Ms;
+  final double startS;
+  final double endS;
+
+  /// Holds only: it stayed within the limits.
+  final bool pass;
+  final bool k6Bound;
+  final double recoveryS;
+
+  const Phase({
+    required this.name,
+    required this.targetRps,
+    required this.achievedRps,
+    required this.errorRate,
+    required this.p99Ms,
+    required this.startS,
+    required this.endS,
+    required this.pass,
+    this.k6Bound = false,
+    this.recoveryS = 0,
+  });
+
+  factory Phase.fromJson(Map<String, dynamic> j) => Phase(
+    name: j['phase'] as String? ?? '',
+    targetRps: _num(j['target_rps']) ?? 0,
+    achievedRps: _num(j['achieved_rps']) ?? 0,
+    errorRate: _num(j['error_rate']) ?? 0,
+    p99Ms: _num(j['p99_ms']) ?? 0,
+    startS: _num(j['start_s']) ?? 0,
+    endS: _num(j['end_s']) ?? 0,
+    pass: j['pass'] == true,
+    k6Bound: j['k6_bound'] == true,
+    recoveryS: _num(j['recovery_s']) ?? 0,
+  );
+
+  bool get isHold => name == 'sustained' || name == 'fallback';
+}
+
 class ScenarioResult {
   final int reps;
   final Map<String, Stat> stats;
@@ -220,6 +328,12 @@ class ScenarioResult {
   final TimeSeries timeseries;
   final String? fromRun;
 
+  /// Quick runs only: the probe, holds, burst and recovery.
+  final QuickResult? quick;
+
+  /// Quick runs only: every phase in time order, with its start and end.
+  final List<Phase> phases;
+
   const ScenarioResult({
     required this.reps,
     required this.stats,
@@ -230,6 +344,8 @@ class ScenarioResult {
     required this.steps,
     required this.timeseries,
     required this.fromRun,
+    this.quick,
+    this.phases = const [],
   });
 
   static const statKeys = [
@@ -269,6 +385,12 @@ class ScenarioResult {
       ],
       timeseries: TimeSeries.fromJson(j['timeseries']),
       fromRun: j['from_run'] as String?,
+      quick: QuickResult.fromJson(j['quick']),
+      phases: [
+        ...?(j['phases'] as List?)?.whereType<Map<String, dynamic>>().map(
+          Phase.fromJson,
+        ),
+      ],
     );
   }
 }
@@ -374,6 +496,10 @@ class BackendResult {
   final BackendKind? kind;
   final Implementation? implementation;
 
+  /// What the framework does for this app, by feature key
+  /// ([kFeatureOrder]); empty when the run and manifest predate it.
+  final Map<String, Feature> features;
+
   /// "run" when recorded with the run, "manifest" when report.py filled it
   /// from the current source because the run predates the field.
   final String? implementationFrom;
@@ -406,6 +532,7 @@ class BackendResult {
     this.kind,
     this.overall,
     this.formerName,
+    this.features = const {},
   });
 
   /// The same backend shown under [newName]; numbers are untouched.
@@ -431,6 +558,7 @@ class BackendResult {
           scenarios: scenarios,
           overall: overall,
           formerName: name,
+          features: features,
         );
 
   factory BackendResult.fromJson(Map<String, dynamic> j) {
@@ -462,8 +590,17 @@ class BackendResult {
       implementationFrom: j['implementation_from'] as String?,
       scenarios: scenarios,
       overall: OverallScore.fromJson(j['overall']),
+      features: Feature.mapFromJson(j['features']),
     );
   }
+
+  /// Features beyond routing and JSON that run on every measured request
+  /// (an ORM, validation, sessions...), in [kFeatureOrder]: what makes its
+  /// requests do more than a plain web server's.
+  List<String> get doesMore => [
+    for (final k in kRequestPathExtras)
+      if (features[k]?.status == FeatureStatus.used) k,
+  ];
 
   /// Source folder on GitHub (main branch), when the backend still exists.
   String? get sourceUrl =>
@@ -631,6 +768,10 @@ class RunSummary {
   }
 
   bool get isLegacy => methodology == 'v1';
+
+  /// Quick mode (v4-quick and later): one probe, holds and a burst per
+  /// test, one try.
+  bool get isQuick => methodology.endsWith('-quick');
 
   /// Cores pinned to each app, from the "0-1" cpuset; "2" when unknown.
   String get appCores {

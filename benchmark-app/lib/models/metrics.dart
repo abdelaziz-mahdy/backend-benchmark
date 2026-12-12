@@ -1,7 +1,7 @@
 import 'results.dart';
 import 'tests.dart';
 
-enum Unit { rps, ms, percent, cpu, mb, ratio, bytes }
+enum Unit { rps, ms, percent, cpu, mb, ratio, bytes, seconds }
 
 /// A number the dashboard can rank, chart and compare.
 class Metric {
@@ -201,6 +201,46 @@ class Metrics {
     },
   );
 
+  // Quick runs only (v4-quick): the burst and the recovery after it.
+  static final burst = Metric(
+    id: 'burst_achieved_rps',
+    label: 'Burst: got through',
+    short: 'Burst',
+    unit: Unit.rps,
+    higherIsBetter: true,
+    help:
+        'Requests a second answered while twice its peak was sent for 10 '
+        'seconds.',
+    value: (r) => r.quick?.burstAchievedRps,
+  );
+  static final burstErrors = Metric(
+    id: 'burst_error_rate',
+    label: 'Burst: failed',
+    short: 'Burst failed',
+    unit: Unit.percent,
+    higherIsBetter: false,
+    help: 'Share of requests that failed during the burst.',
+    value: (r) => r.quick?.burstErrorRate,
+  );
+  static final burstP99 = Metric(
+    id: 'burst_p99_ms',
+    label: 'Burst: p99 latency',
+    short: 'Burst p99',
+    unit: Unit.ms,
+    higherIsBetter: false,
+    help: '99th percentile response time during the burst.',
+    value: (r) => r.quick?.burstP99Ms,
+  );
+  static final recovery = Metric(
+    id: 'recovery_s',
+    label: 'Recovery',
+    short: 'Recovery',
+    unit: Unit.seconds,
+    higherIsBetter: false,
+    help: 'Seconds until it answered health checks again after the burst.',
+    value: (r) => r.quick?.recoveryS,
+  );
+
   /// Leaderboard columns, in order.
   static final table = [
     sustainable,
@@ -216,6 +256,10 @@ class Metrics {
   static final all = [
     sustainable,
     peak,
+    burst,
+    burstErrors,
+    burstP99,
+    recovery,
     avgRps,
     p50,
     p90,

@@ -55,6 +55,7 @@ String _fmt(Metric m, double? v) {
     Unit.cpu => '${math.min(100, v.round())}%',
     Unit.mb => memText(v),
     Unit.bytes => bytesText(v),
+    Unit.seconds => secondsText(v),
     Unit.percent => formatMetricShort(m, v),
   };
 }

@@ -1,4 +1,5 @@
 import '../models/metrics.dart';
+import '../models/plain.dart' show secondsText;
 
 /// Formats a numeric value for display.
 /// >= 1M -> "1.2M", >= 1K -> "1.2K", whole numbers show as int, else 1-2 decimals.
@@ -32,6 +33,7 @@ String formatMetric(Metric metric, double? value) {
     Unit.mb => formatMb(value),
     Unit.ratio => formatRps(value),
     Unit.bytes => '${value.round()} bytes',
+    Unit.seconds => secondsText(value),
   };
 }
 
@@ -48,6 +50,7 @@ String formatMetricShort(Metric metric, double? value) {
     Unit.percent => _percentShare(value),
     Unit.cpu => '${value.toStringAsFixed(0)}%',
     Unit.mb => formatMb(value),
+    Unit.seconds => secondsText(value),
     _ => formatRps(value),
   };
 }

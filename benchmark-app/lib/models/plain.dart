@@ -184,6 +184,10 @@ String cpuText(double v, int cores) =>
 
 /// Memory: "383 MB", "1.9 GB".
 /// Bytes on the wire: "1,152 bytes".
+/// "2 s", "1.5 s".
+String secondsText(double v) =>
+    '${v < 10 && v != v.roundToDouble() ? v.toStringAsFixed(1) : whole(v)} s';
+
 String bytesText(double v) => '${whole(v)} bytes';
 
 /// Memory: "512 MB", "1.8 GB".
@@ -806,6 +810,15 @@ enum Measure {
     'Most replies a second, at any speed',
     'the most replies a second it gave at any step, however slow they were',
   ),
+  burst(
+    'Burst: replies a second',
+    'how many replies a second got through while we sent twice its peak '
+        'for 10 seconds',
+  ),
+  recovery(
+    'Recovery after the burst',
+    'how many seconds it took to answer normally again after the burst',
+  ),
   typical('Median reply time', 'half of all replies came back faster'),
   slow('Reply time 99 in 100 beat', '99 of every 100 replies came back faster'),
   processor('Processor use', 'how much of its processor cores it used'),
@@ -835,12 +848,20 @@ enum Measure {
       this == load ? capFirst(unitFor(headlineOf(run), run)) : label;
 
   /// More is better for replies a second; less for everything else.
-  bool get higherIsBetter => this == load || this == peak;
+  bool get higherIsBetter => this == load || this == peak || this == burst;
+
+  /// Measured only in quick runs.
+  bool get quickOnly => this == burst || this == recovery;
+
+  /// The measures the ranking on the home page sorts by.
+  static const ranking = [load, peak, burst, recovery];
 
   /// The number behind it; [headline] is the run's result.
   Metric metric(Metric headline) => switch (this) {
     load => headline,
     peak => Metrics.peak,
+    burst => Metrics.burst,
+    recovery => Metrics.recovery,
     typical => Metrics.p50,
     slow => Metrics.p99,
     processor => Metrics.cpu,
@@ -852,7 +873,8 @@ enum Measure {
   double? value(ScenarioResult r, Metric headline) => metric(headline).value(r);
 
   String format(double v, int cores) => switch (this) {
-    load || peak => whole(v),
+    load || peak || burst => whole(v),
+    recovery => secondsText(v),
     typical || slow => msText(v),
     processor => cpuText(v, cores),
     memory => memText(v),
@@ -939,6 +961,10 @@ String plainMetricLabel(Metric m, [RunSummary? run]) => switch (m.id) {
   'rps_per_100mb' => 'Replies a second per 100 MB of memory',
   'bytes_in' => 'Bytes a reply',
   'bytes_out' => 'Bytes a request',
+  'burst_achieved_rps' => 'Burst: replies a second',
+  'burst_error_rate' => 'Burst: requests that failed',
+  'burst_p99_ms' => 'Burst: reply time 99 in 100 beat',
+  'recovery_s' => 'Recovery after the burst',
   _ => m.label,
 };
 
