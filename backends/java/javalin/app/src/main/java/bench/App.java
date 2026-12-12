@@ -1,5 +1,6 @@
 package bench;
 
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
@@ -44,18 +45,22 @@ public final class App {
         HikariDataSource ds = new HikariDataSource(hc);
 
         createTable(ds);
+        AppMix appMix = new AppMix(ds, System.getenv("JWT_SECRET"));
 
         Javalin.create(config -> {
             config.jetty.port = 8000;
             config.startup.showJavalinBanner = false;
             config.startup.showOldJavalinVersionWarning = false;
-            config.jsonMapper(new JavalinJackson());
+            // ISO 8601 strings for app_mix's created_at (Instant, via jackson-datatype-jsr310).
+            config.jsonMapper(new JavalinJackson().updateMapper(
+                    m -> m.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)));
 
             config.routes.get("/health", ctx -> health(ds, ctx));
             config.routes.get("/no_db_endpoint/", ctx -> ctx.json(NO_DB));
             config.routes.post("/notes/", ctx -> create(ds, ctx));
             config.routes.get("/notes/", ctx -> list(ds, ctx));
             config.routes.get("/notes/{id}", ctx -> get(ds, ctx));
+            appMix.register(config.routes);
         }).start();
     }
 

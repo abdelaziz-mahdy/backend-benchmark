@@ -1,6 +1,8 @@
 const std = @import("std");
 const httpz = @import("httpz");
 const pg = @import("pg");
+const appmix = @import("appmix.zig");
+const JwtAuth = @import("JwtAuth.zig");
 
 const migration = @embedFile("migration.sql");
 
@@ -79,6 +81,16 @@ pub fn main(init: std.process.Init) !void {
     router.get("/notes/", listNotes, .{});
     router.post("/notes/", createNote, .{});
     router.get("/notes/:id", getNote, .{});
+
+    // app_mix: only this group runs the JWT middleware.
+    const jwt_secret = getenv(env, "JWT_SECRET", "");
+    if (jwt_secret.len == 0) return error.MissingJwtSecret;
+    const jwt_auth = try server.middleware(JwtAuth, .{ .io = io, .secret = jwt_secret });
+    const app_handlers = appmix.Handlers(App);
+    var app_routes = router.group("", .{ .middlewares = &.{jwt_auth} });
+    app_routes.get("/feed/", app_handlers.feed, .{});
+    app_routes.get("/posts/:id", app_handlers.getPost, .{});
+    app_routes.post("/posts/", app_handlers.createPost, .{});
 
     std.log.info("Server running on port 8000", .{});
     try server.listen();

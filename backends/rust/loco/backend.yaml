@@ -4,6 +4,8 @@ framework: loco
 kind: framework
 version: "1.4.0"
 runtime: rust 1.99
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -23,8 +25,8 @@ features:
     note: "Loco's default middleware (catch_panic, etag, limit_payload, logger, request_id, powered_by) runs on every request"
     source: "https://loco.rs/docs/reference/middleware/"
   validation:
-    status: built_in
-    note: "JsonValidate extractor with the validator crate; the app uses plain Json"
+    status: used
+    note: "app_mix only: Loco's JsonValidate and QueryValidate extractors check the new post and the feed limit with the validator crate; the notes routes use plain Json"
     source: "https://loco.rs/docs/how-to/validate-requests/"
   serialization:
     status: used
@@ -32,7 +34,7 @@ features:
     source: "https://loco.rs/docs/how-to/respond-formats/"
   orm:
     status: used
-    note: "SeaORM entities for every note query"
+    note: "SeaORM entities for every note query and for app_mix's users and posts"
     source: "https://loco.rs/docs/how-to/add-model/"
   migrations:
     status: used
@@ -43,8 +45,8 @@ features:
     note: "AppContext reaches handlers as axum State; its SharedStore type-keyed container is not used"
     source: "https://loco.rs/docs/explanation/appcontext-and-di/"
   authentication:
-    status: built_in
-    note: "JWT and API key auth"
+    status: used
+    note: "app_mix only: a request extractor checks the HS256 JWT with jsonwebtoken. Loco's own auth::JWT extractor cannot read the benchmark's tokens (it verifies HS512 by default, wants a pid claim instead of sub, and a base64 secret), so it is not used; the notes routes have no auth"
     source: "https://loco.rs/docs/how-to/jwt-auth/"
   permissions: none
   sessions:

@@ -4,6 +4,8 @@ framework: javalin
 kind: web_server
 version: "7.3.0"
 runtime: java 25
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -20,12 +22,12 @@ implementation:
 features:
   routing: used
   validation:
-    status: built_in
-    note: "Javalin's validator API (bodyValidator, queryParamAsClass); the app does not check fields"
+    status: used
+    note: "app_mix only: Javalin's validator API checks the new post (bodyValidator) and the feed limit (queryParamAsClass); the notes routes are not validated"
     source: "https://javalin.io/documentation#validation"
   serialization:
     status: used
-    note: "ctx.json and ctx.bodyAsClass through Javalin's JavalinJackson mapper; Jackson itself is added as a dependency"
+    note: "ctx.json and ctx.bodyAsClass through Javalin's JavalinJackson mapper; Jackson itself (and jackson-datatype-jsr310 for app_mix's timestamps) is added as a dependency"
     source: "https://javalin.io/documentation#configuring-the-json-mapper"
   orm:
     status: none
@@ -35,9 +37,9 @@ features:
     note: "CREATE TABLE IF NOT EXISTS on start"
   dependency_injection: none
   authentication:
-    status: built_in
-    note: "the bundled basic auth plugin; anything else is your own before handler"
-    source: "https://javalin.io/documentation#bundledpluginsconfig"
+    status: used
+    note: "app_mix only: beforeMatched handlers on the three app_mix paths check the HS256 JWT with auth0 java-jwt (Javalin bundles only basic auth); the notes routes have no auth"
+    source: "https://github.com/auth0/java-jwt"
   permissions:
     status: none
     note: "routes can carry roles, but the check is your own beforeMatched handler"

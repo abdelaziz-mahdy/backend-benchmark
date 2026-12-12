@@ -4,6 +4,8 @@ framework: gorilla/mux
 kind: web_server
 version: "1.8.1"
 runtime: go 1.27
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -20,7 +22,7 @@ features:
   routing: used
   validation:
     status: none
-    note: "fields checked by hand in the handler"
+    note: "fields checked by hand in the handler (app_mix post title and body lengths too)"
   serialization:
     status: none
     note: "encoding/json from the standard library"
@@ -31,7 +33,10 @@ features:
     status: none
     note: "CREATE TABLE IF NOT EXISTS on start"
   dependency_injection: none
-  authentication: none
+  authentication:
+    status: used
+    note: "app_mix only: HS256 JWT checked by golang-jwt/jwt v5 in a subrouter middleware (mux ships no auth); the notes routes have no auth"
+    source: "https://github.com/golang-jwt/jwt"
   permissions: none
   sessions:
     status: built_in

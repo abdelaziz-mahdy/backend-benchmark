@@ -4,6 +4,8 @@ framework: aspnetcore
 kind: framework
 version: "10.0 (EF Core 10.0.12)"
 runtime: .NET 10
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -19,8 +21,8 @@ implementation:
 features:
   routing: used
   validation:
-    status: built_in
-    note: "minimal API validation (AddValidation, new in .NET 10) is not turned on; the app does not check fields"
+    status: used
+    note: "app_mix only: minimal API validation (AddValidation, new in .NET 10) checks the new post ([StringLength]) and the feed limit ([Range]); the notes models carry no rules"
     source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-10.0#validation-support-in-minimal-apis"
   serialization:
     status: used
@@ -28,7 +30,7 @@ features:
     source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses?view=aspnetcore-10.0"
   orm:
     status: used
-    note: "EF Core with a pooled DbContext; reads use AsNoTracking"
+    note: "EF Core with pooled DbContexts (notes, and app_mix's users and posts); reads use AsNoTracking"
     source: "https://learn.microsoft.com/en-us/ef/core/"
   migrations:
     status: used
@@ -39,12 +41,12 @@ features:
     note: "each handler gets a NoteContext from the built-in container, scoped to the request"
     source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0"
   authentication:
-    status: built_in
-    note: "authentication middleware is not added"
-    source: "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/?view=aspnetcore-10.0"
+    status: used
+    note: "app_mix only: JwtBearer (Microsoft.AspNetCore.Authentication.JwtBearer) checks the HS256 token for the app_mix route group's policy; there is no default scheme, so the notes routes run no authentication handler"
+    source: "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0"
   permissions:
     status: built_in
-    note: "authorization middleware and policies are not added"
+    note: "authorization policies; app_mix's policy only requires a signed-in user"
     source: "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/introduction?view=aspnetcore-10.0"
   sessions:
     status: built_in

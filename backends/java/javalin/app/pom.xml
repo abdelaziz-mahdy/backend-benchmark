@@ -17,6 +17,7 @@
         <hikari.version>7.1.0</hikari.version>
         <postgresql.version>42.7.15</postgresql.version>
         <slf4j.version>2.0.20</slf4j.version>
+        <java-jwt.version>4.6.2</java-jwt.version>
     </properties>
 
     <dependencies>
@@ -29,6 +30,17 @@
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
             <version>${jackson.version}</version>
+        </dependency>
+        <!-- app_mix: Instant as ISO 8601 and the JWT login check -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.auth0</groupId>
+            <artifactId>java-jwt</artifactId>
+            <version>${java-jwt.version}</version>
         </dependency>
         <dependency>
             <groupId>com.zaxxer</groupId>
