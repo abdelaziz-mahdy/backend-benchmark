@@ -25,7 +25,8 @@ features:
     source: "https://guides.rubyonrails.org/api_app.html"
   validation:
     status: used
-    note: "app_mix only: Active Record length validations on the Post model check the new post (422 when invalid); the Note model declares none and its params go straight to create!"
+    scope: [app_mix]
+    note: "Real-app test only: Active Record length validations on the Post model check the new post (422 when invalid); the Note model declares none and its params go straight to create!"
     source: "https://guides.rubyonrails.org/active_record_validations.html"
   serialization:
     status: used
@@ -41,9 +42,9 @@ features:
     source: "https://guides.rubyonrails.org/active_record_migrations.html"
   dependency_injection: none
   authentication:
-    status: used
-    note: "app_mix only: a before_action on the app_mix controller checks the HS256 JWT with the jwt gem (Rails' own helpers are sessions, basic and opaque token auth); the notes routes have no auth"
-    source: "https://github.com/jwt/ruby-jwt"
+    status: built_in
+    note: "Rails 8 authentication generator and HTTP basic/token helpers. Real-app test: a before_action on the app_mix controller checks the HS256 JWT with the jwt gem (Rails' own helpers are sessions, basic and opaque token auth); the notes routes have no auth"
+    source: "https://guides.rubyonrails.org/security.html#authentication"
   permissions:
     status: none
     note: "Pundit and CanCanCan are third-party"

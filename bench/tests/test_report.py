@@ -452,7 +452,7 @@ def test_site_summary_has_every_headline_number_but_no_time_series(tmp_path):
             assert s["quick"] == report.clean(src["scenarios"][sc]["quick"])
         # Feature states stay for the ranking's chips; notes go to the detail.
         for f in (b.get("features") or {}).values():
-            assert set(f) == {"status"}
+            assert set(f) <= {"status", "scope"}  # notes and docs stay in the detail file
     size = len((out / SITE_RUN / "summary.json").read_bytes())
     assert size < len(full) / 5, (size, len(full))
 
@@ -524,3 +524,17 @@ def test_app_mix_stays_out_of_the_overall_score():
     a, b = summary["backends"]
     assert "app_mix" not in report.SCORE_SCENARIOS
     assert a["overall"]["score"] == 100 and b["overall"]["score"] == 50
+
+
+def test_feature_scope_is_kept_and_checked():
+    from benchlib import manifest as m
+    raw = {f: "none" for f in m.FEATURES}
+    raw["authentication"] = {"status": "used", "scope": ["app_mix"], "note": "JWT"}
+    assert m.normalize_features(raw)["authentication"]["scope"] == ["app_mix"]
+    assert "scope" not in m.normalize_features(raw)["orm"]
+    assert m.feature_problems(raw) == []
+    raw["authentication"]["scope"] = ["nope"]
+    assert m.feature_problems(raw) == ["authentication: scope 'nope' is not a test"]
+    raw["orm"] = {"status": "built_in", "scope": "app_mix"}
+    raw["authentication"]["scope"] = "app_mix"
+    assert m.feature_problems(raw) == ["orm: scope only makes sense with status used"]

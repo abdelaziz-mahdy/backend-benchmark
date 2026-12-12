@@ -22,7 +22,8 @@ features:
   routing: used
   validation:
     status: used
-    note: "app_mix only: JSON Schema (Ajv) checks the feed limit, the post id and the new post body; the notes routes have no body or querystring schema"
+    scope: [app_mix]
+    note: "Real-app test only: JSON Schema (Ajv) checks the feed limit, the post id and the new post body; the notes routes have no body or querystring schema"
     source: "https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/"
   serialization:
     status: used
@@ -40,7 +41,8 @@ features:
     source: "https://github.com/fastify/fastify-awilix"
   authentication:
     status: used
-    note: "app_mix only: the core plugin @fastify/jwt checks the HS256 JWT (request.jwtVerify in an onRequest hook on the three routes, its token cache left off); the notes routes have no auth"
+    scope: [app_mix]
+    note: "Real-app test only: the core plugin @fastify/jwt checks the HS256 JWT (request.jwtVerify in an onRequest hook on the three routes, its token cache left off); the notes routes have no auth"
     source: "https://github.com/fastify/fastify-jwt"
   permissions:
     status: none

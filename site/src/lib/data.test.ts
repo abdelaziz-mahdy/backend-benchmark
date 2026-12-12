@@ -107,3 +107,17 @@ describe('loadHistory', () => {
     expect(h[V5]['go-gin'].db_mixed.sustainable_rps).toBeGreaterThan(0);
   });
 });
+
+describe('feature scope', () => {
+  it('a login check scoped to app_mix shows only in app_mix', async () => {
+    const { runsIn } = await import('./metrics');
+    const auth = { status: 'used' as const, note: null, source: null, scope: ['app_mix'] };
+    const orm = { status: 'used' as const, note: null, source: null };
+    expect(runsIn(auth, 'app_mix')).toBe(true);
+    expect(runsIn(auth, 'db_read')).toBe(false);
+    expect(runsIn(auth)).toBe(false);
+    expect(runsIn(orm, 'db_read')).toBe(true);
+    expect(runsIn(orm)).toBe(true);
+    expect(runsIn({ ...orm, status: 'built_in' }, 'db_read')).toBe(false);
+  });
+});

@@ -23,7 +23,13 @@ class RankRow {
   /// The number it is ranked by; null when not measured.
   final double? value;
 
-  const RankRow(this.backend, this.result, this.value);
+  /// The test it is ranked in.
+  final String? test;
+
+  const RankRow(this.backend, this.result, this.value, {this.test});
+
+  /// What its requests do beyond routing and JSON in [test].
+  List<String> get extras => backend.requestExtrasIn(test);
 
   QuickResult? get quick => result?.quick;
   double? get sustained => result == null ? null : headline(result!);
@@ -43,7 +49,8 @@ List<RankRow> rankRows(RunSummary run, String test, Measure by) {
   final metric = by.metric(headlineOf(run));
   final rows = [
     for (final b in run.backends)
-      if (b.scenarios[test] case final r?) RankRow(b, r, metric.value(r)),
+      if (b.scenarios[test] case final r?)
+        RankRow(b, r, metric.value(r), test: test),
   ];
   int cmp(RankRow a, RankRow b) {
     final x = a.value, y = b.value;
@@ -796,13 +803,13 @@ class _SortHead extends StatelessWidget {
 /// Features beyond routing and JSON that run on every request, as small
 /// outlined chips: [Validation] [ORM]. What that means is behind a hover.
 class FeatureChips extends StatelessWidget {
-  final BackendResult backend;
+  final List<String> extras;
 
-  const FeatureChips({super.key, required this.backend});
+  const FeatureChips({super.key, required this.extras});
 
   @override
   Widget build(BuildContext context) {
-    final extra = backend.requestExtras;
+    final extra = extras;
     if (extra.isEmpty) return const SizedBox.shrink();
     final p = context.palette;
     final t = Txt(p);
@@ -945,8 +952,8 @@ String _measureText(Measure m, RankRow r) {
 String _rowLabel(int rank, RankRow r, RunSummary run, List<Measure> ms) => [
   '$rank. ${r.backend.name}, ${aboutLine(r.backend)}',
   for (final m in ms) '${rankLabel(m, run)} ${_measureText(m, r)}',
-  if (r.backend.requestExtras.isNotEmpty)
-    'on every request: ${r.backend.requestExtras.map(featureWord).join(', ')}',
+  if (r.extras.isNotEmpty)
+    'on every request: ${r.extras.map(featureWord).join(', ')}',
 ].join(', ');
 
 class _WideRow extends StatelessWidget {
@@ -1023,10 +1030,10 @@ class _WideRow extends StatelessWidget {
                                 aboutLine(b),
                                 style: t.small.copyWith(fontSize: 13.5),
                               ),
-                              if (b.requestExtras.isNotEmpty)
+                              if (row.extras.isNotEmpty)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 4),
-                                  child: FeatureChips(backend: b),
+                                  child: FeatureChips(extras: row.extras),
                                 ),
                             ],
                           ],
@@ -1237,10 +1244,10 @@ class _PhoneRow extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (!inCompare && b.requestExtras.isNotEmpty)
+                      if (!inCompare && row.extras.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(left: 26, top: 5),
-                          child: FeatureChips(backend: b),
+                          child: FeatureChips(extras: row.extras),
                         ),
                     ],
                   ),

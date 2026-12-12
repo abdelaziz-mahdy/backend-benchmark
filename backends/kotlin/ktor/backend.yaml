@@ -23,7 +23,8 @@ features:
   routing: used
   validation:
     status: used
-    note: "app_mix only: the RequestValidation plugin, installed on the app_mix routes, checks the new post's title and body; the feed limit and the notes routes are checked by hand"
+    scope: [app_mix]
+    note: "Real-app test only: the RequestValidation plugin, installed on the app_mix routes, checks the new post's title and body; the feed limit and the notes routes are checked by hand"
     source: "https://ktor.io/docs/server-request-validation.html"
   serialization:
     status: used
@@ -41,7 +42,8 @@ features:
     source: "https://ktor.io/docs/server-dependency-injection.html"
   authentication:
     status: used
-    note: "app_mix only: the Authentication plugin's JWT provider (ktor-server-auth-jwt, over auth0 java-jwt) checks the HS256 token inside authenticate { }; the notes routes are outside it"
+    scope: [app_mix]
+    note: "Real-app test only: the Authentication plugin's JWT provider (ktor-server-auth-jwt, over auth0 java-jwt) checks the HS256 token inside authenticate { }; the notes routes are outside it"
     source: "https://ktor.io/docs/server-jwt.html"
   permissions:
     status: built_in

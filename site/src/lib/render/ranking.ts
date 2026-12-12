@@ -135,7 +135,7 @@ function cell(m: Measure, r: RankRow, best: number, run: RunSummary): string {
 
 function row(r: RankRow, ctx: RunContext, test: string, measures: Measure[], best: number): string {
   const b = r.backend;
-  const extras = requestExtras(b);
+  const extras = requestExtras(b, test);
   const data = [
     `data-key="${esc(b.key)}"`,
     `data-name="${esc(b.name)}"`,

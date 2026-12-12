@@ -366,7 +366,8 @@ export function featuresSideBySide(bs: BackendResult[], colors: Record<string, s
   const row = (k: string, hidden: boolean) =>
     `<tr${hidden ? ' class="same" hidden' : ''}><th scope="row">${esc(featureName(k))}</th>${bs
       .map((b) => {
-        const s = STATUS[of(b, k)];
+        const st = STATUS[of(b, k)];
+        const s = st.cls === 'used' && b.features[k]?.scope?.length ? { ...st, text: 'Real-app test' } : st;
         const note = b.features[k]?.note;
         const mark = s.cls === 'used' ? icon('check', 18) : s.cls === 'built' ? '<span class="ring" aria-hidden="true"></span>' : '';
         return `<td class="feat ${s.cls}" data-label="${esc(b.name)}"${note ? ` title="${esc(note)}"` : ''}>${mark}<span>${esc(s.text)}</span></td>`;
@@ -386,7 +387,7 @@ export function featuresSideBySide(bs: BackendResult[], colors: Record<string, s
     .map((k) => row(k, false))
     .join('')}${same.map((k) => row(k, differ.length > 0)).join('')}</tbody></table></div>${toggle ? `<p class="after-table">${toggle}</p>` : ''}${
     nobody.length ? `<p class="small">None of them includes: ${esc(nobody.map(featureWord).join(', '))}.</p>` : ''
-  }<p class="small">Used: runs on every request here. Built in: the framework has it, this app leaves it off.</p>`;
+  }<p class="small">Used: runs on every request here. Real-app test: runs only in that test. Built in: the framework has it, this app leaves it off.</p>`;
 }
 
 /** How each is built, the same labels as the framework page's card. */

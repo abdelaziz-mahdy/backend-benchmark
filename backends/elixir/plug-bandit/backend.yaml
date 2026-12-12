@@ -37,9 +37,9 @@ features:
     note: "CREATE TABLE IF NOT EXISTS before the server starts"
   dependency_injection: none
   authentication:
-    status: used
-    note: "app_mix only: a function plug in the app_mix sub-router checks the HS256 JWT with Joken (Plug ships only Plug.BasicAuth); the notes routes never reach it"
-    source: "https://hexdocs.pm/joken/introduction.html"
+    status: built_in
+    note: "Plug.BasicAuth. Real-app test: a function plug in the app_mix sub-router checks the HS256 JWT with Joken (Plug ships only Plug.BasicAuth); the notes routes never reach it"
+    source: "https://hexdocs.pm/plug/Plug.BasicAuth.html"
   permissions: none
   sessions:
     status: built_in

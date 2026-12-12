@@ -682,7 +682,13 @@ def split_run(summary):
         detail = {"key": b["key"], "features": b.get("features"), "scenarios": {}}
         slim = {k: v for k, v in b.items() if k not in ("scenarios", "features")}
         if b.get("features"):
-            slim["features"] = {k: {"status": (f or {}).get("status")} for k, f in b["features"].items()}
+            # Status, plus scope when a feature runs only in some tests (the
+            # real-app login check), so chips name only what each test runs.
+            slim["features"] = {
+                k: {"status": (f or {}).get("status"),
+                    **({"scope": f["scope"]} if (f or {}).get("scope") else {})}
+                for k, f in b["features"].items()
+            }
         slim["scenarios"] = {}
         for scenario, sc in b["scenarios"].items():
             slim["scenarios"][scenario] = {k: v for k, v in sc.items() if k not in SITE_DETAIL_KEYS}

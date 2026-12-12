@@ -22,7 +22,8 @@ features:
   routing: used
   validation:
     status: used
-    note: "app_mix only: hono/validator checks the feed limit and the new post (title 1-200, body 1-5000); the notes POST body is read with c.req.json() and not checked"
+    scope: [app_mix]
+    note: "Real-app test only: hono/validator checks the feed limit and the new post (title 1-200, body 1-5000); the notes POST body is read with c.req.json() and not checked"
     source: "https://hono.dev/docs/guides/validation"
   serialization:
     status: none
@@ -36,7 +37,8 @@ features:
   dependency_injection: none
   authentication:
     status: used
-    note: "app_mix only: Hono's built-in JWT middleware (hono/jwt, HS256, signature and exp) on the three routes; the notes routes have no auth"
+    scope: [app_mix]
+    note: "Real-app test only: Hono's built-in JWT middleware (hono/jwt, HS256, signature and exp) on the three routes; the notes routes have no auth"
     source: "https://hono.dev/docs/middleware/builtin/jwt"
   permissions: none
   sessions:

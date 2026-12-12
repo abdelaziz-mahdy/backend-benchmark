@@ -27,7 +27,14 @@ class FeaturesTable extends StatelessWidget {
       for (final k in kFeatureOrder)
         if (f[k]?.status == s) k,
     ];
-    final used = keys(FeatureStatus.used);
+    final used = [
+      for (final k in keys(FeatureStatus.used))
+        if (f[k]!.scope.isEmpty) k,
+    ];
+    final scoped = [
+      for (final k in keys(FeatureStatus.used))
+        if (f[k]!.scope.isNotEmpty) k,
+    ];
     final builtIn = keys(FeatureStatus.builtIn);
     final none = keys(FeatureStatus.none);
     return Column(
@@ -35,6 +42,12 @@ class FeaturesTable extends StatelessWidget {
       children: [
         if (used.isNotEmpty)
           _Group(title: 'Used on every request here', keys: used, features: f),
+        if (scoped.isNotEmpty)
+          _Group(
+            title: 'Used in the real-app test only',
+            keys: scoped,
+            features: f,
+          ),
         if (builtIn.isNotEmpty)
           _Group(
             title: 'Built in, left off in this app',
@@ -229,7 +242,9 @@ class FeaturesSideBySide extends StatelessWidget {
             const SizedBox(width: 5),
             Flexible(
               child: Text(
-                'Used',
+                (b.features[k]?.scope.isNotEmpty ?? false)
+                    ? 'Real-app test'
+                    : 'Used',
                 style: t.body.copyWith(
                   fontSize: 15,
                   color: p.accent,
@@ -324,8 +339,8 @@ class FeaturesSideBySide extends StatelessWidget {
         ],
         const SizedBox(height: 6),
         Text(
-          'Used: runs on every request here. Built in: the framework has '
-          'it, this app leaves it off.',
+          'Used: runs on every request here. Real-app test: runs only in '
+          'that test. Built in: the framework has it, this app leaves it off.',
           style: t.small.copyWith(fontSize: 13.5),
         ),
       ],

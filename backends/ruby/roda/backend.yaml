@@ -38,9 +38,8 @@ features:
     note: "CREATE TABLE IF NOT EXISTS in migrate.rb before Puma starts"
   dependency_injection: none
   authentication:
-    status: used
-    note: "app_mix only: the app_mix branches of the routing tree check the HS256 JWT with the jwt gem (Rodauth, a separate gem by Roda's author, is account management, not bearer JWT checks); the notes routes have no auth"
-    source: "https://github.com/jwt/ruby-jwt"
+    status: none
+    note: "Rodauth is a separate gem by Roda's author, listed as an external plugin. Real-app test: the app_mix branches of the routing tree check the HS256 JWT with the jwt gem (Rodauth, a separate gem by Roda's author, is account management, not bearer JWT checks); the notes routes have no auth"
   permissions: none
   sessions:
     status: built_in

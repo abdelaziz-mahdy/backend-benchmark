@@ -40,9 +40,8 @@ features:
     note: "plugins: framework-created singletons with declared dependencies, fetched by getPlugin"
     source: "https://github.com/drogonframework/drogon/wiki/ENG-10-Plugins"
   authentication:
-    status: used
-    note: "app_mix only: a Drogon filter (JwtFilter) on the app_mix routes checks the HS256 JWT with jwt-cpp; Drogon has no JWT support of its own, and the notes routes have no filter"
-    source: "https://github.com/Thalhammer/jwt-cpp"
+    status: none
+    note: "write a filter or middleware yourself. Real-app test: a Drogon filter (JwtFilter) on the app_mix routes checks the HS256 JWT with jwt-cpp; Drogon has no JWT support of its own, and the notes routes have no filter"
   permissions: none
   sessions:
     status: built_in

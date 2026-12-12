@@ -40,7 +40,8 @@ features:
   dependency_injection: none
   authentication:
     status: used
-    note: "app_mix only: a HummingbirdAuth AuthenticatorMiddleware on the app_mix route group verifies the HS256 JWT with JWTKit; the notes routes have no auth middleware"
+    scope: [app_mix]
+    note: "Real-app test only: a HummingbirdAuth AuthenticatorMiddleware on the app_mix route group verifies the HS256 JWT with JWTKit; the notes routes have no auth middleware"
     source: "https://docs.hummingbird.codes/2.0/documentation/hummingbirdauth"
   permissions: none
   sessions:

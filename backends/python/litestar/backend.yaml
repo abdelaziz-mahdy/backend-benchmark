@@ -42,7 +42,8 @@ features:
     source: "https://docs.litestar.dev/latest/usage/dependency-injection.html"
   authentication:
     status: used
-    note: "app_mix only: Litestar's JWTAuth security backend (HS256, signature and exp, PyJWT underneath) as middleware on the three handlers; the user id comes from sub with no lookup, and the notes routes have no auth"
+    scope: [app_mix]
+    note: "Real-app test only: Litestar's JWTAuth security backend (HS256, signature and exp, PyJWT underneath) as middleware on the three handlers; the user id comes from sub with no lookup, and the notes routes have no auth"
     source: "https://docs.litestar.dev/latest/usage/security/jwt.html"
   permissions:
     status: built_in

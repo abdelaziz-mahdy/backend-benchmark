@@ -22,7 +22,8 @@ features:
   routing: used
   validation:
     status: used
-    note: "app_mix only: minimal API validation (AddValidation, new in .NET 10) checks the new post ([StringLength]) and the feed limit ([Range]); the notes models carry no rules"
+    scope: [app_mix]
+    note: "Real-app test only: minimal API validation (AddValidation, new in .NET 10) checks the new post ([StringLength]) and the feed limit ([Range]); the notes models carry no rules"
     source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-10.0#validation-support-in-minimal-apis"
   serialization:
     status: used
@@ -42,7 +43,8 @@ features:
     source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0"
   authentication:
     status: used
-    note: "app_mix only: JwtBearer (Microsoft.AspNetCore.Authentication.JwtBearer) checks the HS256 token for the app_mix route group's policy; there is no default scheme, so the notes routes run no authentication handler"
+    scope: [app_mix]
+    note: "Real-app test only: JwtBearer (Microsoft.AspNetCore.Authentication.JwtBearer) checks the HS256 token for the app_mix route group's policy; there is no default scheme, so the notes routes run no authentication handler"
     source: "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0"
   permissions:
     status: built_in

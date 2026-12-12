@@ -32,7 +32,16 @@ class Feature {
   /// The framework's docs for it.
   final String? source;
 
-  const Feature(this.status, {this.note, this.source});
+  /// The tests whose requests run it (the real-app test's login check);
+  /// empty means every test.
+  final List<String> scope;
+
+  const Feature(this.status, {this.note, this.source, this.scope = const []});
+
+  /// Whether it runs on the requests of [test] (null: of every test).
+  bool runsIn(String? test) =>
+      status == FeatureStatus.used &&
+      (scope.isEmpty || (test != null && scope.contains(test)));
 
   /// Every known feature key with a status; unknown keys are ignored.
   static Map<String, Feature> mapFromJson(Object? json) {
@@ -46,6 +55,9 @@ class Feature {
             FeatureStatus.parse((json[k] as Map)['status']),
             note: text((json[k] as Map)['note']),
             source: text((json[k] as Map)['source']),
+            scope: [
+              ...?((json[k] as Map)['scope'] as List?)?.whereType<String>(),
+            ],
           ),
     };
   }

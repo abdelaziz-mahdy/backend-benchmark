@@ -23,7 +23,8 @@ features:
   routing: used
   validation:
     status: used
-    note: "app_mix only: the Hibernate Validator extension checks the new post (@Valid, @Size) and the feed limit (@Pattern); the notes routes are not validated"
+    scope: [app_mix]
+    note: "Real-app test only: the Hibernate Validator extension checks the new post (@Valid, @Size) and the feed limit (@Pattern); the notes routes are not validated"
     source: "https://quarkus.io/guides/validation"
   serialization:
     status: used
@@ -43,7 +44,8 @@ features:
     source: "https://quarkus.io/guides/cdi-reference"
   authentication:
     status: used
-    note: "app_mix only: the SmallRye JWT extension verifies the HS256 bearer token on the @Authenticated app_mix resource; lazy authentication (proactive off) keeps it off the notes routes"
+    scope: [app_mix]
+    note: "Real-app test only: the SmallRye JWT extension verifies the HS256 bearer token on the @Authenticated app_mix resource; lazy authentication (proactive off) keeps it off the notes routes"
     source: "https://quarkus.io/guides/security-jwt"
   permissions:
     status: built_in

@@ -45,7 +45,8 @@ features:
     source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0"
   authentication:
     status: used
-    note: "app_mix only: JwtBearer (Microsoft.AspNetCore.Authentication.JwtBearer) checks the HS256 token for the [Authorize] app_mix controller; there is no default scheme, so the notes routes run no authentication handler"
+    scope: [app_mix]
+    note: "Real-app test only: JwtBearer (Microsoft.AspNetCore.Authentication.JwtBearer) checks the HS256 token for the [Authorize] app_mix controller; there is no default scheme, so the notes routes run no authentication handler"
     source: "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0"
   permissions:
     status: built_in

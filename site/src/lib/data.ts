@@ -280,7 +280,10 @@ function parseFeatures(j: unknown): Record<string, Feature> {
   const out: Record<string, Feature> = {};
   for (const k of FEATURE_ORDER) {
     const f = j[k];
-    if (isMap(f)) out[k] = { status: featureStatus(f.status), note: text(f.note), source: text(f.source) };
+    if (!isMap(f)) continue;
+    out[k] = { status: featureStatus(f.status), note: text(f.note), source: text(f.source) };
+    const scope = Array.isArray(f.scope) ? f.scope.filter((x): x is string => typeof x === 'string') : [];
+    if (scope.length) out[k].scope = scope;
   }
   return out;
 }

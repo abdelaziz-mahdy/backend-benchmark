@@ -41,7 +41,8 @@ features:
     source: "https://dart-frog.dev/basics/dependency-injection"
   authentication:
     status: used
-    note: "app_mix only: the dart_frog_auth package's bearerAuthentication middleware (in the feed/ and posts/ route folders) with dart_jsonwebtoken verifying the HS256 JWT; the notes routes have no auth"
+    scope: [app_mix]
+    note: "Real-app test only: the dart_frog_auth package's bearerAuthentication middleware (in the feed/ and posts/ route folders) with dart_jsonwebtoken verifying the HS256 JWT; the notes routes have no auth"
     source: "https://dart-frog.dev/advanced/authentication"
   permissions: none
   sessions: none
