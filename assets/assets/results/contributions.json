@@ -41,7 +41,7 @@
    "title": "Two flaky Serverpod database tests",
    "repo": "serverpod/serverpod",
    "project": "Serverpod",
-   "stars": 3335,
+   "stars": 3334,
    "date": "2026-11-14",
    "summary": "Found while testing the Serverpod speedups below: a serializable transaction test raced its own write, and a parallel-calls test left an unhandled error in setUpAll. Both reproduced with injected delays.",
    "links": [
@@ -95,7 +95,7 @@
    "title": "Less work for every Serverpod request",
    "repo": "serverpod/serverpod",
    "project": "Serverpod",
-   "stars": 3335,
+   "stars": 3334,
    "date": "2026-11-13",
    "summary": "A CPU profile showed Serverpod capturing a stack trace for every database query, rebuilding the same SQL strings, and doing session work only logged sessions need. Three pull requests remove that work.",
    "links": [
