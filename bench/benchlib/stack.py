@@ -53,10 +53,10 @@ class Stack:
             cmd += ["--profile", p]
         return cmd + list(args)
 
-    def run(self, *args, load=False, check=False, capture=True, timeout=None):
+    def run(self, *args, load=False, check=False, capture=True, timeout=None, env=None):
         return subprocess.run(
             self._cmd(*args, load=load),
-            env=self.env,
+            env={**self.env, **(env or {})},
             capture_output=capture,
             text=True,
             check=check,
@@ -101,7 +101,7 @@ class Stack:
             accept_gzip=self.item.variant.accept_gzip,
         )
 
-    def load(self, scenario, rate, duration_s, out_name=None, workers=None):
+    def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
         """One load phase with vegeta. With a rate, a fixed-rate (open model)
         step; with rate 0 and workers, a closed loop: that many workers each
         send the next request as soon as the last reply arrives, which
@@ -121,7 +121,10 @@ class Stack:
         if foam:
             summary += f" -body-must-contain '{targets.FOAM_OK.decode()}'"
         dest = f"/out/{out_name}" if out_name else "/dev/null"
-        return self.run("run", "--rm", "--no-deps", "vegeta", f"set -o pipefail; {attack} | {summary} > {dest}", load=True)
+        # cpuset: run the load tool on other cores than K6_CPUSET (quick mode
+        # gives no_db the idle database cores as well).
+        return self.run("run", "--rm", "--no-deps", "vegeta", f"set -o pipefail; {attack} | {summary} > {dest}",
+                        load=True, env={"K6_CPUSET": cpuset} if cpuset else None)
 
     def logs(self):
         return self.run("logs", "--no-color", "--tail", "60", "benchmark").stdout

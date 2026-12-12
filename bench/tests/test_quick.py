@@ -21,21 +21,52 @@ def test_closed_loop_row_uses_span_and_success():
     assert row["workers"] == 256
 
 
-def test_headline_takes_best_passing_hold():
+def test_search_starts_at_80_percent_then_halves_the_gap():
+    assert quick.next_search_rate(10_000, None, None, set()) == 8_000
+    # A pass with nothing failed yet aims halfway to the untested 120%.
+    assert quick.next_search_rate(10_000, 8_000, None, {8_000}) == 10_000
+    assert quick.next_search_rate(10_000, 8_000, 10_000, {8_000, 10_000}) == 9_000
+    # Within 4% of peak of each other: done.
+    assert quick.next_search_rate(10_000, 9_000, 9_350, {9_000, 9_350}) is None
+
+
+def test_search_drops_until_something_passes():
+    assert quick.next_search_rate(10_000, None, 8_000, {8_000}) == 4_800
+    assert quick.next_search_rate(10_000, None, 4_800, {8_000, 4_800}) == 2_900
+
+
+def test_headline_prefers_confirmed_holds():
     phases = [
-        {"phase": "probe", "ok_rps": 10_000.0, "p99_ms": 50.0, "pass": None},
-        {"phase": "sustained", "target_rps": 8_000, "p99_ms": 150.0, "pass": False},
-        {"phase": "fallback", "target_rps": 5_000, "p99_ms": 9.0, "pass": True},
+        {"phase": "probe-64", "ok_rps": 9_000.0, "p99_ms": 30.0, "pass": None, "workers": 64},
+        {"phase": "probe-256", "ok_rps": 10_000.0, "p99_ms": 50.0, "pass": None, "workers": 256},
+        {"phase": "search", "target_rps": 8_000, "ok_rps": 8_000.0, "p99_ms": 9.0, "pass": True},
+        {"phase": "search", "target_rps": 9_000, "ok_rps": 9_000.0, "p99_ms": 150.0, "pass": False},
+        {"phase": "search", "target_rps": 8_500, "ok_rps": 8_500.0, "p99_ms": 20.0, "pass": True},
+        {"phase": "confirm", "target_rps": 8_500, "ok_rps": 8_500.0, "p99_ms": 30.0, "pass": True},
         {"phase": "burst", "target_rps": 20_000, "achieved_rps": 11_000.0, "error_rate": 0.2,
          "p99_ms": 900.0, "recovery_s": 6.0, "pass": False},
     ]
     h = quick.headline(phases)
     assert h["peak_rps"] == 10_000.0
-    assert h["sustained_rps"] == 5_000
-    assert h["sustained_share"] == 0.5
-    assert h["burst_error_rate"] == 0.2
+    assert h["probe_workers"] == 256
+    assert h["sustained_rps"] == 8_500
+    assert h["confirmed"]
+    assert h["search_steps"] == 3
+    assert h["precision_share"] == 0.05
     assert h["recovery_s"] == 6.0
-    assert not h["restarted"]
+    assert not h["loadgen_bound"]
+
+
+def test_headline_flags_a_peak_near_the_load_tool_ceiling():
+    phases = [{"phase": "probe-256", "ok_rps": 95_000.0, "p99_ms": 5.0, "pass": None}]
+    assert quick.headline(phases, ceiling_rps=100_000)["loadgen_bound"]
+    assert not quick.headline(phases, ceiling_rps=200_000)["loadgen_bound"]
+
+
+def test_no_db_gets_the_database_cores_too():
+    cpus = {"app": "0-1", "db": "2-4", "k6": "5-8", "k6_cores": 4}
+    assert quick.loadgen_cores(cpus, "no_db") == ("2-8", 7)
+    assert quick.loadgen_cores(cpus, "db_read") == ("5-8", 4)
 
 
 class FakeSampler:
@@ -46,24 +77,25 @@ class FakeSampler:
 
 
 class FakeStack:
-    """Answers every phase with a summary: capacity 10k/s, p99 over the SLO
-    above 9k/s (so 80% = 8k passes)."""
+    """Answers every phase with a summary: fixed rates get up to `capacity`
+    through, p99 goes over the SLO above `limit`; a closed loop gets
+    closed[workers] (or capacity) through."""
 
-    def __init__(self, rep_dir, capacity=10_000, limit=9_000, closed_capacity=None):
+    def __init__(self, rep_dir, capacity=10_000, limit=9_000, closed=None):
         self.env = {}
-        self.closed_capacity = closed_capacity or capacity
         self.rep_dir = rep_dir
         self.capacity = capacity
         self.limit = limit
+        self.closed = closed or {}
         self.calls = []
         self.item = None
 
     def write_targets(self, scenario):
         pass
 
-    def load(self, scenario, rate, duration_s, out_name=None, workers=None):
+    def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
         self.calls.append((rate, duration_s, workers))
-        cap = self.capacity if rate else self.closed_capacity
+        cap = self.capacity if rate else self.closed.get(workers, self.capacity)
         sent = (rate or cap) * duration_s
         got = min(sent, cap * duration_s)
         p99 = 20.0 if (rate or 0) <= self.limit else 500.0
@@ -79,69 +111,74 @@ class FakeStack:
         pass
 
 
-def test_run_scenario_phases(tmp_path, monkeypatch):
+def fake(monkeypatch, wait=1.0):
     monkeypatch.setattr(quick, "health_probe", lambda stack: (True, 0.001))
-    monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, 1.0))
+    monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, wait))
+
+
+def rates(stack):
+    return [c[0] for c in stack.calls]
+
+
+def test_run_scenario_searches_then_confirms(tmp_path, monkeypatch):
+    fake(monkeypatch)
     stack = FakeStack(tmp_path)
-    result = quick.run_scenario(stack, "no_db", tmp_path, "sha256:x", 4, FakeSampler(), 20)
+    result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
     assert result["status"] == "ok"
-    assert [c[0] for c in stack.calls] == [0, 0, 8_000, 20_000]
-    assert result["quick"]["peak_rps"] == 10_000
-    assert result["quick"]["sustained_rps"] == 8_000
-    assert (tmp_path / "phases.csv").exists()
+    # warm-up, two probes, search 8k pass / 10k fail / 9k pass / 9.5k fail /
+    # 9.25k fail (within 4% of peak: stop), confirm 9k, burst 20k.
+    assert rates(stack) == [0, 0, 0, 8_000, 10_000, 9_000, 9_500, 9_250, 9_000, 20_000]
+    q = result["quick"]
+    assert q["sustained_rps"] == 9_000 and q["confirmed"]
+    assert q["peak_rps"] == 10_000
     steps = (tmp_path / "steps.csv").read_text().splitlines()
-    assert len(steps) == 2  # header + the sustained phase
+    assert len(steps) == 1 + 6  # header, five search steps and the confirm
 
 
-def test_run_scenario_falls_back(tmp_path, monkeypatch):
-    monkeypatch.setattr(quick, "health_probe", lambda stack: (True, 0.001))
-    monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, 1.0))
-    stack = FakeStack(tmp_path, limit=6_000)
+def test_run_scenario_backs_off_when_the_confirm_misses(tmp_path, monkeypatch):
+    fake(monkeypatch)
+
+    class Flaky(FakeStack):
+        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
+            # A 30 s hold at 9k misses (a pause); 15 s steps and lower rates pass.
+            if rate == 9_000 and duration_s == quick.CONFIRM_S:
+                self.limit = 8_600
+            r = super().load(scenario, rate, duration_s, out_name, workers, cpuset)
+            self.limit = 9_000
+            return r
+
+    stack = Flaky(tmp_path)
     result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
-    assert [c[0] for c in stack.calls] == [0, 0, 8_000, 6_500, 5_000, 20_000]
-    assert result["quick"]["sustained_rps"] == 5_000
+    assert rates(stack)[-3:] == [9_000, 8_550, 20_000]
+    assert result["quick"]["sustained_rps"] == 8_550 and result["quick"]["confirmed"]
 
 
-def test_run_scenario_stops_at_first_passing_fallback(tmp_path, monkeypatch):
-    monkeypatch.setattr(quick, "health_probe", lambda stack: (True, 0.001))
-    monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, 6.0))
-    stack = FakeStack(tmp_path, limit=7_000)
+def test_peak_takes_the_better_concurrency(tmp_path, monkeypatch):
+    # 256 in flight slows this backend down; 64 does not.
+    fake(monkeypatch)
+    stack = FakeStack(tmp_path, capacity=20_000, limit=18_000, closed={64: 18_000, 256: 10_000})
     result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
-    assert [c[0] for c in stack.calls] == [0, 0, 8_000, 6_500, 20_000]
-    assert result["quick"]["sustained_rps"] == 6_500
-    assert result["quick"]["recovery_s"] == 6.0 - recovery.SETTLE_S
+    assert result["quick"]["probe_workers"] == 64
+    assert result["quick"]["sustained_rps"] >= 17_000
 
 
-def test_burst_that_keeps_up_holds_again_at_its_rate(tmp_path, monkeypatch):
-    # 256 workers get only 10k/s through, but fixed rates up to 30k/s pass.
-    monkeypatch.setattr(quick, "health_probe", lambda stack: (True, 0.001))
-    monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, 1.0))
-    stack = FakeStack(tmp_path, capacity=40_000, limit=30_000, closed_capacity=10_000)
+def test_burst_that_keeps_up_confirms_at_its_rate(tmp_path, monkeypatch):
+    # The closed loops get only 10k/s through, but fixed rates up to 30k/s pass.
+    fake(monkeypatch)
+    stack = FakeStack(tmp_path, capacity=40_000, limit=30_000, closed={64: 10_000, 256: 10_000})
     result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
-    assert [c[0] for c in stack.calls] == [0, 0, 8_000, 20_000, 16_000]
+    assert rates(stack)[-2:] == [20_000, 16_000]
     assert result["quick"]["sustained_rps"] == 16_000
     assert result["quick"]["peak_rps"] == 20_000
-    assert result["quick"]["sustained_share"] == 0.8
 
 
-def test_burst_over_p99_that_kept_up_still_holds_again(tmp_path, monkeypatch):
-    # The burst gets all 20k/s through but over the p99 limit; the recheck
-    # at 16k/s runs and, over the limit too, leaves the headline alone.
-    monkeypatch.setattr(quick, "health_probe", lambda stack: (True, 0.001))
-    monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, 1.0))
-    stack = FakeStack(tmp_path, capacity=40_000, limit=15_000, closed_capacity=10_000)
+def test_nothing_passes(tmp_path, monkeypatch):
+    fake(monkeypatch)
+    stack = FakeStack(tmp_path, limit=10)
     result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
-    assert [c[0] for c in stack.calls] == [0, 0, 8_000, 20_000, 16_000]
-    assert result["quick"]["sustained_rps"] == 8_000
-    assert result["quick"]["peak_rps"] == 10_000
-
-
-def test_failing_burst_does_not_hold_again(tmp_path, monkeypatch):
-    monkeypatch.setattr(quick, "health_probe", lambda stack: (True, 0.001))
-    monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, 1.0))
-    stack = FakeStack(tmp_path)
-    quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
-    assert len(stack.calls) == 4
+    q = result["quick"]
+    assert q["sustained_rps"] == 0 and not q["confirmed"]
+    assert q["search_steps"] == quick.SEARCH_MAX_STEPS
 
 
 class FakeWatch:
@@ -178,3 +215,8 @@ def test_wait_for_ac_blocks_until_mains():
     waited = power.wait_for_ac(lambda m: None, check=lambda: next(states), sleep=slept.append, settle_s=10)
     assert slept == [power.POLL_S, 10]  # one poll on battery, then the settle
     assert waited >= 0
+
+
+def test_calibration_server_gets_every_core_the_load_tool_does_not():
+    from benchlib import calibrate
+    assert calibrate.server_cpuset({"app": "0-1", "db": "2-4", "k6": "5-8", "k6_cores": 4}) == "0-4"
