@@ -348,9 +348,10 @@ def describe_backend(backends_dir, key, item):
     # "web_server" or "framework" describes the framework, not the run, so
     # the current backend.yaml wins: a reclassification shows on old runs too.
     kind = manifest.get("kind") or kind
-    # What the backend gives you (see benchlib/manifest.FEATURES); runs made
-    # before the field read it from the current backend.yaml.
-    features = features or bench_manifest.normalize_features(manifest.get("features")) or None
+    # What the backend gives you (see benchlib/manifest.FEATURES). Like the
+    # kind, the current backend.yaml wins, so a corrected claim shows on
+    # past runs too; a backend that is gone keeps what its run recorded.
+    features = bench_manifest.normalize_features(manifest.get("features")) or features or None
     return {
         "path": path,
         "api_style": api_style or "rest",

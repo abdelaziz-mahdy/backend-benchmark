@@ -430,3 +430,16 @@ def test_history_versions_are_release_numbers_only():
         ],
     }
     assert report.index_entry(summary, "x")["versions"] == {"a": "4.1.2"}
+
+
+def test_features_from_current_manifest_else_run(tmp_path):
+    backends = tmp_path / "backends"
+    write_manifest(backends, "go/mux", manifest_yaml(IMPL, "kind: web_server\nfeatures:\n  sessions: built_in"))
+    report._manifests.clear()
+    old = {"path": "go/mux", "features": {"sessions": {"status": "none", "note": None, "source": None}}}
+    # A corrected claim in today's manifest shows on a past run.
+    assert report.describe_backend(backends, "go-mux", old)["features"]["sessions"]["status"] == "built_in"
+    # A backend that is gone keeps what its run recorded.
+    gone = {"features": {"sessions": {"status": "none", "note": None, "source": None}}}
+    assert report.describe_backend(backends, "gone", gone)["features"]["sessions"]["status"] == "none"
+    report._manifests.clear()

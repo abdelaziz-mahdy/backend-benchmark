@@ -65,5 +65,6 @@ features:
     note: "the cache framework is not used by any view"
     source: "https://docs.djangoproject.com/en/6.1/topics/cache/"
   realtime:
-    status: none
-    note: "WebSockets need Django Channels, a separate project"
+    status: built_in
+    note: "Django Channels, an official Django project shipped as its own package; not installed"
+    source: "https://channels.readthedocs.io/en/latest/"

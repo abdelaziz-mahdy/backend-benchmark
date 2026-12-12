@@ -38,12 +38,14 @@ features:
     source: "https://hono.dev/docs/middleware/builtin/jwt"
   permissions: none
   sessions:
-    status: none
-    note: "only a cookie helper is built in"
+    status: built_in
+    note: "@hono/session from Hono's own middleware repo (encrypted JWT cookie, optional server store); not used"
+    source: "https://github.com/honojs/middleware/tree/main/packages/session"
   admin_ui: none
   api_docs:
-    status: none
-    note: "OpenAPI comes from @hono/zod-openapi, which Hono lists as third-party middleware"
+    status: built_in
+    note: "@hono/zod-openapi from Hono's own middleware repo serves an OpenAPI document; not used"
+    source: "https://hono.dev/examples/zod-openapi"
   generated_client:
     status: built_in
     note: "the hc RPC client is typed from the server's routes (TypeScript); not used"

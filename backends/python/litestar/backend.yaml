@@ -33,7 +33,7 @@ features:
   migrations:
     status: built_in
     note: "Alembic migrations through the Advanced Alchemy plugin's Litestar CLI (make-migrations, upgrade); the app runs CREATE TABLE IF NOT EXISTS from the first /health check"
-    source: "https://docs.advanced-alchemy.litestar.dev/latest/reference/extensions/litestar/cli.html"
+    source: "https://advanced-alchemy.litestar.dev/latest/reference/extensions/litestar/cli.html"
   dependency_injection:
     status: built_in
     note: "Provide() dependencies are not used; the pool is a module global"

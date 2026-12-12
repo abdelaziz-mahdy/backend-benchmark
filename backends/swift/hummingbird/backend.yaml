@@ -48,9 +48,9 @@ features:
     status: none
     note: "OpenAPI support is spec-first: you write the document"
   generated_client:
-    status: built_in
-    note: "swift-openapi-hummingbird with Apple's swift-openapi-generator builds a Swift client from your OpenAPI file"
-    source: "https://hummingbird.codes/ecosystem"
+    status: none
+    note: "swift-openapi-hummingbird is only a server transport; Apple's swift-openapi-generator writes the client"
+    source: "https://github.com/hummingbird-project/swift-openapi-hummingbird"
   background_jobs:
     status: built_in
     note: "swift-jobs"

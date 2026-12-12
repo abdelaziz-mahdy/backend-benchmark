@@ -35,8 +35,9 @@ features:
     status: none
     note: "the pool is shared app state (web::Data), not a DI container"
   authentication:
-    status: none
-    note: "only in the separate actix-extras crates (actix-web-httpauth, actix-identity)"
+    status: built_in
+    note: "actix-web-httpauth and actix-identity in actix-extras; not used"
+    source: "https://github.com/actix/actix-extras"
   permissions: none
   sessions:
     status: built_in
