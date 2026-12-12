@@ -87,11 +87,15 @@ def headline(phases):
     held = [p for p in phases if p["phase"] in ("sustained", "fallback") and p.get("pass")]
     best = max(held, key=lambda p: p["target_rps"]) if held else None
     burst = by.get("burst")
+    # The peak is the most answered within the SLO or in the probe: a passing
+    # fixed-rate phase can beat a probe that 256 workers held back.
+    peak = max([probe["ok_rps"] if probe else 0.0]
+               + [p["ok_rps"] for p in phases if p.get("pass") and p.get("ok_rps")])
     return {
-        "peak_rps": probe["ok_rps"] if probe else 0.0,
+        "peak_rps": peak,
         "probe_p99_ms": probe["p99_ms"] if probe else None,
         "sustained_rps": best["target_rps"] if best else 0,
-        "sustained_share": (best["target_rps"] / probe["ok_rps"]) if best and probe and probe["ok_rps"] else 0.0,
+        "sustained_share": (best["target_rps"] / peak) if best and peak else 0.0,
         "sustained_p99_ms": best["p99_ms"] if best else None,
         "burst_rps": burst["target_rps"] if burst else 0,
         "burst_achieved_rps": burst["achieved_rps"] if burst else 0.0,
@@ -214,6 +218,14 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s):
             alive = settle(burst)
             log(f"    recovered in {burst['recovery_s']:.1f} s" if not burst["restarted"]
                 else "    restarted after the burst")
+            # A burst at twice the probe's rate that still meets the SLO
+            # means the closed-loop probe understated the backend (some slow
+            # down with 256 requests in flight but not at a fixed rate), so
+            # hold once more at the usual share of what the burst got through.
+            if alive and burst["pass"]:
+                log("    the burst passed, so the probe was low; holding at its rate")
+                recheck = run("sustained", round_rate(SUSTAIN_SHARE * burst["ok_rps"]), SUSTAIN_S)
+                alive = settle(recheck)
 
     write_csv(rep_dir / "phases.csv", phases)
     # The fixed-rate phases that test the headline, as steps.csv rows, so

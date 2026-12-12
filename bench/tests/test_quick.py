@@ -49,8 +49,9 @@ class FakeStack:
     """Answers every phase with a summary: capacity 10k/s, p99 over the SLO
     above 9k/s (so 80% = 8k passes)."""
 
-    def __init__(self, rep_dir, capacity=10_000, limit=9_000):
+    def __init__(self, rep_dir, capacity=10_000, limit=9_000, closed_capacity=None):
         self.env = {}
+        self.closed_capacity = closed_capacity or capacity
         self.rep_dir = rep_dir
         self.capacity = capacity
         self.limit = limit
@@ -62,8 +63,9 @@ class FakeStack:
 
     def load(self, scenario, rate, duration_s, out_name=None, workers=None):
         self.calls.append((rate, duration_s, workers))
-        sent = (rate or self.capacity) * duration_s
-        got = min(sent, self.capacity * duration_s)
+        cap = self.capacity if rate else self.closed_capacity
+        sent = (rate or cap) * duration_s
+        got = min(sent, cap * duration_s)
         p99 = 20.0 if (rate or 0) <= self.limit else 500.0
         if out_name:
             (self.rep_dir / out_name).write_text(json.dumps({
@@ -108,6 +110,26 @@ def test_run_scenario_stops_at_first_passing_fallback(tmp_path, monkeypatch):
     assert [c[0] for c in stack.calls] == [0, 0, 8_000, 6_500, 20_000]
     assert result["quick"]["sustained_rps"] == 6_500
     assert result["quick"]["recovery_s"] == 6.0 - recovery.SETTLE_S
+
+
+def test_passing_burst_holds_again_at_its_rate(tmp_path, monkeypatch):
+    # 256 workers get only 10k/s through, but fixed rates up to 30k/s pass.
+    monkeypatch.setattr(quick, "health_probe", lambda stack: (True, 0.001))
+    monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, 1.0))
+    stack = FakeStack(tmp_path, capacity=40_000, limit=30_000, closed_capacity=10_000)
+    result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
+    assert [c[0] for c in stack.calls] == [0, 0, 8_000, 20_000, 16_000]
+    assert result["quick"]["sustained_rps"] == 16_000
+    assert result["quick"]["peak_rps"] == 20_000
+    assert result["quick"]["sustained_share"] == 0.8
+
+
+def test_failing_burst_does_not_hold_again(tmp_path, monkeypatch):
+    monkeypatch.setattr(quick, "health_probe", lambda stack: (True, 0.001))
+    monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, 1.0))
+    stack = FakeStack(tmp_path)
+    quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
+    assert len(stack.calls) == 4
 
 
 class FakeWatch:
