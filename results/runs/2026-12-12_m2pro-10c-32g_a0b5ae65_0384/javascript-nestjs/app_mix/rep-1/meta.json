@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-12T22:16:14+00:00",
+  "framework_version": "12.6.3",
+  "image_digest": "sha256:676445ee3dd95493d91d72d7eb2b001886b850d33be0248066a0661ac503f478",
+  "quick": {
+    "burst_achieved_rps": 5627.4,
+    "burst_error_rate": 0.0,
+    "burst_p99_ms": 9839.974505,
+    "burst_rps": 11650,
+    "confirmed": true,
+    "loadgen_bound": false,
+    "loadgen_ceiling_rps": 52474.8,
+    "peak_rps": 5829.309102927045,
+    "precision_share": 0.02573203742527243,
+    "probe_p99_ms": 95.133667,
+    "probe_workers": 256,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "search_steps": 6,
+    "sustained_p99_ms": 23.528291,
+    "sustained_rps": 4500,
+    "sustained_share": 0.771961122758173
+  },
+  "runtime": "node 24.21 (LTS)",
+  "status": "ok"
+}
