@@ -42,7 +42,7 @@ if (pages.size === 0) problems.push('no pages in dist/: run npm run build first'
 const DATA = join(process.cwd(), 'public', 'data');
 const index = JSON.parse(await readFile(join(DATA, 'index.json'), 'utf8')).runs;
 const run = JSON.parse(await readFile(join(DATA, index[0].file), 'utf8'));
-const ORDER = ['app_mix', 'db_mixed', 'db_read', 'db_write', 'no_db', 'db_test', 'no_db_test'];
+const ORDER = ['db_mixed', 'app_mix', 'db_read', 'db_write', 'no_db', 'db_test', 'no_db_test'];
 const has = new Set(run.backends.flatMap((b) => Object.keys(b.scenarios)));
 const tests = [...ORDER.filter((t) => has.has(t)), ...[...has].filter((t) => !ORDER.includes(t)).sort()];
 

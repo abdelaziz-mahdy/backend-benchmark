@@ -19,7 +19,7 @@ export function searchesLimit(run: RunSummary): boolean {
 }
 
 /** Display order: the closest to a real app first. */
-export const TEST_ORDER = ['app_mix', 'db_mixed', 'db_read', 'db_write', 'no_db', 'db_test', 'no_db_test'];
+export const TEST_ORDER = ['db_mixed', 'app_mix', 'db_read', 'db_write', 'no_db', 'db_test', 'no_db_test'];
 
 /** [ids] in display order; unknown ones after, by name. */
 export function orderTests(ids: Iterable<string>): string[] {

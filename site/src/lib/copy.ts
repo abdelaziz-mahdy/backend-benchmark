@@ -46,6 +46,11 @@ const TESTS: Record<string, Omit<TestInfo, 'id'>> = {
     short: 'Read + save',
     what: '8 in 10 requests read from the database and 2 in 10 save new data to it, like a typical app.',
   },
+  app_mix: {
+    title: 'Real app: logged-in users',
+    short: 'Real app',
+    what: 'Logged-in users load a feed, open posts and write new ones. Every request checks a login token, and a feed reads the database twice and sends back about 8 KB.',
+  },
   db_read: {
     title: 'Only reading from the database',
     short: 'Read only',
@@ -368,19 +373,19 @@ export function rankHelp(m: Measure, run: RunSummary): string {
     case 'load':
       if (isLegacy(run)) return 'Average requests a second during the old test.';
       return isQuick(run)
-        ? `Requests a second it held for ${holdSeconds(run)} seconds while 99 of every 100 replies came back ${sloPhrase(run)} and ${errorPhrase(run)}.`
-        : `The busiest rate it kept up with while 99 of every 100 replies came back ${sloPhrase(run)} and ${errorPhrase(run)}.`;
+        ? `How much traffic it handles and stays fast. It held this many requests a second for ${holdSeconds(run)} seconds: 99 of every 100 replies came back ${sloPhrase(run)}, and ${errorPhrase(run)}.`
+        : `How much traffic it handles and stays fast: the busiest rate where 99 of every 100 replies came back ${sloPhrase(run)}, and ${errorPhrase(run)}.`;
     case 'peak':
       if (searchesLimit(run)) {
-        return `The most requests a second it answered in the better of two tries, with ${probeWorkers(run)} requests at once sent as fast as it replied, however slow the replies got.`;
+        return `Its top speed, even if replies got slow: the most requests a second it answered with ${probeWorkers(run)} requests sent at once.`;
       }
       return isQuick(run)
-        ? 'The most requests a second it answered with 256 clients sending as fast as it replied, however slow the replies got.'
-        : 'The most replies a second it gave at any step, however slow they were.';
+        ? 'Its top speed, even if replies got slow: the most requests a second it answered with 256 requests sent at once.'
+        : 'Its top speed, even if replies got slow: the most replies a second it gave at any step.';
     case 'burst':
-      return `Requests a second that got through while we sent twice its peak for ${burstSeconds(run)} seconds. Red: the share that failed.`;
+      return `How it copes with a sudden rush. We sent twice its peak for ${burstSeconds(run)} seconds; this many requests a second got through. Red: the share that failed.`;
     case 'recovery':
-      return 'Seconds after the burst until it answered normally again.';
+      return 'How fast it bounced back: seconds after the rush until replies were normal again.';
   }
 }
 

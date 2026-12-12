@@ -39,10 +39,12 @@ export function tip(id: string, text: string, label: string): string {
   return `<button type="button" class="tip-button" popovertarget="${tid}" aria-label="${esc(`What ${label} means`)}">${icon('info', 17)}</button><span popover id="${tid}" class="tip" role="tooltip">${esc(text)}</span>`;
 }
 
-/** The icon for a test: both ways for the typical app, down for reading,
- * up for saving, a bolt for no database. */
+/** The icon for a test: a feed for the real app, both ways for the
+ * typical app, down for reading, up for saving, a bolt for no database. */
 export function testIcon(id: string): IconName {
   switch (id) {
+    case 'app_mix':
+      return 'feed';
     case 'db_mixed':
     case 'db_test':
       return 'swapVert';
