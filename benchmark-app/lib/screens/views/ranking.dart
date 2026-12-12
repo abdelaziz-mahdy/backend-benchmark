@@ -267,17 +267,28 @@ class _Filters extends StatelessWidget {
     }
     // Phones: search beside a labelled Filters button, so the ranking
     // starts high; language, "Rank by" and kind open under it.
-    return _PhoneFilters(
+    return PhoneFilters(
       search: search,
-      language: language,
-      rankBy: measures.length > 1
-          ? CalmSelect<Measure>(
-              label: 'Rank by',
-              value: by,
-              options: [for (final m in measures) (m, rankLabel(m, run))],
-              onChanged: state.setRankBy,
-            )
-          : null,
+      panel: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(child: language),
+            if (measures.length > 1) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: CalmSelect<Measure>(
+                  label: 'Rank by',
+                  value: by,
+                  options: [for (final m in measures) (m, rankLabel(m, run))],
+                  onChanged: state.setRankBy,
+                ),
+              ),
+            ],
+          ],
+        ),
+        const KindPicker(),
+      ],
       active: [
         if (state.shownLanguage != null) languageLabel(state.shownLanguage!),
         if (state.shownKind != null) state.shownKind!.plural,
@@ -292,29 +303,31 @@ class _Filters extends StatelessWidget {
   }
 }
 
-class _PhoneFilters extends StatefulWidget {
+/// Phones: Find beside a labelled Filters button, so results start high;
+/// [panel] (pickers, one per line) opens under it. With the panel shut,
+/// a line names the filters that are on, with Clear.
+class PhoneFilters extends StatefulWidget {
   final Widget search;
-  final Widget language;
-  final Widget? rankBy;
+  final List<Widget> panel;
 
   /// The filters that differ from the default, in words: "Python",
   /// "ranked by peak". Said under the closed button, with Clear.
   final List<String> active;
   final VoidCallback onClear;
 
-  const _PhoneFilters({
+  const PhoneFilters({
+    super.key,
     required this.search,
-    required this.language,
-    required this.rankBy,
+    required this.panel,
     required this.active,
     required this.onClear,
   });
 
   @override
-  State<_PhoneFilters> createState() => _PhoneFiltersState();
+  State<PhoneFilters> createState() => _PhoneFiltersState();
 }
 
-class _PhoneFiltersState extends State<_PhoneFilters> {
+class _PhoneFiltersState extends State<PhoneFilters> {
   bool _open = false;
 
   @override
@@ -355,21 +368,8 @@ class _PhoneFiltersState extends State<_PhoneFilters> {
               ],
             ),
           ),
-        if (open) ...[
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(child: widget.language),
-              if (widget.rankBy != null) ...[
-                const SizedBox(width: 10),
-                Expanded(child: widget.rankBy!),
-              ],
-            ],
-          ),
-          const SizedBox(height: 12),
-          const KindPicker(),
-        ],
+        if (open)
+          for (final w in widget.panel) ...[const SizedBox(height: 12), w],
       ],
     );
   }

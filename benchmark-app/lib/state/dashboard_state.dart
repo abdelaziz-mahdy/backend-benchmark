@@ -394,9 +394,9 @@ class DashboardState extends ChangeNotifier {
   }
 
   void setRankBy(Measure next) {
-    _act();
     if (rankBy == next || !Measure.ranking.contains(next)) return;
     if (next.quickOnly && !(run?.isQuick ?? false)) return;
+    _act();
     rankBy = next;
     notifyListeners();
   }

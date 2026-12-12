@@ -728,6 +728,33 @@ void main() {
       expect(state.shownLanguage, 'go');
     });
 
+    testWidgets('on a phone the filters fold under a labelled button', (
+      t,
+    ) async {
+      final state = await pumpApp(
+        t,
+        realisticBundle(),
+        size: const Size(390, 1600),
+      );
+      // Find stays in sight; the rest is one tap away.
+      expect(find.text('Find'), findsOneWidget);
+      expect(find.text('Language'), findsNothing);
+      await t.tap(find.text('Filters'));
+      await settle(t);
+      expect(find.text('Language'), findsOneWidget);
+      expect(find.text('Rank by'), findsOneWidget);
+      state.setShownLanguage('go');
+      await settle(t);
+      await t.tap(find.text('Filters (1)'));
+      await settle(t);
+      // Shut, it says what is on and clears it.
+      expect(find.text('Showing: Go'), findsOneWidget);
+      await t.tap(find.text('Clear'));
+      await settle(t);
+      expect(state.shownLanguage, isNull);
+      expect(find.text('Filters'), findsOneWidget);
+    });
+
     testWidgets('a row opens the framework page', (t) async {
       final state = await pumpApp(t, realisticBundle());
       await t.tap(find.text('go-mux').first);

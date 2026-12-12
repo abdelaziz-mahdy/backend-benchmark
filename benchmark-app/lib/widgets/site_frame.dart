@@ -52,10 +52,8 @@ class SiteHeader extends StatelessWidget {
         max: kResultsWidth,
         child: LayoutBuilder(
           builder: (context, c) {
-            // Words beside the icons only when the four page links, GitHub
-            // and the wordmark fit at the text size in use; otherwise each
-            // label goes under its icon.
-            // Phones show the mark alone, so the two links keep words.
+            // Phones show the mark alone, so the two links keep words; at
+            // very large text sizes the mark shrinks rather than overflow.
             final tiny = c.maxWidth < 420;
             return SizedBox(
               height: 60,
@@ -68,27 +66,32 @@ class SiteHeader extends StatelessWidget {
                         onTap: state.goHome,
                         radius: 8,
                         semanticLabel: "Backend Bench, home: who's fastest",
-                        builder: (context, hovered) => Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const _Mark(),
-                            if (!tiny) const SizedBox(width: 10),
-                            if (!tiny)
-                              Flexible(
-                                child: Text(
-                                  'Backend Bench',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.fade,
-                                  softWrap: false,
-                                  style: t.body.copyWith(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.2,
-                                  ),
-                                ),
+                        builder: (context, hovered) => tiny
+                            ? const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: _Mark(),
+                              )
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const _Mark(),
+                                  if (!tiny) const SizedBox(width: 10),
+                                  if (!tiny)
+                                    Flexible(
+                                      child: Text(
+                                        'Backend Bench',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.fade,
+                                        softWrap: false,
+                                        style: t.body.copyWith(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: -0.2,
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
-                          ],
-                        ),
                       ),
                     ),
                   ),

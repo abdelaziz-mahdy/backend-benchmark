@@ -10,7 +10,7 @@ import '../../widgets/calm.dart';
 import 'home_nav.dart';
 import 'overall_score.dart';
 import 'ranking.dart'
-    show CompareToggle, LanguagePicker, SearchBox, kRankingWide;
+    show CompareToggle, LanguagePicker, PhoneFilters, SearchBox, kRankingWide;
 import 'pickers.dart' show KindPicker, MeasurePicker;
 
 /// Rows of the Every number table for [state]: sorted by the chosen test
@@ -80,40 +80,57 @@ class EveryNumberView extends StatelessWidget {
         const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, c) {
-            final wide = c.maxWidth >= kRankingWide;
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.end,
+            final search = SearchBox(focusNode: HomeNav.of(context).picker);
+            final language = LanguagePicker(state: state);
+            final measure = MeasurePicker(run: run);
+            // Quick runs make one try per test, so there is no range.
+            final range = m == Measure.load && !legacy && !run.isQuick
+                ? _Check(
+                    value: state.showRange,
+                    label: 'Also show the lowest and highest try',
+                    onChanged: state.setShowRange,
+                  )
+                : null;
+            if (c.maxWidth < kRankingWide) {
+              return PhoneFilters(
+                search: search,
+                panel: [language, const KindPicker(), measure, ?range],
+                active: [
+                  if (state.shownLanguage != null)
+                    languageLabel(state.shownLanguage!),
+                  if (state.shownKind != null) state.shownKind!.plural,
+                  if (m != Measure.load) m.title(run).toLowerCase(),
+                ],
+                onClear: () {
+                  state.setShownLanguage(null);
+                  state.setShownKind(null);
+                  state.setMeasure(Measure.load);
+                },
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  width: wide ? 300 : c.maxWidth,
-                  child: SearchBox(focusNode: HomeNav.of(context).picker),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  children: [
+                    SizedBox(width: 300, child: search),
+                    SizedBox(width: 220, child: language),
+                    const KindPicker(),
+                  ],
                 ),
-                SizedBox(
-                  width: wide ? 220 : c.maxWidth,
-                  child: LanguagePicker(state: state),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 24,
+                  runSpacing: 14,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  children: [measure, ?range],
                 ),
-                const KindPicker(),
               ],
             );
           },
-        ),
-        const SizedBox(height: 14),
-        Wrap(
-          spacing: 24,
-          runSpacing: 14,
-          crossAxisAlignment: WrapCrossAlignment.end,
-          children: [
-            MeasurePicker(run: run),
-            // Quick runs make one try per test, so there is no range.
-            if (m == Measure.load && !legacy && !run.isQuick)
-              _Check(
-                value: state.showRange,
-                label: 'Also show the lowest and highest try',
-                onChanged: state.setShowRange,
-              ),
-          ],
         ),
         const SizedBox(height: 14),
         // Said to screen readers when the sort changes; the arrow on the

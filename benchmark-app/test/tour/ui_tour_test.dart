@@ -163,6 +163,11 @@ void main() {
         state.selectFramework('rust-axum');
         await t.pump();
         await shot('03-framework');
+        await t.tap(find.text('Compare with…'));
+        await t.pump();
+        await shot('03b-compare-with');
+        await t.tap(find.text('Cancel'));
+        await t.pump(const Duration(milliseconds: 400));
         final details = find.text('Test details');
         if (details.evaluate().isNotEmpty) {
           await t.ensureVisible(details);

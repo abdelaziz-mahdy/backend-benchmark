@@ -50,4 +50,29 @@ only, step charts kept), the old-method run (Average only).
 
 ## Round 2
 
+Found and fixed:
+
+1. **All results on a phone had four controls before the table** (find,
+   language, show, what to show). It now uses the same Find + Filters
+   pattern as the ranking; the shared piece is one widget
+   (`PhoneFilters`), so both pages behave alike.
+2. **The header overflowed at 390 px with very wide text** (seen in the
+   widget-test font, the same as a large system text size). On phones
+   the mark scales down instead of pushing the links off the edge.
+3. **Rank by counted as a user action even when nothing changed**
+   (`_act` ran before the guards). It only counts a real change now.
+4. Added a phone test for the folded filters (shut, open, the "Showing:
+   Go" line and Clear) and a tour shot of the Compare with… dialog.
+
+Checked and fine: Compare with… dialog (search on top, grouped by
+language, 48 px rows, Cancel bottom left), search clearing from either
+Clear link updates the field, filters and search survive a view change,
+a language the new run lacks is dropped on a run switch, quick-only
+rankings fall back to Sustained on deep and old runs.
+
+Nits left as they are: in the Compare with… list the language shows
+both as the group title and in each row's second line.
+
+## Round 3
+
 (see below)
