@@ -13,7 +13,9 @@ import hmac
 import itertools
 
 # Also in compose.yaml (JWT_SECRET on the benchmark service) and scenarios/lib.js.
-JWT_SECRET = "bench-app-mix-secret-not-real"
+# At least 32 bytes: HS256 wants a 256-bit key, and some JWT libraries (Nimbus,
+# behind Spring Security) refuse a shorter one.
+JWT_SECRET = "bench-app-mix-secret-not-a-real-secret"
 IAT = 1767225600  # 2026-01-01T00:00:00Z
 EXP = 4102444800  # 2100-01-01T00:00:00Z
 USERS = 1000

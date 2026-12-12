@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- JWT: HS256, secret env `JWT_SECRET` = `bench-app-mix-secret-not-real`, claims `sub` (user id string), `iat` = 1767225600, `exp` = 4102444800.
+- JWT: HS256, secret env `JWT_SECRET` = `bench-app-mix-secret-not-a-real-secret`, claims `sub` (user id string), `iat` = 1767225600, `exp` = 4102444800.
 - Data: 1,000 users (ids 1-1000), 50 posts each (post ids 1-50000), post body ~300 chars, feed of 20 posts > 6 KB.
 - Routes (all need `Authorization: Bearer <token>`, else `401`): `GET /feed/?limit=` (1-50, default 20, else `400`), `GET /posts/{id}` (`404` if missing), `POST /posts/` (`title` 1-200, `body` 1-5000; invalid `400`/`422`; valid `201`).
 - Feed reply: `{"user":{"id","name","bio"},"posts":[{"id","title","body","created_at"}],"count":n}`, `created_at` ISO 8601 UTC.

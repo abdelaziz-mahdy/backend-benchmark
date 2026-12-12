@@ -15,12 +15,16 @@ BENCH = Path(__file__).resolve().parent.parent
 GOLDEN_TOKEN_USER_1 = (
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
     ".eyJzdWIiOiIxIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjQxMDI0NDQ4MDB9"
-    ".8Amy_QcomCKYao7jFZskly_VR-tT-ORRRkzLgFun900"
+    ".SzZvN26ueKw21767q_bQQHP1G-k1uoPcYMohAe9uxFA"
 )
 
 
 def unb64(part):
     return base64.urlsafe_b64decode(part + "=" * (-len(part) % 4))
+
+
+def test_secret_is_long_enough_for_hs256():
+    assert len(appdata.JWT_SECRET.encode()) >= 32
 
 
 def test_token_golden():

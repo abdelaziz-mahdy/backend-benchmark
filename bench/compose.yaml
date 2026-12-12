@@ -65,7 +65,7 @@ services:
       BENCH_VARIANT: ${BENCH_VARIANT:-postgres}
       # Signs app_mix's login tokens; a fixed test value, also in
       # benchlib/appdata.py and scenarios/lib.js.
-      JWT_SECRET: bench-app-mix-secret-not-real
+      JWT_SECRET: bench-app-mix-secret-not-a-real-secret
     ports:
       - "127.0.0.1:${BENCH_PORT:-18000}:8000"
     depends_on:

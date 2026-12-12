@@ -134,7 +134,7 @@ export function noDb() {
 // ---- app_mix: a logged-in user's requests. Copied from
 // bench/benchlib/appdata.py (tests/test_appdata.py checks they match); the
 // data itself is bench/sql/app_schema.sql.
-const JWT_SECRET = 'bench-app-mix-secret-not-real';
+const JWT_SECRET = 'bench-app-mix-secret-not-a-real-secret';
 const APP_IAT = 1767225600;
 const APP_EXP = 4102444800;
 const APP_USERS = 1000;
