@@ -343,14 +343,15 @@ def describe_backend(backends_dir, key, item):
     api_style = item.get("api_style")
     kind = item.get("kind")
     features = item.get("features")
-    manifest = current_manifest(backends_dir, path) if path and not (api_style and kind and features) else {}
+    manifest = current_manifest(backends_dir, path) if path else {}
     api_style = api_style or manifest.get("api_style")
-    # "web_server" or "framework"; runs before the field read it from the
-    # current backend.yaml.
-    kind = kind or manifest.get("kind")
-    # What the backend gives you (see benchlib/manifest.FEATURES); runs made
-    # before the field read it from the current backend.yaml.
-    features = features or bench_manifest.normalize_features(manifest.get("features")) or None
+    # "web_server" or "framework" describes the framework, not the run, so
+    # the current backend.yaml wins: a reclassification shows on old runs too.
+    kind = manifest.get("kind") or kind
+    # What the backend gives you (see benchlib/manifest.FEATURES). Like the
+    # kind, the current backend.yaml wins, so a corrected claim shows on
+    # past runs too; a backend that is gone keeps what its run recorded.
+    features = bench_manifest.normalize_features(manifest.get("features")) or features or None
     return {
         "path": path,
         "api_style": api_style or "rest",

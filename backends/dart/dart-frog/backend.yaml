@@ -1,7 +1,7 @@
 name: Dart Frog
 language: dart
 framework: dart_frog
-kind: framework
+kind: web_server
 version: "1.2.8"
 runtime: dart 3.14
 variants:

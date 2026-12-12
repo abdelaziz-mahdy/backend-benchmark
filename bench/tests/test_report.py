@@ -227,13 +227,16 @@ def test_todays_manifest_note_wins_and_a_variant_note_beats_the_shared_one(tmp_p
     assert shared["notes"] == "shared"
 
 
-def test_kind_from_run_else_current_manifest(tmp_path):
+def test_kind_from_current_manifest_else_run(tmp_path):
     backends = tmp_path / "backends"
     write_manifest(backends, "go/mux", manifest_yaml(IMPL, "kind: web_server"))
     write_manifest(backends, "java/foam3", manifest_yaml(IMPL, "kind: framework"))
     report._manifests.clear()
-    # Recorded in the run: the run wins over today's manifest.
-    assert report.describe_backend(backends, "java-foam3", {"path": "java/foam3", "kind": "web_server"})["kind"] == "web_server"
+    # The kind describes the framework, so today's manifest wins over the
+    # run: a reclassification shows on old runs too.
+    assert report.describe_backend(backends, "java-foam3", {"path": "java/foam3", "kind": "web_server"})["kind"] == "framework"
+    # A backend that is gone keeps what its run recorded.
+    assert report.describe_backend(backends, "gone", {"kind": "web_server"})["kind"] == "web_server"
     # Older run without the field: today's manifest.
     assert report.describe_backend(backends, "go-mux", {"path": "go/mux"})["kind"] == "web_server"
     assert report.describe_backend(backends, "gone", {})["kind"] is None
@@ -427,3 +430,16 @@ def test_history_versions_are_release_numbers_only():
         ],
     }
     assert report.index_entry(summary, "x")["versions"] == {"a": "4.1.2"}
+
+
+def test_features_from_current_manifest_else_run(tmp_path):
+    backends = tmp_path / "backends"
+    write_manifest(backends, "go/mux", manifest_yaml(IMPL, "kind: web_server\nfeatures:\n  sessions: built_in"))
+    report._manifests.clear()
+    old = {"path": "go/mux", "features": {"sessions": {"status": "none", "note": None, "source": None}}}
+    # A corrected claim in today's manifest shows on a past run.
+    assert report.describe_backend(backends, "go-mux", old)["features"]["sessions"]["status"] == "built_in"
+    # A backend that is gone keeps what its run recorded.
+    gone = {"features": {"sessions": {"status": "none", "note": None, "source": None}}}
+    assert report.describe_backend(backends, "gone", gone)["features"]["sessions"]["status"] == "none"
+    report._manifests.clear()

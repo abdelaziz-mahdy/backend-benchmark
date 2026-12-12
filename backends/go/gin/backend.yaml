@@ -52,7 +52,10 @@ features:
   api_docs: none
   generated_client: none
   background_jobs: none
-  caching: none
+  caching:
+    status: built_in
+    note: "gin-contrib/cache response caching middleware (memory or Redis); not used"
+    source: "https://github.com/gin-contrib/cache"
   realtime:
     status: none
     note: "the docs use the third-party gorilla/websocket"
