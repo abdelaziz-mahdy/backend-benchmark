@@ -80,6 +80,13 @@ def phase_row(phase, rate, duration_s, summary, workers=0):
     return row
 
 
+def kept_up(row):
+    """True when a fixed-rate phase got its target through without errors,
+    whatever its latency."""
+    return (row["requests"] > 0 and row["error_rate"] < slo.SLO_ERROR_RATE
+            and row["achieved_rps"] >= slo.SLO_ACHIEVED_RATIO * row["target_rps"])
+
+
 def headline(phases):
     """Summary of one scenario's phases (dicts with phase, pass, ...)."""
     by = {p["phase"]: p for p in phases}
@@ -218,12 +225,13 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s):
             alive = settle(burst)
             log(f"    recovered in {burst['recovery_s']:.1f} s" if not burst["restarted"]
                 else "    restarted after the burst")
-            # A burst at twice the probe's rate that still meets the SLO
-            # means the closed-loop probe understated the backend (some slow
-            # down with 256 requests in flight but not at a fixed rate), so
-            # hold once more at the usual share of what the burst got through.
-            if alive and burst["pass"]:
-                log("    the burst passed, so the probe was low; holding at its rate")
+            # A burst at twice the probe's rate that the backend kept up with
+            # means the closed-loop probe understated it (some slow down with
+            # 256 requests in flight but not at a fixed rate), so hold once
+            # more at the usual share of what the burst got through. p99 is
+            # not asked of a 10 s burst: its first seconds include a queue.
+            if alive and kept_up(burst):
+                log("    the burst kept up, so the probe was low; holding at its rate")
                 recheck = run("sustained", round_rate(SUSTAIN_SHARE * burst["ok_rps"]), SUSTAIN_S)
                 alive = settle(recheck)
 

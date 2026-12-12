@@ -34,7 +34,7 @@ about two minutes:
 | sustained | fixed rate, 80% of peak, 60 s | pass/fail against the SLO below; the headline |
 | fallback | only if sustained failed: 65%, then 50% of peak, 30 s each, until one passes | |
 | burst | fixed rate, 2× peak, 10 s | errors, p99, what got through |
-| recheck | only if the burst passed the SLO: 80% of what the burst got through, 60 s | a closed loop of 256 workers understated this backend, so this hold can raise the headline and the peak |
+| recheck | only if the burst got its full rate through without errors (p99 not asked): 80% of what it got through, 60 s | a closed loop of 256 workers understated this backend, so this hold can raise the headline and the peak |
 | recovery | health path polled after the burst | seconds until it answers fast (under 100 ms) three times in a row |
 
 In a closed loop each worker sends its next request as soon as the reply

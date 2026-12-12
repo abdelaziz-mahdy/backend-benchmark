@@ -112,7 +112,7 @@ def test_run_scenario_stops_at_first_passing_fallback(tmp_path, monkeypatch):
     assert result["quick"]["recovery_s"] == 6.0 - recovery.SETTLE_S
 
 
-def test_passing_burst_holds_again_at_its_rate(tmp_path, monkeypatch):
+def test_burst_that_keeps_up_holds_again_at_its_rate(tmp_path, monkeypatch):
     # 256 workers get only 10k/s through, but fixed rates up to 30k/s pass.
     monkeypatch.setattr(quick, "health_probe", lambda stack: (True, 0.001))
     monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, 1.0))
@@ -122,6 +122,18 @@ def test_passing_burst_holds_again_at_its_rate(tmp_path, monkeypatch):
     assert result["quick"]["sustained_rps"] == 16_000
     assert result["quick"]["peak_rps"] == 20_000
     assert result["quick"]["sustained_share"] == 0.8
+
+
+def test_burst_over_p99_that_kept_up_still_holds_again(tmp_path, monkeypatch):
+    # The burst gets all 20k/s through but over the p99 limit; the recheck
+    # at 16k/s runs and, over the limit too, leaves the headline alone.
+    monkeypatch.setattr(quick, "health_probe", lambda stack: (True, 0.001))
+    monkeypatch.setattr(recovery, "wait_recovered", lambda probe: (True, 1.0))
+    stack = FakeStack(tmp_path, capacity=40_000, limit=15_000, closed_capacity=10_000)
+    result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
+    assert [c[0] for c in stack.calls] == [0, 0, 8_000, 20_000, 16_000]
+    assert result["quick"]["sustained_rps"] == 8_000
+    assert result["quick"]["peak_rps"] == 10_000
 
 
 def test_failing_burst_does_not_hold_again(tmp_path, monkeypatch):
