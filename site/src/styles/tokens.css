@@ -1,0 +1,65 @@
+/* The dashboard's tokens (benchmark-app/lib/utils/theme_constants.dart,
+   Palette.light and Palette.dark), as CSS variables. Dark follows the
+   system, as the Flutter app does. */
+:root {
+  color-scheme: light dark;
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --text: #14181f;
+  --muted: #586270;
+  --line: #e0e4ea;
+  --accent: #0e6b5c;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0f0ec;
+  --dot: #b4bbc5;
+  --focus: #b4530a;
+  --warn: #8a5a00;
+  --danger: #b42318;
+  /* Phase bars where no limit applies (the peak, the burst). */
+  --neutral: #8c95a3;
+  /* Logo tiles keep one tone per logo in both themes (LanguageLogo). */
+  --tile-light: #ffffff;
+  --tile-dark: #161a21;
+  --track: rgb(224 228 234 / 0.6);
+
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fs-body: 17px;
+  --fs-small: 14.5px;
+  --fs-tiny: 13px;
+  --fs-h1: 27px;
+  --fs-h2: 21px;
+  --fs-h3: 17px;
+  --radius: 12px;
+  --page: 1040px;
+  --read: 70ch;
+  --target: 48px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1116;
+    --surface: #161a21;
+    --text: #e8ebf0;
+    --muted: #a0a8b4;
+    --line: #2a303a;
+    --accent: #6fd0be;
+    --accent-ink: #0b1a17;
+    --accent-soft: #16302b;
+    --dot: #4e5662;
+    --focus: #ffb561;
+    --warn: #e8b04a;
+    --danger: #ff7b72;
+    --neutral: #6b7380;
+    --track: rgb(42 48 58 / 0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

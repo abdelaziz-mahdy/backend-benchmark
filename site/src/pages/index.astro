@@ -1,0 +1,15 @@
+---
+// The start page: the ranking of the newest run's first test.
+import Frame from '../layouts/Frame.astro';
+import Ranking from '../components/Ranking.astro';
+import { latestContext, rankingMeta } from '../lib/build';
+import { defaultTest } from '../lib/render/runs';
+
+const ctx = await latestContext();
+const test = defaultTest(ctx.run);
+const meta = rankingMeta(ctx, test, true);
+---
+
+<Frame title={meta.title} description={meta.description} path="" current="home">
+  <Ranking ctx={ctx} test={test} />
+</Frame>

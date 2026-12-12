@@ -421,6 +421,73 @@ def test_history_versions_are_release_numbers_only():
     assert report.release_number("4.1.2") == "4.1.2"
     assert report.release_number("10.0 (EF Core 10.0.12)") == "10.0"
     assert report.release_number("91f2eae") is None
+
+
+# ---------------------------------------------------------------- site data
+
+SITE_RUN = "2026-12-12_m2pro-10c-32g_01b54459_5f70"
+
+
+def _site_split(tmp_path):
+    problems = report.Problems()
+    summary = report.add_overall_scores(report.build_run(report.RESULTS / "runs" / SITE_RUN, problems))
+    full = json.dumps(report.clean(summary), separators=(",", ":"), default=str)
+    entry = report.index_entry(summary, f"runs/{summary['id']}.json")
+    out = tmp_path / "data"
+    report.write_site_data(out, [summary], [entry])
+    return summary, full, out
+
+
+def test_site_summary_has_every_headline_number_but_no_time_series(tmp_path):
+    summary, full, out = _site_split(tmp_path)
+    data = json.loads((out / SITE_RUN / "summary.json").read_text())
+    assert data["id"] == SITE_RUN and data["methodology"] == "v5-quick"
+    assert [b["key"] for b in data["backends"]] == [b["key"] for b in summary["backends"]]
+    for b, src in zip(data["backends"], summary["backends"]):
+        assert b["overall"] == report.clean(src["overall"])
+        for sc, s in b["scenarios"].items():
+            for heavy in report.SITE_DETAIL_KEYS:
+                assert heavy not in s
+            assert s["sustainable_rps"] == report.clean(src["scenarios"][sc]["sustainable_rps"])
+            assert s["quick"] == report.clean(src["scenarios"][sc]["quick"])
+        # Feature states stay for the ranking's chips; notes go to the detail.
+        for f in (b.get("features") or {}).values():
+            assert set(f) == {"status"}
+    size = len((out / SITE_RUN / "summary.json").read_bytes())
+    assert size < len(full) / 5, (size, len(full))
+
+
+def test_site_backend_file_holds_the_rest(tmp_path):
+    summary, _, out = _site_split(tmp_path)
+    for src in summary["backends"]:
+        detail = json.loads((out / SITE_RUN / f"{src['key']}.json").read_text())
+        assert detail["key"] == src["key"]
+        assert detail["features"] == report.clean(src["features"])
+        for sc, s in src["scenarios"].items():
+            for heavy in report.SITE_DETAIL_KEYS:
+                if heavy in s:
+                    assert detail["scenarios"][sc][heavy] == report.clean(s[heavy])
+
+
+def test_site_index_lists_runs_and_history_keeps_the_headlines(tmp_path):
+    summary, _, out = _site_split(tmp_path)
+    index = json.loads((out / "index.json").read_text())
+    (entry,) = index["runs"]
+    assert entry["id"] == SITE_RUN
+    assert entry["file"] == f"{SITE_RUN}/summary.json"
+    assert "headline" not in entry
+    history = json.loads((out / "history.json").read_text())
+    assert history[SITE_RUN] == report.clean(report.headline(summary))
+
+
+def test_site_file_names_are_safe():
+    assert report.site_file_name("dart-server-pod-relic-native-2.0.1") == "dart-server-pod-relic-native-2.0.1"
+    for bad in ["../x", "a/b", ".hidden", "", "summary"]:
+        try:
+            report.site_file_name(bad)
+        except ValueError:
+            continue
+        raise AssertionError(bad)
     assert report.release_number(None) is None
     summary = {
         "id": "r", "date": "2026-10-01", "machine": {}, "methodology": "v3", "dirty": False, "contributor": None,

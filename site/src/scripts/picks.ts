@@ -1,0 +1,119 @@
+// The frameworks picked to compare (at most four), kept for the visit in
+// sessionStorage so they follow the reader from page to page, and the bar
+// at the bottom that gathers them (widgets/compare_tray.dart).
+
+import { capFirst, joinAnd, numberWord } from '../lib/copy';
+import { href } from '../lib/href';
+import { esc } from '../lib/html';
+
+export const MAX_COMPARE = 4;
+const KEY = 'bb-compare';
+
+export interface Pick {
+  key: string;
+  name: string;
+}
+
+type Listener = (picks: Pick[]) => void;
+const listeners = new Set<Listener>();
+
+export function getPicks(): Pick[] {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(KEY) ?? '[]') as unknown;
+    if (!Array.isArray(v)) return [];
+    return v
+      .filter((p): p is Pick => typeof p?.key === 'string' && typeof p?.name === 'string')
+      .slice(0, MAX_COMPARE);
+  } catch {
+    return [];
+  }
+}
+
+export function setPicks(picks: Pick[]): void {
+  const next = picks.slice(0, MAX_COMPARE);
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // Storage off (private mode): the picks last for this page only.
+  }
+  memory = next;
+  for (const l of listeners) l(next);
+}
+
+let memory: Pick[] | null = null;
+const current = () => memory ?? (memory = getPicks());
+
+/** Adds [p], or takes it out when it is picked; false when Compare is full. */
+export function togglePick(p: Pick): boolean {
+  const picks = current();
+  if (picks.some((x) => x.key === p.key)) {
+    setPicks(picks.filter((x) => x.key !== p.key));
+    return true;
+  }
+  if (picks.length >= MAX_COMPARE) return false;
+  setPicks([...picks, p]);
+  return true;
+}
+
+export const isPicked = (key: string) => current().some((p) => p.key === key);
+export const picksFull = () => current().length >= MAX_COMPARE;
+
+export function onPicks(l: Listener): void {
+  listeners.add(l);
+  l(current());
+}
+
+/** The bar at the bottom: "Compare A and B" · Clear · Compare (n). Clear
+ * acts at once and offers Undo. [runQuery] keeps an older run. */
+export function mountTray(runQuery: () => string): void {
+  const tray = document.createElement('div');
+  tray.className = 'tray';
+  tray.setAttribute('role', 'region');
+  tray.setAttribute('aria-label', 'Picked to compare');
+  tray.hidden = true;
+  document.body.append(tray);
+  let undo: Pick[] | null = null;
+
+  const draw = (picks: Pick[]) => {
+    if (!picks.length && !undo) {
+      tray.hidden = true;
+      document.body.classList.remove('has-tray');
+      return;
+    }
+    tray.hidden = false;
+    document.body.classList.add('has-tray');
+    if (!picks.length && undo) {
+      const n = undo.length;
+      tray.innerHTML = `<div class="tray-inner"><p role="status">Cleared ${numberWord(n)} ${n === 1 ? 'pick' : 'picks'} from compare.</p><button type="button" class="tray-button" data-undo>Undo</button></div>`;
+      return;
+    }
+    const names = picks.map((p) => p.name);
+    const n = picks.length;
+    const wide = n === 1 ? `${capFirst(names[0])} picked. Pick one more to compare.` : `Compare ${joinAnd(names)}`;
+    const narrow = n === 1 ? '1 picked. Pick one more.' : `${n} picked`;
+    const q = runQuery();
+    const link = `${href('compare/')}?k=${picks.map((p) => encodeURIComponent(p.key)).join(',')}${q ? `&${q.slice(1)}` : ''}`;
+    tray.innerHTML = `<div class="tray-inner"><p><span class="wide">${esc(wide)}</span><span class="narrow">${esc(narrow)}</span></p><button type="button" class="tray-button" data-clear-picks>Clear</button><a class="tray-button primary" href="${esc(link)}">Compare (${n})</a></div>`;
+  };
+
+  tray.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest('button');
+    if (!t) return;
+    if (t.hasAttribute('data-clear-picks')) {
+      undo = current();
+      setPicks([]);
+      tray.querySelector<HTMLButtonElement>('[data-undo]')?.focus();
+    } else if (t.hasAttribute('data-undo') && undo) {
+      const back = undo;
+      undo = null;
+      setPicks(back);
+    }
+  });
+  // Undo stays until the next pick.
+  listeners.add((picks) => {
+    if (picks.length) undo = null;
+  });
+  onPicks(draw);
+  // An older run drawn after load (?run=): its link keeps the run.
+  document.addEventListener('bb:run', () => draw(current()));
+}

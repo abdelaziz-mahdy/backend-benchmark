@@ -6,6 +6,8 @@ on:
       - 'benchmark-app/**'
       - 'bench/report/**'
       - 'docs/contributions.yaml'
+      - 'site/**'
+      - '.github/workflows/dashboard.yml'
 
 jobs:
   check:
@@ -46,3 +48,45 @@ jobs:
       - name: Build
         working-directory: benchmark-app
         run: flutter build web --base-href /backend-benchmark/
+
+  # The static HTML rebuild of the dashboard (site/, Astro).
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install report dependencies
+        run: pip install pyyaml
+
+      - name: Generate site data
+        run: python bench/report/report.py
+
+      - name: Install
+        working-directory: site
+        run: npm ci
+
+      - name: Test
+        working-directory: site
+        run: npm test
+
+      - name: Type check
+        working-directory: site
+        run: npm run check
+
+      - name: Build
+        working-directory: site
+        run: npm run build
+
+      - name: Check the HTML without JavaScript
+        working-directory: site
+        run: node scripts/check-static.mjs

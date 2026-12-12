@@ -13,3 +13,8 @@ benchmark-app/assets/results/**
 !benchmark-app/assets/results/runs/
 !benchmark-app/assets/results/runs/.gitkeep
 bench/.tmp/
+
+# The static site (site/): build output and the data report.py writes
+site/dist/
+site/.astro/
+site/public/data/

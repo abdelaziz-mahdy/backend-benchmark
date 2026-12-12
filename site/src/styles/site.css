@@ -1,0 +1,436 @@
+/* The frame and shared pieces. Sizes follow benchmark-app's Txt styles
+   (widgets/calm.dart): body 17, small 14.5, h1 27, h2 21, h3 17. Nothing
+   under 12 px; every target at least 48 px (44 in the header bar, as the
+   Flutter app). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 var(--fs-body) / 1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+h1 {
+  font-size: var(--fs-h1);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: var(--fs-h2);
+}
+h3 {
+  font-size: var(--fs-h3);
+}
+p {
+  margin: 0;
+}
+
+.icon {
+  flex: none;
+  vertical-align: -0.15em;
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--page) + 40px);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.small {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.muted {
+  color: var(--muted);
+}
+.read {
+  max-width: var(--read);
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--surface);
+  padding: 10px 14px;
+  z-index: 10;
+}
+.skip:focus {
+  left: 8px;
+}
+
+/* ------------------------------------------------------------ header */
+
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 60px;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.wordmark:hover .wordmark-text {
+  text-decoration: underline;
+}
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-link,
+.more-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 48px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 15px;
+  cursor: pointer;
+}
+.nav-link .icon {
+  color: var(--muted);
+}
+.nav-link:hover {
+  background: var(--bg);
+}
+.nav-link.on {
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+.nav-link.on .icon {
+  color: var(--accent);
+}
+.more {
+  position: relative;
+}
+.more-button {
+  border: 1px solid var(--line);
+  list-style: none;
+}
+.more-button::-webkit-details-marker {
+  display: none;
+}
+.more-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  min-width: 250px;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+}
+.more-menu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 15.5px;
+}
+.more-menu a:hover {
+  background: var(--bg);
+}
+.more-menu a .icon {
+  color: var(--muted);
+}
+.more-menu a.on {
+  font-weight: 700;
+}
+.more-menu a.on .icon {
+  color: var(--accent);
+}
+.more-menu .ext {
+  margin-left: auto;
+}
+.more-menu .sep {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--line);
+}
+@media (max-width: 420px) {
+  .wordmark-text {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------ footer */
+
+.site-footer {
+  margin-top: 56px;
+  padding: 32px 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 56px;
+}
+.footer-about {
+  max-width: 320px;
+  font-size: 14px;
+  color: var(--muted);
+  display: grid;
+  gap: 8px;
+}
+.wordmark.static {
+  color: var(--text);
+  margin: 0 0 2px;
+}
+.footer-head {
+  font-size: var(--fs-tiny);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.site-footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.site-footer li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 15px;
+}
+
+/* ----------------------------------------------------------- shared */
+
+main {
+  padding-top: 32px;
+}
+
+.lede {
+  margin-top: 8px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--target);
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15.5px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover {
+  border-color: var(--dot);
+}
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.button .icon {
+  color: inherit;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  gap: 4px;
+  font: inherit;
+  font-size: 15.5px;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Only with JavaScript: the controls that need it. */
+.needs-js {
+  display: none !important;
+}
+.js .needs-js:not([hidden]) {
+  display: revert !important;
+}
+.js .no-js {
+  display: none !important;
+}
+
+/* The (i) next to a name: a popover that works without JavaScript. */
+.tip-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.tip-button:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+.tip {
+  max-width: min(320px, calc(100vw - 32px));
+  margin: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 400;
+  text-align: left;
+  inset: auto;
+  position-area: bottom;
+  position-try-fallbacks: flip-block, flip-inline;
+}
+
+/* A framework's language mark: its logo on a fixed tile, or a monogram. */
+.logo {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.logo img {
+  width: 74%;
+  height: 74%;
+  object-fit: contain;
+}
+.logo.light {
+  background: var(--tile-light);
+}
+.logo.dark {
+  background: var(--tile-dark);
+}
+.logo.mono {
+  border: 0;
+  border-radius: 50% !important;
+  background: var(--c);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--line);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  vertical-align: 2px;
+}
+.chip {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--dot);
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.note {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 15.5px;
+}
+.note .icon {
+  color: var(--warn);
+  margin-top: 3px;
+}
+
+.error {
+  color: var(--danger);
+}

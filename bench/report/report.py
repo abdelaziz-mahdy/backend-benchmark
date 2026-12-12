@@ -8,6 +8,9 @@ default into benchmark-app/assets/results/:
   runs/<run_id>.json  per-run summary consumed by the dashboard
   contributions.json  the Contributions page, from docs/contributions.yaml
 
+and the static site's copy, split per run and backend, into
+site/public/data/ (see write_site_data).
+
 These files are generated (CI does it before deploying) and are not committed,
 so result PRs only ever add a new results/runs/<run_id>/ folder.
 
@@ -34,6 +37,8 @@ import contributions  # noqa: E402
 RESULTS = ROOT / "results"
 BACKENDS = ROOT / "backends"
 DEFAULT_OUT = ROOT / "benchmark-app" / "assets" / "results"
+# The static site's copy, split per run and backend (write_site_data).
+DEFAULT_SITE_OUT = ROOT / "site" / "public" / "data"
 RELEASE = re.compile(r"\d+(\.\d+)+")
 IMPLEMENTATION_KEYS = ["server", "concurrency", "db_access", "pool"]
 STEP_FIELDS = [
@@ -653,6 +658,71 @@ def index_entry(summary, file):
     }
 
 
+# ---------------------------------------------------------------- site data
+
+# Per-test fields only a framework's own page draws: moved out of a run's
+# summary.json into <run>/<backend>.json, so the ranking loads little.
+SITE_DETAIL_KEYS = ["steps", "timeseries", "phases"]
+_SAFE_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.\-]*")
+
+
+def site_file_name(key):
+    """A backend key as a file name inside <run>/; refuses anything that
+    could leave the folder or clash with summary.json."""
+    if not _SAFE_NAME.fullmatch(key or "") or key == "summary" or ".." in key:
+        raise ValueError(f"unsafe backend key for a file name: {key!r}")
+    return key
+
+
+def split_run(summary):
+    """(summary, {key: detail}) for the site: the summary keeps every
+    number the ranking and Compare need, the details the time series."""
+    backends, details = [], {}
+    for b in summary["backends"]:
+        detail = {"key": b["key"], "features": b.get("features"), "scenarios": {}}
+        slim = {k: v for k, v in b.items() if k not in ("scenarios", "features")}
+        if b.get("features"):
+            slim["features"] = {k: {"status": (f or {}).get("status")} for k, f in b["features"].items()}
+        slim["scenarios"] = {}
+        for scenario, sc in b["scenarios"].items():
+            slim["scenarios"][scenario] = {k: v for k, v in sc.items() if k not in SITE_DETAIL_KEYS}
+            detail["scenarios"][scenario] = {k: sc[k] for k in SITE_DETAIL_KEYS if k in sc}
+        backends.append(slim)
+        details[b["key"]] = detail
+    return {**{k: v for k, v in summary.items() if k != "backends"}, "backends": backends}, details
+
+
+def _write_json(path, data):
+    path.write_text(json.dumps(clean(data), separators=(",", ":"), allow_nan=False, default=str))
+
+
+def write_site_data(out_dir, summaries, index, contrib=None):
+    """The static site's data (site/public/data):
+
+      index.json               every run, without the History numbers
+      history.json             run id -> backend -> test -> headline numbers
+      <run>/summary.json       what the ranking and Compare need
+      <run>/<backend>.json     that backend's steps, phases and time series
+      contributions.json       the Contributions page
+    """
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for s in summaries:
+        run_dir = out_dir / site_file_name(s["id"])
+        run_dir.mkdir(exist_ok=True)
+        slim, details = split_run(s)
+        _write_json(run_dir / "summary.json", slim)
+        for key, detail in details.items():
+            _write_json(run_dir / f"{site_file_name(key)}.json", detail)
+    runs = [
+        {**{k: v for k, v in e.items() if k != "headline"}, "file": f"{e['id']}/summary.json"} for e in index
+    ]
+    (out_dir / "index.json").write_text(json.dumps({"runs": runs}, separators=(",", ":")))
+    _write_json(out_dir / "history.json", {e["id"]: e.get("headline") or {} for e in index})
+    if contrib is not None:
+        contributions.write(out_dir, contrib)
+
+
 def build_all(results_dir, problems, backends_dir=None):
     summaries = []
     legacy = results_dir / "legacy" / "summary_v1.json"
@@ -674,6 +744,7 @@ def build_all(results_dir, problems, backends_dir=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--site-out", type=Path, default=DEFAULT_SITE_OUT, help="static site data")
     ap.add_argument("--results", type=Path, default=RESULTS)
     ap.add_argument("--check", action="store_true", help="validate only")
     ap.add_argument("--backends", type=Path, default=BACKENDS, help="manifests used to describe old runs")
@@ -692,7 +763,8 @@ def main():
 
     (args.out / "runs").mkdir(parents=True, exist_ok=True)
     index = []
-    for s in summaries + latest_views(summaries, current_keys(args.backends)):
+    every = summaries + latest_views(summaries, current_keys(args.backends))
+    for s in every:
         if s.get("kind") != "legacy":
             add_overall_scores(s)
         file = f"runs/{s['id']}.json"
@@ -702,11 +774,13 @@ def main():
     index.sort(key=lambda e: (e["date"] or "", e["id"]), reverse=True)
     index.sort(key=lambda e: kind_order.get(e["kind"], 9))
     (args.out / "index.json").write_text(json.dumps({"runs": index}, indent=1))
-    if not contributions.problems(contrib):
+    contrib_ok = not contributions.problems(contrib)
+    if contrib_ok:
         contributions.write(args.out, contrib)
+    write_site_data(args.site_out, every, index, contrib if contrib_ok else None)
     for p in problems:
         print("warning:", p)
-    print(f"wrote {len(index)} runs to {args.out}")
+    print(f"wrote {len(index)} runs to {args.out} and {args.site_out}")
 
 
 if __name__ == "__main__":
