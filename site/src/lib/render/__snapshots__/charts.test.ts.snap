@@ -1,0 +1,566 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`phase chart > draws a v4 test: peak, holds as shares of the peak, burst 1`] = `
+"<figure class="phase">
+<div class="only-wide">
+<svg class="chart phase-chart" viewBox="0 0 336 254" role="img" aria-labelledby="p-w-t p-w-d" preserveAspectRatio="xMidYMid meet">
+<title id="p-w-t">What happened in each phase: Gin</title>
+<desc id="p-w-d">Peak: 25,392 a second, 99 in 100 within 43 ms, the most it answered. Hold 80%: 20,300 a second of 20,300 asked, 99 in 100 within 7.0 ms, held 60 s. Burst 2×: 25,144 a second of 50,800 asked, 99 in 100 within 1,802 ms, none failed</desc>
+<text class="phase-value">25,392</text>
+<text class="phase-label" font-size="14.5">Peak</text>
+<text class="phase-sub">99% in 43 ms</text>
+<text class="phase-sub">the most it</text>
+<text class="phase-sub">answered</text>
+<text class="phase-value">20,300</text>
+<text class="phase-label" font-size="14.5">Hold 80%</text>
+<text class="phase-sub">99% in 7.0 ms</text>
+<text class="phase-sub ok">held 60 s</text>
+<text class="phase-value">25,144</text>
+<text class="phase-label" font-size="14.5">Burst 2×</text>
+<text class="phase-sub">99% in 1,802 ms</text>
+<text class="phase-sub">none failed</text>
+<line class="phase-base"/>
+</svg>
+</div>
+<div class="only-narrow">
+<svg class="chart phase-chart" viewBox="0 0 252 254" role="img" aria-labelledby="p-n-t p-n-d" preserveAspectRatio="xMidYMid meet">
+<title id="p-n-t">What happened in each phase: Gin</title>
+<desc id="p-n-d">Peak: 25,392 a second, 99 in 100 within 43 ms, the most it answered. Hold 80%: 20,300 a second of 20,300 asked, 99 in 100 within 7.0 ms, held 60 s. Burst 2×: 25,144 a second of 50,800 asked, 99 in 100 within 1,802 ms, none failed</desc>
+<text class="phase-value">25,392</text>
+<text class="phase-label" font-size="13.5">Peak</text>
+<text class="phase-sub">99% in 43 ms</text>
+<text class="phase-sub">the most it</text>
+<text class="phase-sub">answered</text>
+<text class="phase-value">20,300</text>
+<text class="phase-label" font-size="13.5">Hold 80%</text>
+<text class="phase-sub">99% in</text>
+<text class="phase-sub">7.0 ms</text>
+<text class="phase-sub ok">held 60 s</text>
+<text class="phase-value">25,144</text>
+<text class="phase-label" font-size="13.5">Burst 2×</text>
+<text class="phase-sub">99% in</text>
+<text class="phase-sub">1,802 ms</text>
+<text class="phase-sub">none failed</text>
+<line class="phase-base"/>
+</svg>
+</div>
+<div class="legend small">
+<p>
+<strong>Peak:</strong> the most it answered with 256 requests at once.</p>
+<p>
+<strong>Hold:</strong> a steady rate, a share of the peak, for 60 s, then lower ones for 30 s; the highest that held is the result.</p>
+<p>
+<strong>Burst:</strong> 2× the peak for 10 s, to see what gets through.</p>
+<p class="swatches">
+<span class="swatch">
+<span class="sw ok" aria-hidden="true">
+</span>within the limits</span>
+<span class="swatch">
+<span class="sw bad" aria-hidden="true">
+</span>not within them</span>
+<span class="swatch">
+<span class="sw none" aria-hidden="true">
+</span>no limit applies</span>
+<span class="swatch">
+<span class="sw ask" aria-hidden="true">
+</span>what we sent</span>
+</p>
+<p>Under each bar: 99 of every 100 replies came back within that time.</p>
+</div>
+<details class="chart-numbers">
+<summary>The numbers</summary>
+<div class="table-scroll">
+<table>
+<caption>Each phase of Gin</caption>
+<thead>
+<tr>
+<th scope="col">Phase</th>
+<th scope="col" class="num">Asked a second</th>
+<th scope="col" class="num">Handled a second</th>
+<th scope="col" class="num">99 in 100 within</th>
+<th scope="col">Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Peak</th>
+<td class="num">as fast as it replied</td>
+<td class="num">25,392</td>
+<td class="num">43 ms</td>
+<td>the most it answered</td>
+</tr>
+<tr>
+<th scope="row">Hold 80%</th>
+<td class="num">20,300</td>
+<td class="num">20,300</td>
+<td class="num">7.0 ms</td>
+<td>held 60 s</td>
+</tr>
+<tr>
+<th scope="row">Burst 2×</th>
+<td class="num">50,800</td>
+<td class="num">25,144</td>
+<td class="num">1,802 ms</td>
+<td>none failed</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</figure>"
+`;
+
+exports[`phase chart > draws a v5 test: the better peak, each try, confirm, burst 1`] = `
+"<figure class="phase">
+<div class="only-wide">
+<svg class="chart phase-chart" viewBox="0 0 896 254" role="img" aria-labelledby="p-w-t p-w-d" preserveAspectRatio="xMidYMid meet">
+<title id="p-w-t">What happened in each phase: Gin, Read + save</title>
+<desc id="p-w-d">Peak: 25,857 a second, 99 in 100 within 8.8 ms, the most it answered. Try 1: 20,700 a second of 20,700 asked, 99 in 100 within 8.3 ms, held. Try 2: 23,800 a second of 23,800 asked, 99 in 100 within 56 ms, held. Try 3: 25,039 a second of 27,350 asked, 99 in 100 within 1,780 ms, too slow. Try 4: 25,039 a second of 25,600 asked, 99 in 100 within 1,692 ms, too slow. Try 5: 24,701 a second of 24,700 asked, 99 in 100 within 417 ms, too slow. Confirm: 23,800 a second of 23,800 asked, 99 in 100 within 30 ms, held 30 s. Burst 2×: 25,364 a second of 51,700 asked, 99 in 100 within 1,783 ms, none failed</desc>
+<text class="phase-value">25,857</text>
+<text class="phase-label" font-size="14.5">Peak</text>
+<text class="phase-sub">99% in 8.8 ms</text>
+<text class="phase-sub">the most it</text>
+<text class="phase-sub">answered</text>
+<text class="phase-value">20,700</text>
+<text class="phase-label" font-size="14.5">Try 1</text>
+<text class="phase-sub">99% in 8.3 ms</text>
+<text class="phase-sub ok">held</text>
+<text class="phase-value">23,800</text>
+<text class="phase-label" font-size="14.5">Try 2</text>
+<text class="phase-sub">99% in 56 ms</text>
+<text class="phase-sub ok">held</text>
+<text class="phase-value">25,039</text>
+<text class="phase-label" font-size="14.5">Try 3</text>
+<text class="phase-sub">99% in 1,780 ms</text>
+<text class="phase-sub bad">too slow</text>
+<text class="phase-value">25,039</text>
+<text class="phase-label" font-size="14.5">Try 4</text>
+<text class="phase-sub">99% in 1,692 ms</text>
+<text class="phase-sub bad">too slow</text>
+<text class="phase-value">24,701</text>
+<text class="phase-label" font-size="14.5">Try 5</text>
+<text class="phase-sub">99% in 417 ms</text>
+<text class="phase-sub bad">too slow</text>
+<text class="phase-value">23,800</text>
+<text class="phase-label" font-size="14.5">Confirm</text>
+<text class="phase-sub">99% in 30 ms</text>
+<text class="phase-sub ok">held 30 s</text>
+<text class="phase-value">25,364</text>
+<text class="phase-label" font-size="14.5">Burst 2×</text>
+<text class="phase-sub">99% in 1,783 ms</text>
+<text class="phase-sub">none failed</text>
+<line class="phase-base"/>
+</svg>
+</div>
+<div class="only-narrow">
+<svg class="chart phase-chart" viewBox="0 0 336 270" role="img" aria-labelledby="p-n-t p-n-d" preserveAspectRatio="xMidYMid meet">
+<title id="p-n-t">What happened in each phase: Gin, Read + save</title>
+<desc id="p-n-d">Peak: 25,857 a second, 99 in 100 within 8.8 ms, the most it answered. Try 1: 20,700 a second of 20,700 asked, 99 in 100 within 8.3 ms, held. Try 2: 23,800 a second of 23,800 asked, 99 in 100 within 56 ms, held. Try 3: 25,039 a second of 27,350 asked, 99 in 100 within 1,780 ms, too slow. Try 4: 25,039 a second of 25,600 asked, 99 in 100 within 1,692 ms, too slow. Try 5: 24,701 a second of 24,700 asked, 99 in 100 within 417 ms, too slow. Confirm: 23,800 a second of 23,800 asked, 99 in 100 within 30 ms, held 30 s. Burst 2×: 25,364 a second of 51,700 asked, 99 in 100 within 1,783 ms, none failed</desc>
+<text class="phase-value">25,857</text>
+<text class="phase-label" font-size="13.5">Peak</text>
+<text class="phase-sub">99% in</text>
+<text class="phase-sub">8.8 ms</text>
+<text class="phase-sub">the most it</text>
+<text class="phase-sub">answered</text>
+<rect class="phase-bar ok" rx="1.5"/>
+<rect class="phase-bar ok" rx="1.5"/>
+<rect class="phase-bar bad" rx="1.5"/>
+<rect class="phase-bar bad" rx="1.5"/>
+<rect class="phase-bar bad" rx="1.5"/>
+<text class="phase-label" font-size="13.5">Search</text>
+<text class="phase-sub">5 tries</text>
+<text class="phase-sub ok">2 held</text>
+<text class="phase-value">23,800</text>
+<text class="phase-label" font-size="13.5">Confirm</text>
+<text class="phase-sub">99% in 30 ms</text>
+<text class="phase-sub ok">held 30 s</text>
+<text class="phase-value">25,364</text>
+<text class="phase-label" font-size="13.5">Burst 2×</text>
+<text class="phase-sub">99% in</text>
+<text class="phase-sub">1,783 ms</text>
+<text class="phase-sub">none failed</text>
+<line class="phase-base"/>
+</svg>
+</div>
+<div class="legend small">
+<p>
+<strong>Peak:</strong> the most it answered with 64 and 256 requests at once, the better of the two tries.</p>
+<p>
+<strong>Search:</strong> steps of 15 s at one rate each (Try 1, Try 2…), searching for the highest it can hold.</p>
+<p>
+<strong>Confirm:</strong> the best rate found, held for 30 s; this is the result.</p>
+<p>
+<strong>Burst:</strong> 2× the peak for 10 s, to see what gets through.</p>
+<p class="swatches">
+<span class="swatch">
+<span class="sw ok" aria-hidden="true">
+</span>within the limits</span>
+<span class="swatch">
+<span class="sw bad" aria-hidden="true">
+</span>not within them</span>
+<span class="swatch">
+<span class="sw none" aria-hidden="true">
+</span>no limit applies</span>
+<span class="swatch">
+<span class="sw ask" aria-hidden="true">
+</span>what we sent</span>
+</p>
+<p>Under each bar: 99 of every 100 replies came back within that time.</p>
+</div>
+<details class="chart-numbers">
+<summary>The numbers</summary>
+<div class="table-scroll">
+<table>
+<caption>Each phase of Gin, Read + save</caption>
+<thead>
+<tr>
+<th scope="col">Phase</th>
+<th scope="col" class="num">Asked a second</th>
+<th scope="col" class="num">Handled a second</th>
+<th scope="col" class="num">99 in 100 within</th>
+<th scope="col">Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Peak</th>
+<td class="num">as fast as it replied</td>
+<td class="num">25,857</td>
+<td class="num">8.8 ms</td>
+<td>the most it answered</td>
+</tr>
+<tr>
+<th scope="row">Try 1</th>
+<td class="num">20,700</td>
+<td class="num">20,700</td>
+<td class="num">8.3 ms</td>
+<td>held</td>
+</tr>
+<tr>
+<th scope="row">Try 2</th>
+<td class="num">23,800</td>
+<td class="num">23,800</td>
+<td class="num">56 ms</td>
+<td>held</td>
+</tr>
+<tr>
+<th scope="row">Try 3</th>
+<td class="num">27,350</td>
+<td class="num">25,039</td>
+<td class="num">1,780 ms</td>
+<td>too slow</td>
+</tr>
+<tr>
+<th scope="row">Try 4</th>
+<td class="num">25,600</td>
+<td class="num">25,039</td>
+<td class="num">1,692 ms</td>
+<td>too slow</td>
+</tr>
+<tr>
+<th scope="row">Try 5</th>
+<td class="num">24,700</td>
+<td class="num">24,701</td>
+<td class="num">417 ms</td>
+<td>too slow</td>
+</tr>
+<tr>
+<th scope="row">Confirm</th>
+<td class="num">23,800</td>
+<td class="num">23,800</td>
+<td class="num">30 ms</td>
+<td>held 30 s</td>
+</tr>
+<tr>
+<th scope="row">Burst 2×</th>
+<td class="num">51,700</td>
+<td class="num">25,364</td>
+<td class="num">1,783 ms</td>
+<td>none failed</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</figure>"
+`;
+
+exports[`step chart > draws a deep run with the result pinned and every step in the table 1`] = `
+"<figure class="steps">
+<div class="only-wide">
+<svg class="chart line-chart" viewBox="0 0 720 290" role="img" aria-labelledby="s2-w-t s2-w-d" preserveAspectRatio="xMidYMid meet">
+<title id="s2-w-t">Reply time 99 in 100 beat, at each step: FOAM3 · Embedded</title>
+<desc id="s2-w-d">FOAM3 · Embedded: 7 steps from 8,000 to 32,000 a second; 5 kept up</desc>
+<rect class="red-zone"/>
+<line class="grid"/>
+<text class="axis" text-anchor="end">10 ms</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">100 ms</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">1 s</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">10 s</text>
+<text class="axis" text-anchor="end">32,000</text>
+<text class="axis" text-anchor="middle">16,000</text>
+<text class="axis" text-anchor="middle">8,000</text>
+<text class="axis-name" text-anchor="middle">requests a second asked for</text>
+<text class="axis-name">99 in 100 within</text>
+<line class="limit"/>
+<text class="limit-label">limit 100 ms</text>
+<circle class="pt ok" data-tip="FOAM3 · Embedded, asked for 8,000 a second: handled 8,000 · 99 in 100 within 1.3 ms">
+<title>FOAM3 · Embedded, asked for 8,000 a second: handled 8,000 · 99 in 100 within 1.3 ms</title>
+</circle>
+<circle class="pt ok" data-tip="FOAM3 · Embedded, asked for 16,000 a second: handled 16,000 · 99 in 100 within 12 ms">
+<title>FOAM3 · Embedded, asked for 16,000 a second: handled 16,000 · 99 in 100 within 12 ms</title>
+</circle>
+<circle class="pt ok" data-tip="FOAM3 · Embedded, asked for 20,000 a second: handled 20,000 · 99 in 100 within 17 ms">
+<title>FOAM3 · Embedded, asked for 20,000 a second: handled 20,000 · 99 in 100 within 17 ms</title>
+</circle>
+<circle class="pt ok" data-tip="FOAM3 · Embedded, asked for 22,000 a second: handled 22,000 · 99 in 100 within 9.8 ms">
+<title>FOAM3 · Embedded, asked for 22,000 a second: handled 22,000 · 99 in 100 within 9.8 ms</title>
+</circle>
+<circle class="pt ok" data-tip="FOAM3 · Embedded, asked for 23,000 a second: handled 23,000 · 99 in 100 within 12 ms">
+<title>FOAM3 · Embedded, asked for 23,000 a second: handled 23,000 · 99 in 100 within 12 ms</title>
+</circle>
+<circle class="pt bad" data-tip="FOAM3 · Embedded, asked for 24,000 a second: handled 18,287 · 99 in 100 within 1,144 ms · missed the limits">
+<title>FOAM3 · Embedded, asked for 24,000 a second: handled 18,287 · 99 in 100 within 1,144 ms · missed the limits</title>
+</circle>
+<circle class="pt bad" data-tip="FOAM3 · Embedded, asked for 32,000 a second: handled 17,274 · 99 in 100 within 1,255 ms · missed the limits">
+<title>FOAM3 · Embedded, asked for 32,000 a second: handled 17,274 · 99 in 100 within 1,255 ms · missed the limits</title>
+</circle>
+<line class="axis-line"/>
+</svg>
+</div>
+<div class="only-narrow">
+<svg class="chart line-chart" viewBox="0 0 360 260" role="img" aria-labelledby="s2-n-t s2-n-d" preserveAspectRatio="xMidYMid meet">
+<title id="s2-n-t">Reply time 99 in 100 beat, at each step: FOAM3 · Embedded</title>
+<desc id="s2-n-d">FOAM3 · Embedded: 7 steps from 8,000 to 32,000 a second; 5 kept up</desc>
+<rect class="red-zone"/>
+<line class="grid"/>
+<text class="axis" text-anchor="end">10 ms</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">100 ms</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">1 s</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">10 s</text>
+<text class="axis" text-anchor="end">32,000</text>
+<text class="axis" text-anchor="middle">16,000</text>
+<text class="axis" text-anchor="middle">8,000</text>
+<text class="axis-name" text-anchor="middle">requests a second asked for</text>
+<text class="axis-name">99 in 100 within</text>
+<line class="limit"/>
+<text class="limit-label">limit 100 ms</text>
+<circle class="pt ok" data-tip="FOAM3 · Embedded, asked for 8,000 a second: handled 8,000 · 99 in 100 within 1.3 ms">
+<title>FOAM3 · Embedded, asked for 8,000 a second: handled 8,000 · 99 in 100 within 1.3 ms</title>
+</circle>
+<circle class="pt ok" data-tip="FOAM3 · Embedded, asked for 16,000 a second: handled 16,000 · 99 in 100 within 12 ms">
+<title>FOAM3 · Embedded, asked for 16,000 a second: handled 16,000 · 99 in 100 within 12 ms</title>
+</circle>
+<circle class="pt ok" data-tip="FOAM3 · Embedded, asked for 20,000 a second: handled 20,000 · 99 in 100 within 17 ms">
+<title>FOAM3 · Embedded, asked for 20,000 a second: handled 20,000 · 99 in 100 within 17 ms</title>
+</circle>
+<circle class="pt ok" data-tip="FOAM3 · Embedded, asked for 22,000 a second: handled 22,000 · 99 in 100 within 9.8 ms">
+<title>FOAM3 · Embedded, asked for 22,000 a second: handled 22,000 · 99 in 100 within 9.8 ms</title>
+</circle>
+<circle class="pt ok" data-tip="FOAM3 · Embedded, asked for 23,000 a second: handled 23,000 · 99 in 100 within 12 ms">
+<title>FOAM3 · Embedded, asked for 23,000 a second: handled 23,000 · 99 in 100 within 12 ms</title>
+</circle>
+<circle class="pt bad" data-tip="FOAM3 · Embedded, asked for 24,000 a second: handled 18,287 · 99 in 100 within 1,144 ms · missed the limits">
+<title>FOAM3 · Embedded, asked for 24,000 a second: handled 18,287 · 99 in 100 within 1,144 ms · missed the limits</title>
+</circle>
+<circle class="pt bad" data-tip="FOAM3 · Embedded, asked for 32,000 a second: handled 17,274 · 99 in 100 within 1,255 ms · missed the limits">
+<title>FOAM3 · Embedded, asked for 32,000 a second: handled 17,274 · 99 in 100 within 1,255 ms · missed the limits</title>
+</circle>
+<line class="axis-line"/>
+</svg>
+</div>
+<details class="chart-numbers">
+<summary>The numbers</summary>
+<div class="table-scroll">
+<table>
+<caption>Each load step</caption>
+<thead>
+<tr>
+<th scope="col">Asked for</th>
+<th scope="col" class="num">Handled a second</th>
+<th scope="col" class="num">99 in 100 within</th>
+<th scope="col" class="num">Failed</th>
+<th scope="col">Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">8,000 a second</th>
+<td class="num">8,000</td>
+<td class="num">1.3 ms</td>
+<td class="num">0.00%</td>
+<td>kept up</td>
+</tr>
+<tr>
+<th scope="row">16,000 a second</th>
+<td class="num">16,000</td>
+<td class="num">12 ms</td>
+<td class="num">0.00%</td>
+<td>kept up</td>
+</tr>
+<tr>
+<th scope="row">20,000 a second</th>
+<td class="num">20,000</td>
+<td class="num">17 ms</td>
+<td class="num">0.00%</td>
+<td>kept up</td>
+</tr>
+<tr>
+<th scope="row">22,000 a second</th>
+<td class="num">22,000</td>
+<td class="num">9.8 ms</td>
+<td class="num">0.00%</td>
+<td>kept up</td>
+</tr>
+<tr>
+<th scope="row">23,000 a second</th>
+<td class="num">23,000</td>
+<td class="num">12 ms</td>
+<td class="num">0.00%</td>
+<td>kept up</td>
+</tr>
+<tr>
+<th scope="row">24,000 a second</th>
+<td class="num">18,287</td>
+<td class="num">1,144 ms</td>
+<td class="num">0.00%</td>
+<td>missed the limits</td>
+</tr>
+<tr>
+<th scope="row">32,000 a second</th>
+<td class="num">17,274</td>
+<td class="num">1,255 ms</td>
+<td class="num">0.00%</td>
+<td>missed the limits</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</figure>"
+`;
+
+exports[`time series > summarises each phase in its table 1`] = `
+"<figure class="over-time">
+<div class="only-wide">
+<svg class="chart line-chart" viewBox="0 0 720 230" role="img" aria-labelledby="t-w-t t-w-d" preserveAspectRatio="xMidYMid meet">
+<title id="t-w-t">Processor use over time: Gin</title>
+<desc id="t-w-d">Gin: from 0% to 71% over 180 seconds</desc>
+<line class="grid"/>
+<text class="axis" text-anchor="end">0%</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">25%</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">50%</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">75%</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">100%</text>
+<line class="grid"/>
+<text class="axis" text-anchor="middle">0s</text>
+<text class="axis" text-anchor="middle">50s</text>
+<text class="axis" text-anchor="middle">100s</text>
+<text class="axis" text-anchor="middle">150s</text>
+<line class="mark"/>
+<text class="mark-label">Peak</text>
+<line class="mark"/>
+<text class="mark-label">Search</text>
+<line class="mark"/>
+<text class="mark-label">Confirm</text>
+<line class="mark"/>
+<text class="mark-label">Burst</text>
+<line class="ceiling"/>
+<text class="ceiling-label" text-anchor="end">all its cores</text>
+<line class="axis-line"/>
+</svg>
+</div>
+<div class="only-narrow">
+<svg class="chart line-chart" viewBox="0 0 360 210" role="img" aria-labelledby="t-n-t t-n-d" preserveAspectRatio="xMidYMid meet">
+<title id="t-n-t">Processor use over time: Gin</title>
+<desc id="t-n-d">Gin: from 0% to 71% over 180 seconds</desc>
+<line class="grid"/>
+<text class="axis" text-anchor="end">0%</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">25%</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">50%</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">75%</text>
+<line class="grid"/>
+<text class="axis" text-anchor="end">100%</text>
+<line class="grid"/>
+<text class="axis" text-anchor="middle">0s</text>
+<text class="axis" text-anchor="middle">25s</text>
+<text class="axis" text-anchor="middle">50s</text>
+<text class="axis" text-anchor="middle">75s</text>
+<text class="axis" text-anchor="middle">100s</text>
+<text class="axis" text-anchor="middle">125s</text>
+<text class="axis" text-anchor="middle">150s</text>
+<line class="mark"/>
+<text class="mark-label">Peak</text>
+<line class="mark"/>
+<line class="mark"/>
+<text class="mark-label">Confirm</text>
+<line class="mark"/>
+<text class="mark-label">Burst</text>
+<line class="ceiling"/>
+<text class="ceiling-label" text-anchor="end">all its cores</text>
+<line class="axis-line"/>
+</svg>
+</div>
+<details class="chart-numbers">
+<summary>The numbers</summary>
+<div class="table-scroll">
+<table>
+<caption>Processor use over time, by phase</caption>
+<thead>
+<tr>
+<th scope="col">Phase</th>
+<th scope="col" class="num">Lowest</th>
+<th scope="col" class="num">Average</th>
+<th scope="col" class="num">Highest</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Warm-up (0–10 s)</th>
+<td class="num">0%</td>
+<td class="num">0%</td>
+<td class="num">0%</td>
+</tr>
+<tr>
+<th scope="row">Peak (10–31 s)</th>
+<td class="num">66%</td>
+<td class="num">66%</td>
+<td class="num">67%</td>
+</tr>
+<tr>
+<th scope="row">Search (31–135 s)</th>
+<td class="num">0%</td>
+<td class="num">45%</td>
+<td class="num">71%</td>
+</tr>
+<tr>
+<th scope="row">Confirm (135–166 s)</th>
+<td class="num">62%</td>
+<td class="num">62%</td>
+<td class="num">62%</td>
+</tr>
+<tr>
+<th scope="row">Burst (166–180 s)</th>
+<td class="num">0%</td>
+<td class="num">35%</td>
+<td class="num">71%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</figure>"
+`;

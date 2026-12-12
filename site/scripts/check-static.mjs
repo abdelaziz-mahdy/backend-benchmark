@@ -79,6 +79,28 @@ function expectRanking(page, test) {
 expectRanking('index.html', tests[0]);
 for (const t of tests.slice(1)) expectRanking(join('test', t, 'index.html'), t);
 
+// Each framework's page: its name, and its Sustained number in each test
+// in the "How it ranks" table.
+for (const b of run.backends) {
+  const page = join('backend', b.key, 'index.html');
+  const html = pages.get(page);
+  if (!html) {
+    problems.push(`${page}: missing`);
+    continue;
+  }
+  if (!html.includes(esc(b.name))) problems.push(`${page}: no "${b.name}"`);
+  const ranks = html.slice(html.indexOf('class="fw-ranks"'), html.indexOf('</table>', html.indexOf('class="fw-ranks"')));
+  for (const t of tests) {
+    const sc = b.scenarios[t];
+    if (!sc) continue;
+    if (!ranks.includes(`<span class="v">${sustained(sc)}</span>`)) problems.push(`${page}: no Sustained ${sustained(sc)} for ${t}`);
+  }
+}
+// Every framework any run measured has a page, so old links never 404.
+for (const k of new Set(index.flatMap((e) => e.backends))) {
+  if (!pages.has(join('backend', k, 'index.html'))) problems.push(`backend/${k}/: missing`);
+}
+
 for (const p of problems) console.error(`problem: ${p}`);
 console.log(`${pages.size} pages checked, ${problems.length} problems`);
 process.exit(problems.length ? 1 : 0);

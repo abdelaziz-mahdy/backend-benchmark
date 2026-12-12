@@ -42,6 +42,12 @@ export function testHref(test: string, ctx: RunContext): string {
   return `${href('')}?run=${encodeURIComponent(ctx.run.id)}&test=${encodeURIComponent(test)}`;
 }
 
+/** Compare with [keys] picked, in the same run. */
+export function compareHref(keys: string[], ctx: RunContext): string {
+  const q = runQuery(ctx);
+  return `${href('compare/')}?k=${keys.map(encodeURIComponent).join(',')}${q ? `&${q.slice(1)}` : ''}`;
+}
+
 /** A framework's own page, in the same run. */
 export const backendHref = (key: string, ctx: RunContext) => href(`backend/${key}/`) + runQuery(ctx);
 

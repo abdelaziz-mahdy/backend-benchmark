@@ -1,0 +1,35 @@
+---
+// One framework's page, for every framework any run measured. Those in the
+// newest run are drawn here in full; the others say which runs have them.
+// With ?run=<id> the page script draws that run's page instead.
+import Frame from '../../layouts/Frame.astro';
+import { everyFramework, frameworkContext, frameworkMeta, latestContext } from '../../lib/build';
+import { frameworkPage, notInRunPage } from '../../lib/render/framework';
+
+export async function getStaticPaths() {
+  const all = await everyFramework();
+  return all.map(({ key, name }) => ({ params: { key }, props: { name } }));
+}
+
+const { key } = Astro.params;
+const { name } = Astro.props;
+const ctx = await latestContext();
+const f = await frameworkContext(key!);
+const meta = f
+  ? frameworkMeta(f)
+  : {
+      title: `${name} · Backend Bench`,
+      description: `${name} was measured in earlier runs of the backend benchmark; this page lists them.`,
+    };
+const body = f ? frameworkPage(f) : notInRunPage(key!, name, ctx);
+---
+
+<Frame title={meta.title} description={meta.description} path={`backend/${key}/`}>
+  <div id="page" data-page="framework" data-key={key} data-name={name} data-run={ctx.run.id} data-newest={ctx.index[0]?.id}>
+    <Fragment set:html={body} />
+  </div>
+</Frame>
+
+<script>
+  import '../../scripts/framework';
+</script>
