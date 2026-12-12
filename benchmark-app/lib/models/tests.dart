@@ -66,7 +66,7 @@ TestInfo testInfo(String id) => switch (id) {
   'db_test' => const TestInfo(
     'db_test',
     'Reading and saving',
-    'Reading and saving',
+    'Read + save',
     'The old test: requests listed every row or saved a new one.',
   ),
   'no_db_test' => const TestInfo(

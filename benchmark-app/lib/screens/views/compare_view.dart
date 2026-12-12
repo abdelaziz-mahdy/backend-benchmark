@@ -195,23 +195,25 @@ class CompareView extends StatelessWidget {
               unit: unit,
               onOpen: nav.open,
             ),
-          Container(
-            padding: const EdgeInsets.only(top: 18, bottom: 8),
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: context.palette.line)),
+          // Old-method runs carry no feature list.
+          if (picked.any((x) => x.features.isNotEmpty))
+            Container(
+              padding: const EdgeInsets.only(top: 18, bottom: 8),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: context.palette.line)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text('What each one does for you', style: t.h3),
+                  ),
+                  const SizedBox(height: 10),
+                  FeaturesSideBySide(backends: picked),
+                ],
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text('What each one does for you', style: t.h3),
-                ),
-                const SizedBox(height: 10),
-                FeaturesSideBySide(backends: picked),
-              ],
-            ),
-          ),
           const SizedBox(height: 26),
           // The old method recorded no steps; quick runs hold each framework
           // at its own rates, so neither has a rate they all held.

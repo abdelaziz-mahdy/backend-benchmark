@@ -100,4 +100,28 @@ Found and fixed:
 
 ## Round 4
 
+Rendered again after merging main (final quick-mode run with the Spring
+Boot and Javalin reruns). Focus: older runs and phones.
+
+Found and fixed:
+
+1. **Phase bars sat on different baselines on phones** when one label
+   wrapped ("the most it answered" on two lines). The bar areas are
+   top-aligned now, so the bases line up.
+2. **Old-method runs showed "Does more" and a features table** taken
+   from today's manifests, which describe today's apps, not the ones
+   tested then. Old-method runs drop the feature list when read, and the
+   framework and compare pages leave the section out when there is none.
+3. **Old-method rows on phones had an empty line** under the bar (no
+   peak, burst or recovery to list). The line is left out when empty.
+4. **The old run's first test wrapped onto two lines** ("Reading and
+   saving") in the picker where every other run says "Read + save". Same
+   short name now.
+
+Checked and fine: deep-mode run (Sustained, Peak; Does more kept, as
+those apps are current), the 100-framework run filtered to Rust on a
+phone, framework details at 1440 with the merged data.
+
+## Round 5
+
 (see below)

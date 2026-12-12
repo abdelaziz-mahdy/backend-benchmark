@@ -1057,6 +1057,26 @@ void main() {
       expect(run.backend('go-gin')!.doesMore, ['validation']);
     });
 
+    test('old-method runs drop the feature list', () {
+      RunSummary parse(String methodology) => RunSummary.fromJson({
+        'id': 'x',
+        'methodology': methodology,
+        'backends': [
+          {
+            'key': 'django',
+            'name': 'django',
+            'language': 'python',
+            'scenarios': <String, dynamic>{},
+            'features': {
+              'orm': {'status': 'used'},
+            },
+          },
+        ],
+      });
+      expect(parse('v4-quick').backend('django')!.doesMore, ['orm']);
+      expect(parse('v1').backend('django')!.features, isEmpty);
+    });
+
     testWidgets('a quick framework page shows phases and features', (t) async {
       final state = await pumpApp(t, quickBundle());
       final r = state.run!.backend('go-gin')!.scenarios['db_mixed']!;

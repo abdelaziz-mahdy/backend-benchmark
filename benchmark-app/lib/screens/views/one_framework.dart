@@ -286,9 +286,12 @@ class _Profile extends StatelessWidget {
         const SizedBox(height: 8),
         _RankTable(run: run, backend: b),
         const SizedBox(height: 30),
-        const _Heading('What it does for you'),
-        FeaturesTable(backend: b),
-        const SizedBox(height: 30),
+        // Old-method runs carry no feature list.
+        if (b.features.isNotEmpty) ...[
+          const _Heading('What it does for you'),
+          FeaturesTable(backend: b),
+          const SizedBox(height: 30),
+        ],
         const _Heading('How it is built'),
         const SizedBox(height: 10),
         ImplementationCard(

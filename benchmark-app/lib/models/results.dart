@@ -561,7 +561,12 @@ class BackendResult {
           features: features,
         );
 
-  factory BackendResult.fromJson(Map<String, dynamic> j) {
+  /// [withFeatures] is false for old-method runs: the feature list comes
+  /// from today's manifests and says nothing about the apps tested then.
+  factory BackendResult.fromJson(
+    Map<String, dynamic> j, {
+    bool withFeatures = true,
+  }) {
     final scenarios = <String, ScenarioResult>{};
     final raw = j['scenarios'];
     if (raw is Map) {
@@ -590,7 +595,7 @@ class BackendResult {
       implementationFrom: j['implementation_from'] as String?,
       scenarios: scenarios,
       overall: OverallScore.fromJson(j['overall']),
-      features: Feature.mapFromJson(j['features']),
+      features: withFeatures ? Feature.mapFromJson(j['features']) : const {},
     );
   }
 
@@ -718,23 +723,26 @@ class RunSummary {
     required this.backends,
   });
 
-  factory RunSummary.fromJson(Map<String, dynamic> j) => RunSummary(
-    id: j['id'] as String,
-    kind: _kind(j['kind'] as String?),
-    date: j['date'] as String?,
-    machine: Machine.fromJson(j['machine'] as Map<String, dynamic>?),
-    methodology: j['methodology'] as String? ?? 'v2',
-    dirty: j['dirty'] == true,
-    gitSha: j['git_sha'] as String?,
-    contributor: j['contributor'] as String?,
-    params: (j['params'] as Map<String, dynamic>?) ?? const {},
-    docker: (j['docker'] as Map<String, dynamic>?) ?? const {},
-    backends: [
-      ...?(j['backends'] as List?)?.whereType<Map<String, dynamic>>().map(
-        BackendResult.fromJson,
-      ),
-    ],
-  );
+  factory RunSummary.fromJson(Map<String, dynamic> j) {
+    final methodology = j['methodology'] as String? ?? 'v2';
+    return RunSummary(
+      id: j['id'] as String,
+      kind: _kind(j['kind'] as String?),
+      date: j['date'] as String?,
+      machine: Machine.fromJson(j['machine'] as Map<String, dynamic>?),
+      methodology: methodology,
+      dirty: j['dirty'] == true,
+      gitSha: j['git_sha'] as String?,
+      contributor: j['contributor'] as String?,
+      params: (j['params'] as Map<String, dynamic>?) ?? const {},
+      docker: (j['docker'] as Map<String, dynamic>?) ?? const {},
+      backends: [
+        ...?(j['backends'] as List?)?.whereType<Map<String, dynamic>>().map(
+          (b) => BackendResult.fromJson(b, withFeatures: methodology != 'v1'),
+        ),
+      ],
+    );
+  }
 
   List<String> get scenarios {
     final all = {for (final b in backends) ...b.scenarios.keys};

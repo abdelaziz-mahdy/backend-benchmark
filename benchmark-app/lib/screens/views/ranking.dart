@@ -1114,10 +1114,11 @@ class _PhoneRow extends StatelessWidget {
                         child: Wrap(
                           spacing: 8,
                           children: [
-                            Text(
-                              others.join(' · '),
-                              style: t.small.copyWith(fontSize: 13.5),
-                            ),
+                            if (others.isNotEmpty)
+                              Text(
+                                others.join(' · '),
+                                style: t.small.copyWith(fontSize: 13.5),
+                              ),
                             if (failed >= 0.005)
                               Text(
                                 'Burst: ${(failed * 100).round()}% failed',
