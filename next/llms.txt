@@ -10,6 +10,7 @@ The main number for each framework and test is replies a second, 99% within 100 
 
 Tests:
 - Read + save (Reading and saving to the database): 8 in 10 requests read from the database and 2 in 10 save new data to it, like a typical app.
+- Real app (Real app: logged-in users): Logged-in users load a feed, open posts and write new ones. Every request checks a login token, and a feed reads the database twice and sends back about 8 KB.
 - Read only (Only reading from the database): Every request reads data from the database.
 - Save only (Only saving to the database): Every request saves new data to the database.
 - No database (No database): Every request gets a tiny fixed reply, with no database. This shows the framework's own speed.
@@ -17,6 +18,7 @@ Tests:
 ## Fastest in each test
 
 - In Read + save, Drogon handles 50,950 a second, 9% more than axum. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/next/)
+- In Real app, axum handles 32,250 a second, 1.1× Actix Web. (34 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/app_mix/)
 - In Read only, axum handles 59,400+ a second, at least 1.1× Drogon. It hit our testing tool's limit, so it may be faster than this. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/db_read/)
 - In Save only, Drogon handles 28,850 a second, 4% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/db_write/)
 - In No database, Hono (Bun), axum, Actix Web, Relic · native, Drogon, Loco, Gin and gorilla/mux tie at our testing tool's limit (118,200+, 112,800+, 106,200+, 105,900+, 104,900+, 103,350+, 102,100+ and 101,600+ a second), so we can't tell them apart, at least 1.2× Ktor. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/no_db/)
@@ -25,6 +27,7 @@ Tests:
 
 - [Who's fastest: the ranking in Read + save](https://abdelaziz-mahdy.github.io/backend-benchmark/next/)
 - [The ranking in Read + save](https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/db_mixed/)
+- [The ranking in Real app](https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/app_mix/)
 - [The ranking in Read only](https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/db_read/)
 - [The ranking in Save only](https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/db_write/)
 - [The ranking in No database](https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/no_db/)
@@ -214,6 +217,45 @@ JSON written by bench/report/report.py. index.json lists every run; <run>/summar
 - https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/python-django-sync.json
 - https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/python-fast-api.json
 - https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/c_sharp-aspnet-mvc.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/cpp-drogon.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-dart-frog.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-relic-io.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-server-pod-relic-native-2.0.1.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/elixir-phoenix.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/elixir-plug-bandit.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/go-gin.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-foam3-embedded-gzip.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-javalin.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-quarkus.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-fastify-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-hono-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-nestjs.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/kotlin-ktor.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/php-laravel.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/php-slim.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/python-litestar.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/ruby-rails.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/ruby-roda.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/rust-axum.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/rust-loco.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/swift-hummingbird.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/swift-vapor.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/zig-http-zig.json
 - https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/summary.json
 - https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/c_sharp-aspnet-mvc.json
 - https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/c_sharp-dot-net.json

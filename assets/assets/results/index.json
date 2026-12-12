@@ -131,13 +131,15 @@
     "swift-vapor": "4.122.4"
    },
    "scenarios": [
+    "app_mix",
     "db_mixed",
     "db_read",
     "db_write",
     "no_db"
    ],
    "runs": [
-    "2026-12-12_m2pro-10c-32g_01b54459_5f70"
+    "2026-12-12_m2pro-10c-32g_01b54459_5f70",
+    "2026-12-12_m2pro-10c-32g_a0b5ae65_0384"
    ],
    "headline": {
     "c_sharp-aspnet-mvc": {
@@ -184,6 +186,17 @@
       "app_mem_mb": 176.53199999999998,
       "bytes_in": 148.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 11800.0,
+      "peak_rps": 15478.689146304801,
+      "p50_ms": 0.5045,
+      "p99_ms": 6.311541,
+      "error_rate": 0.0,
+      "app_cpu": 191.41600000000003,
+      "app_mem_mb": 1439.6211200000002,
+      "bytes_in": 4891.577363532616,
+      "bytes_out": 356.7740567882698
      }
     },
     "c_sharp-dot-net": {
@@ -231,6 +244,17 @@
       "bytes_in": 148.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
+     },
+     "app_mix": {
+      "sustainable_rps": 9500.0,
+      "peak_rps": 15396.760845898147,
+      "p50_ms": 0.522041,
+      "p99_ms": 5.780916,
+      "error_rate": 0.0,
+      "app_cpu": 166.2866666666667,
+      "app_mem_mb": 1017.4036666666667,
+      "bytes_in": 4885.628246918432,
+      "bytes_out": 356.81725607798
      }
     },
     "cpp-drogon": {
@@ -324,6 +348,17 @@
       "app_mem_mb": 65.99719999999999,
       "bytes_in": 274.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 5100.0,
+      "peak_rps": 8171.0989796614895,
+      "p50_ms": 0.878292,
+      "p99_ms": 27.23275,
+      "error_rate": 0.0,
+      "app_cpu": 127.4304,
+      "app_mem_mb": 144.96399999999997,
+      "bytes_in": 5016.856386559565,
+      "bytes_out": 356.80058169471886
      }
     },
     "dart-relic-io": {
@@ -370,6 +405,17 @@
       "app_mem_mb": 64.852,
       "bytes_in": 151.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 7800.0,
+      "peak_rps": 9726.931756816608,
+      "p50_ms": 1.348209,
+      "p99_ms": 7.431292,
+      "error_rate": 0.0,
+      "app_cpu": 162.984,
+      "app_mem_mb": 55.33999999999999,
+      "bytes_in": 4892.771357119336,
+      "bytes_out": 356.6991571943608
      }
     },
     "dart-relic-native": {
@@ -417,6 +463,17 @@
       "bytes_in": 151.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
+     },
+     "app_mix": {
+      "sustainable_rps": 9650.0,
+      "peak_rps": 11631.14405457745,
+      "p50_ms": 1.681667,
+      "p99_ms": 16.770125,
+      "error_rate": 0.0,
+      "app_cpu": 173.8572,
+      "app_mem_mb": 245.36399999999998,
+      "bytes_in": 4891.120131540497,
+      "bytes_out": 356.79218823792365
      }
     },
     "dart-server-pod": {
@@ -463,6 +520,17 @@
       "app_mem_mb": 70.1524,
       "bytes_in": 217.77991307195785,
       "bytes_out": 191.9888576536252
+     },
+     "app_mix": {
+      "sustainable_rps": 3400.0,
+      "peak_rps": 3683.7003219928943,
+      "p50_ms": 1.012666,
+      "p99_ms": 3.380083,
+      "error_rate": 0.0,
+      "app_cpu": 94.5508,
+      "app_mem_mb": 61.75639999999999,
+      "bytes_in": 5483.58793453618,
+      "bytes_out": 410.9955979589151
      }
     },
     "dart-server-pod-relic-native-2.0.1": {
@@ -509,6 +577,17 @@
       "app_mem_mb": 255.84400000000002,
       "bytes_in": 219.0,
       "bytes_out": 192.0
+     },
+     "app_mix": {
+      "sustainable_rps": 4150.0,
+      "peak_rps": 4492.686591219372,
+      "p50_ms": 1.232208,
+      "p99_ms": 4.2065,
+      "error_rate": 0.0,
+      "app_cpu": 98.51639999999999,
+      "app_mem_mb": 72.00560000000002,
+      "bytes_in": 5493.127494215595,
+      "bytes_out": 410.8767931647116
      }
     },
     "elixir-phoenix": {
@@ -555,6 +634,17 @@
       "app_mem_mb": 325.612,
       "bytes_in": 261.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 5100.0,
+      "peak_rps": 11174.38898744344,
+      "p50_ms": 0.575125,
+      "p99_ms": 8.237084,
+      "error_rate": 0.0,
+      "app_cpu": 122.78040000000001,
+      "app_mem_mb": 493.05600000000015,
+      "bytes_in": 5006.620309671179,
+      "bytes_out": 356.80058169471886
      }
     },
     "elixir-plug-bandit": {
@@ -601,6 +691,17 @@
       "app_mem_mb": 350.3999999999999,
       "bytes_in": 225.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 11550.0,
+      "peak_rps": 12568.542126709457,
+      "p50_ms": 2.4925,
+      "p99_ms": 29.746833,
+      "error_rate": 0.0,
+      "app_cpu": 189.87833333333333,
+      "app_mem_mb": 258.4,
+      "bytes_in": 4968.470324760968,
+      "bytes_out": 356.81446171669637
      }
     },
     "go-gin": {
@@ -648,6 +749,17 @@
       "bytes_in": 151.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
+     },
+     "app_mix": {
+      "sustainable_rps": 12500.0,
+      "peak_rps": 14508.652840266712,
+      "p50_ms": 1.887625,
+      "p99_ms": 27.722875,
+      "error_rate": 0.0,
+      "app_cpu": 133.70720000000006,
+      "app_mem_mb": 235.28,
+      "bytes_in": 4875.420185120493,
+      "bytes_out": 356.7304771458379
      }
     },
     "go-mux": {
@@ -695,6 +807,17 @@
       "bytes_in": 137.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
+     },
+     "app_mix": {
+      "sustainable_rps": 12950.0,
+      "peak_rps": 15065.214905214154,
+      "p50_ms": 2.273833,
+      "p99_ms": 43.100583,
+      "error_rate": 0.0,
+      "app_cpu": 133.2164,
+      "app_mem_mb": 91.8044,
+      "bytes_in": 4860.451883006736,
+      "bytes_out": 356.7961390044159
      }
     },
     "java-foam3-embedded": {
@@ -879,6 +1002,17 @@
       "app_mem_mb": 548.225,
       "bytes_in": 136.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 5200.0,
+      "peak_rps": 20157.556832276507,
+      "p50_ms": 0.309792,
+      "p99_ms": 18.652583,
+      "error_rate": 0.0,
+      "app_cpu": 79.33291666666668,
+      "app_mem_mb": 420.14999999999986,
+      "bytes_in": 4875.832757482324,
+      "bytes_out": 356.7620963959509
      }
     },
     "java-quarkus": {
@@ -926,6 +1060,17 @@
       "bytes_in": 99.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
+     },
+     "app_mix": {
+      "sustainable_rps": 6850.0,
+      "peak_rps": 14991.063961412357,
+      "p50_ms": 0.432834,
+      "p99_ms": 97.333749,
+      "error_rate": 0.0,
+      "app_cpu": 116.7508,
+      "app_mem_mb": 920.064,
+      "bytes_in": 4838.810850004623,
+      "bytes_out": 356.75380864417406
      }
     },
     "java-spring-boot": {
@@ -972,6 +1117,17 @@
       "app_mem_mb": 708.372,
       "bytes_in": 136.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 3600.0,
+      "peak_rps": 4594.978450518316,
+      "p50_ms": 0.766917,
+      "p99_ms": 42.151041,
+      "error_rate": 0.0,
+      "app_cpu": 113.48479999999998,
+      "app_mem_mb": 642.372,
+      "bytes_in": 5025.0263888888885,
+      "bytes_out": 356.7694537037758
      }
     },
     "javascript-express-bun": {
@@ -1018,6 +1174,17 @@
       "app_mem_mb": 220.58800000000002,
       "bytes_in": 198.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 8200.0,
+      "peak_rps": 13276.739952942973,
+      "p50_ms": 4.13975,
+      "p99_ms": 32.109166,
+      "error_rate": 0.0,
+      "app_cpu": 108.16807692307694,
+      "app_mem_mb": 160.7038461538461,
+      "bytes_in": 4903.038930736054,
+      "bytes_out": 356.80779671463335
      }
     },
     "javascript-express-node": {
@@ -1064,6 +1231,17 @@
       "app_mem_mb": 417.74800000000005,
       "bytes_in": 198.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 4500.0,
+      "peak_rps": 8350.390566360411,
+      "p50_ms": 3.048666,
+      "p99_ms": 29.827584,
+      "error_rate": 1.4814814814814815e-05,
+      "app_cpu": 115.43240000000003,
+      "app_mem_mb": 473.7199999999999,
+      "bytes_in": 4899.672237037037,
+      "bytes_out": 356.8669259253876
      }
     },
     "javascript-fastify-node": {
@@ -1111,6 +1289,17 @@
       "bytes_in": 199.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
+     },
+     "app_mix": {
+      "sustainable_rps": 5800.0,
+      "peak_rps": 8088.346055798603,
+      "p50_ms": 0.470042,
+      "p99_ms": 28.599208,
+      "error_rate": 0.0,
+      "app_cpu": 94.32360000000003,
+      "app_mem_mb": 259.94799999999987,
+      "bytes_in": 4905.808917014404,
+      "bytes_out": 356.70005862566416
      }
     },
     "javascript-hono-bun": {
@@ -1158,6 +1347,17 @@
       "bytes_in": 136.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
+     },
+     "app_mix": {
+      "sustainable_rps": 12800.0,
+      "peak_rps": 18814.66244512665,
+      "p50_ms": 1.039958,
+      "p99_ms": 19.474167,
+      "error_rate": 0.0,
+      "app_cpu": 140.2312,
+      "app_mem_mb": 69.80920000000002,
+      "bytes_in": 4841.805384254017,
+      "bytes_out": 356.75631606894103
      }
     },
     "javascript-nestjs": {
@@ -1204,6 +1404,17 @@
       "app_mem_mb": 496.13076923076926,
       "bytes_in": 198.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 4500.0,
+      "peak_rps": 5829.309102927045,
+      "p50_ms": 0.892958,
+      "p99_ms": 20.160667,
+      "error_rate": 0.0,
+      "app_cpu": 140.77333333333334,
+      "app_mem_mb": 608.1791666666666,
+      "bytes_in": 4900.280794672553,
+      "bytes_out": 356.8672893867905
      }
     },
     "kotlin-ktor": {
@@ -1250,6 +1461,17 @@
       "app_mem_mb": 713.4199999999998,
       "bytes_in": 99.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 5950.0,
+      "peak_rps": 22884.700048221082,
+      "p50_ms": 0.310292,
+      "p99_ms": 2.749125,
+      "error_rate": 0.0,
+      "app_cpu": 78.23120000000002,
+      "app_mem_mb": 861.9760000000002,
+      "bytes_in": 4835.533476378019,
+      "bytes_out": 356.7707953534624
      }
     },
     "php-laravel": {
@@ -1296,6 +1518,17 @@
       "app_mem_mb": 520.8839999999999,
       "bytes_in": 196.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 1250.0,
+      "peak_rps": 1607.3874448925467,
+      "p50_ms": 1.996792,
+      "p99_ms": 11.822916,
+      "error_rate": 0.0,
+      "app_cpu": 155.58840000000004,
+      "app_mem_mb": 204.79600000000002,
+      "bytes_in": 4915.317253333334,
+      "bytes_out": 356.90048000019453
      }
     },
     "php-slim": {
@@ -1342,6 +1575,17 @@
       "app_mem_mb": 115.60000000000004,
       "bytes_in": 162.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 5200.0,
+      "peak_rps": 8393.11581284881,
+      "p50_ms": 0.383209,
+      "p99_ms": 90.909792,
+      "error_rate": 0.0,
+      "app_cpu": 107.73760000000004,
+      "app_mem_mb": 246.63599999999994,
+      "bytes_in": 4893.917212069154,
+      "bytes_out": 356.7620963959509
      }
     },
     "python-django-async": {
@@ -1388,6 +1632,17 @@
       "app_mem_mb": 209.48000000000005,
       "bytes_in": 154.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 400.0,
+      "peak_rps": 490.2554251970336,
+      "p50_ms": 20.403,
+      "p99_ms": 59.568126,
+      "error_rate": 0.0,
+      "app_cpu": 183.10959999999994,
+      "app_mem_mb": 245.74399999999997,
+      "bytes_in": 4980.64275,
+      "bytes_out": 356.5006666665878
      }
     },
     "python-django-sync": {
@@ -1434,6 +1689,17 @@
       "app_mem_mb": 280.1833333333333,
       "bytes_in": 179.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 2500.0,
+      "peak_rps": 2563.387440189173,
+      "p50_ms": 5.714167,
+      "p99_ms": 33.867916,
+      "error_rate": 0.0,
+      "app_cpu": 189.94583333333333,
+      "app_mem_mb": 278.00000000000006,
+      "bytes_in": 4980.123134975133,
+      "bytes_out": 356.5608634786494
      }
     },
     "python-fast-api": {
@@ -1480,6 +1746,17 @@
       "app_mem_mb": 283.688,
       "bytes_in": 153.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 2250.0,
+      "peak_rps": 2439.9288255422653,
+      "p50_ms": 3.052375,
+      "p99_ms": 37.939792,
+      "error_rate": 0.0,
+      "app_cpu": 186.30240000000006,
+      "app_mem_mb": 236.45999999999992,
+      "bytes_in": 4879.464339985817,
+      "bytes_out": 356.81933272589674
      }
     },
     "python-litestar": {
@@ -1526,6 +1803,17 @@
       "app_mem_mb": 149.34800000000004,
       "bytes_in": 153.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 6100.0,
+      "peak_rps": 7825.759264176233,
+      "p50_ms": 1.732458,
+      "p99_ms": 13.386583,
+      "error_rate": 0.0,
+      "app_cpu": 179.7976,
+      "app_mem_mb": 182.21199999999996,
+      "bytes_in": 4889.354859862622,
+      "bytes_out": 356.83039360752946
      }
     },
     "ruby-rails": {
@@ -1572,6 +1860,17 @@
       "app_mem_mb": 322.668,
       "bytes_in": 524.961645393003,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 3750.0,
+      "peak_rps": 3907.6473850336497,
+      "p50_ms": 5.322542,
+      "p99_ms": 56.519709,
+      "error_rate": 0.0,
+      "app_cpu": 188.32208333333332,
+      "app_mem_mb": 431.17916666666673,
+      "bytes_in": 5234.674047341801,
+      "bytes_out": 356.74408938582224
      }
     },
     "ruby-roda": {
@@ -1618,6 +1917,17 @@
       "app_mem_mb": 278.37083333333334,
       "bytes_in": 136.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 8100.0,
+      "peak_rps": 8793.296813440445,
+      "p50_ms": 13.986417,
+      "p99_ms": 82.516792,
+      "error_rate": 0.0,
+      "app_cpu": 193.66400000000002,
+      "app_mem_mb": 160.81199999999998,
+      "bytes_in": 4878.376692372903,
+      "bytes_out": 356.793008286374
      }
     },
     "rust-actix-web": {
@@ -1665,6 +1975,17 @@
       "bytes_in": 136.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
+     },
+     "app_mix": {
+      "sustainable_rps": 28100.0,
+      "peak_rps": 33892.93005969458,
+      "p50_ms": 2.156458,
+      "p99_ms": 32.309958,
+      "error_rate": 0.0,
+      "app_cpu": 167.2428,
+      "app_mem_mb": 300.4799999999999,
+      "bytes_in": 4874.856674956818,
+      "bytes_out": 356.782016115063
      }
     },
     "rust-axum": {
@@ -1713,6 +2034,17 @@
       "bytes_in": 136.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
+     },
+     "app_mix": {
+      "sustainable_rps": 32250.0,
+      "peak_rps": 37497.74971392158,
+      "p50_ms": 3.890417,
+      "p99_ms": 30.556834,
+      "error_rate": 0.0,
+      "app_cpu": 169.9872,
+      "app_mem_mb": 200.14,
+      "bytes_in": 4875.1744483857765,
+      "bytes_out": 356.76421381408306
      }
     },
     "rust-loco": {
@@ -1760,6 +2092,17 @@
       "bytes_in": 211.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
+     },
+     "app_mix": {
+      "sustainable_rps": 12500.0,
+      "peak_rps": 13537.715668157614,
+      "p50_ms": 0.691833,
+      "p99_ms": 29.878208,
+      "error_rate": 0.0,
+      "app_cpu": 187.56208333333336,
+      "app_mem_mb": 36.80708333333333,
+      "bytes_in": 1533.3871333333334,
+      "bytes_out": 356.7303466645613
      }
     },
     "swift-hummingbird": {
@@ -1806,6 +2149,17 @@
       "app_mem_mb": 164.61600000000007,
       "bytes_in": 150.799341847528,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 10700.0,
+      "peak_rps": 11651.192754086236,
+      "p50_ms": 5.744417,
+      "p99_ms": 16.545375,
+      "error_rate": 0.0,
+      "app_cpu": 191.63039999999992,
+      "app_mem_mb": 543.8560000000001,
+      "bytes_in": 4806.49185046729,
+      "bytes_out": 356.7461277239035
      }
     },
     "swift-vapor": {
@@ -1852,6 +2206,17 @@
       "app_mem_mb": 117.63846153846154,
       "bytes_in": 175.0,
       "bytes_out": 136.0
+     },
+     "app_mix": {
+      "sustainable_rps": 3800.0,
+      "peak_rps": 3899.106590001529,
+      "p50_ms": 9.180041,
+      "p99_ms": 29.016375,
+      "error_rate": 0.0,
+      "app_cpu": 190.1904,
+      "app_mem_mb": 382.992,
+      "bytes_in": 4834.167866948535,
+      "bytes_out": 356.76607047297756
      }
     },
     "zig-http-zig": {
@@ -1899,6 +2264,17 @@
       "bytes_in": 114.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
+     },
+     "app_mix": {
+      "sustainable_rps": 23850.0,
+      "peak_rps": 26799.384039229975,
+      "p50_ms": 1.420459,
+      "p99_ms": 49.994042,
+      "error_rate": 0.0,
+      "app_cpu": 166.49840000000003,
+      "app_mem_mb": 35.6152,
+      "bytes_in": 4857.4438555887255,
+      "bytes_out": 356.7704714990843
      }
     }
    },
@@ -6049,6 +6425,586 @@
     }
    },
    "file": "runs/latest_m2pro-10c-32g_v2.json"
+  },
+  {
+   "id": "2026-12-12_m2pro-10c-32g_a0b5ae65_0384",
+   "kind": "run",
+   "date": "2026-12-12",
+   "machine": {
+    "cores": 10,
+    "cpu": "Apple M2 Pro",
+    "os": "Darwin 27.2.0",
+    "ram_gb": 32,
+    "slug": "m2pro-10c-32g"
+   },
+   "methodology": "v5-quick",
+   "dirty": false,
+   "contributor": null,
+   "backends": [
+    "c_sharp-aspnet-mvc",
+    "c_sharp-dot-net",
+    "cpp-drogon",
+    "dart-dart-frog",
+    "dart-relic-io",
+    "dart-relic-native",
+    "dart-server-pod",
+    "dart-server-pod-relic-native-2.0.1",
+    "elixir-phoenix",
+    "elixir-plug-bandit",
+    "go-gin",
+    "go-mux",
+    "java-foam3-embedded",
+    "java-foam3-embedded-gzip",
+    "java-foam3-postgres",
+    "java-javalin",
+    "java-quarkus",
+    "java-spring-boot",
+    "javascript-express-bun",
+    "javascript-express-node",
+    "javascript-fastify-node",
+    "javascript-hono-bun",
+    "javascript-nestjs",
+    "kotlin-ktor",
+    "php-laravel",
+    "php-slim",
+    "python-django-async",
+    "python-django-sync",
+    "python-fast-api",
+    "python-litestar",
+    "ruby-rails",
+    "ruby-roda",
+    "rust-actix-web",
+    "rust-axum",
+    "rust-loco",
+    "swift-hummingbird",
+    "swift-vapor",
+    "zig-http-zig"
+   ],
+   "names": {
+    "c_sharp-aspnet-mvc": "ASP.NET Core MVC",
+    "c_sharp-dot-net": "ASP.NET Core",
+    "cpp-drogon": "Drogon",
+    "dart-dart-frog": "Dart Frog",
+    "dart-relic-io": "Relic",
+    "dart-relic-native": "Relic",
+    "dart-server-pod": "Serverpod",
+    "dart-server-pod-relic-native-2.0.1": "Serverpod",
+    "elixir-phoenix": "Phoenix",
+    "elixir-plug-bandit": "Plug + Bandit",
+    "go-gin": "Gin",
+    "go-mux": "gorilla/mux",
+    "java-foam3-embedded": "FOAM3",
+    "java-foam3-embedded-gzip": "FOAM3",
+    "java-foam3-postgres": "FOAM3",
+    "java-javalin": "Javalin",
+    "java-quarkus": "Quarkus",
+    "java-spring-boot": "Spring Boot",
+    "javascript-express-bun": "Express (Bun)",
+    "javascript-express-node": "Express (Node)",
+    "javascript-fastify-node": "Fastify (Node)",
+    "javascript-hono-bun": "Hono (Bun)",
+    "javascript-nestjs": "NestJS",
+    "kotlin-ktor": "Ktor",
+    "php-laravel": "Laravel",
+    "php-slim": "Slim",
+    "python-django-async": "Django (async)",
+    "python-django-sync": "Django (sync)",
+    "python-fast-api": "FastAPI",
+    "python-litestar": "Litestar",
+    "ruby-rails": "Rails",
+    "ruby-roda": "Roda",
+    "rust-actix-web": "Actix Web",
+    "rust-axum": "axum",
+    "rust-loco": "Loco",
+    "swift-hummingbird": "Hummingbird",
+    "swift-vapor": "Vapor",
+    "zig-http-zig": "http.zig"
+   },
+   "versions": {
+    "c_sharp-aspnet-mvc": "10.0",
+    "c_sharp-dot-net": "10.0",
+    "cpp-drogon": "1.9.14",
+    "dart-dart-frog": "1.2.8",
+    "dart-relic-io": "2.0.1",
+    "dart-relic-native": "2.0.1",
+    "dart-server-pod": "4.1.2",
+    "dart-server-pod-relic-native-2.0.1": "4.1.2",
+    "elixir-phoenix": "1.8.18",
+    "elixir-plug-bandit": "1.15.0",
+    "go-gin": "1.12.0",
+    "go-mux": "1.8.1",
+    "java-javalin": "7.3.0",
+    "java-quarkus": "4.0.2",
+    "java-spring-boot": "4.1.1",
+    "javascript-express-bun": "5.2.1",
+    "javascript-express-node": "5.2.1",
+    "javascript-fastify-node": "5.12.9",
+    "javascript-hono-bun": "5.0.1",
+    "javascript-nestjs": "12.6.3",
+    "kotlin-ktor": "3.6.2",
+    "php-laravel": "13.46.0",
+    "php-slim": "4.16.1",
+    "python-django-async": "6.1.1",
+    "python-django-sync": "6.1.1",
+    "python-fast-api": "0.142.2",
+    "python-litestar": "2.25.0",
+    "ruby-rails": "8.1.4.1",
+    "ruby-roda": "3.110.0",
+    "rust-actix-web": "4.15.0",
+    "rust-axum": "0.8.9",
+    "rust-loco": "1.4.0",
+    "swift-hummingbird": "2.29.0",
+    "swift-vapor": "4.122.4"
+   },
+   "scenarios": [
+    "app_mix"
+   ],
+   "runs": null,
+   "headline": {
+    "c_sharp-aspnet-mvc": {
+     "app_mix": {
+      "sustainable_rps": 11800.0,
+      "peak_rps": 15478.689146304801,
+      "p50_ms": 0.5045,
+      "p99_ms": 6.311541,
+      "error_rate": 0.0,
+      "app_cpu": 191.41600000000003,
+      "app_mem_mb": 1439.6211200000002,
+      "bytes_in": 4891.577363532616,
+      "bytes_out": 356.7740567882698
+     }
+    },
+    "c_sharp-dot-net": {
+     "app_mix": {
+      "sustainable_rps": 9500.0,
+      "peak_rps": 15396.760845898147,
+      "p50_ms": 0.522041,
+      "p99_ms": 5.780916,
+      "error_rate": 0.0,
+      "app_cpu": 166.2866666666667,
+      "app_mem_mb": 1017.4036666666667,
+      "bytes_in": 4885.628246918432,
+      "bytes_out": 356.81725607798
+     }
+    },
+    "dart-dart-frog": {
+     "app_mix": {
+      "sustainable_rps": 5100.0,
+      "peak_rps": 8171.0989796614895,
+      "p50_ms": 0.878292,
+      "p99_ms": 27.23275,
+      "error_rate": 0.0,
+      "app_cpu": 127.4304,
+      "app_mem_mb": 144.96399999999997,
+      "bytes_in": 5016.856386559565,
+      "bytes_out": 356.80058169471886
+     }
+    },
+    "dart-relic-io": {
+     "app_mix": {
+      "sustainable_rps": 7800.0,
+      "peak_rps": 9726.931756816608,
+      "p50_ms": 1.348209,
+      "p99_ms": 7.431292,
+      "error_rate": 0.0,
+      "app_cpu": 162.984,
+      "app_mem_mb": 55.33999999999999,
+      "bytes_in": 4892.771357119336,
+      "bytes_out": 356.6991571943608
+     }
+    },
+    "dart-relic-native": {
+     "app_mix": {
+      "sustainable_rps": 9650.0,
+      "peak_rps": 11631.14405457745,
+      "p50_ms": 1.681667,
+      "p99_ms": 16.770125,
+      "error_rate": 0.0,
+      "app_cpu": 173.8572,
+      "app_mem_mb": 245.36399999999998,
+      "bytes_in": 4891.120131540497,
+      "bytes_out": 356.79218823792365
+     }
+    },
+    "dart-server-pod": {
+     "app_mix": {
+      "sustainable_rps": 3400.0,
+      "peak_rps": 3683.7003219928943,
+      "p50_ms": 1.012666,
+      "p99_ms": 3.380083,
+      "error_rate": 0.0,
+      "app_cpu": 94.5508,
+      "app_mem_mb": 61.75639999999999,
+      "bytes_in": 5483.58793453618,
+      "bytes_out": 410.9955979589151
+     }
+    },
+    "dart-server-pod-relic-native-2.0.1": {
+     "app_mix": {
+      "sustainable_rps": 4150.0,
+      "peak_rps": 4492.686591219372,
+      "p50_ms": 1.232208,
+      "p99_ms": 4.2065,
+      "error_rate": 0.0,
+      "app_cpu": 98.51639999999999,
+      "app_mem_mb": 72.00560000000002,
+      "bytes_in": 5493.127494215595,
+      "bytes_out": 410.8767931647116
+     }
+    },
+    "elixir-phoenix": {
+     "app_mix": {
+      "sustainable_rps": 5100.0,
+      "peak_rps": 11174.38898744344,
+      "p50_ms": 0.575125,
+      "p99_ms": 8.237084,
+      "error_rate": 0.0,
+      "app_cpu": 122.78040000000001,
+      "app_mem_mb": 493.05600000000015,
+      "bytes_in": 5006.620309671179,
+      "bytes_out": 356.80058169471886
+     }
+    },
+    "elixir-plug-bandit": {
+     "app_mix": {
+      "sustainable_rps": 11550.0,
+      "peak_rps": 12568.542126709457,
+      "p50_ms": 2.4925,
+      "p99_ms": 29.746833,
+      "error_rate": 0.0,
+      "app_cpu": 189.87833333333333,
+      "app_mem_mb": 258.4,
+      "bytes_in": 4968.470324760968,
+      "bytes_out": 356.81446171669637
+     }
+    },
+    "go-gin": {
+     "app_mix": {
+      "sustainable_rps": 12500.0,
+      "peak_rps": 14508.652840266712,
+      "p50_ms": 1.887625,
+      "p99_ms": 27.722875,
+      "error_rate": 0.0,
+      "app_cpu": 133.70720000000006,
+      "app_mem_mb": 235.28,
+      "bytes_in": 4875.420185120493,
+      "bytes_out": 356.7304771458379
+     }
+    },
+    "go-mux": {
+     "app_mix": {
+      "sustainable_rps": 12950.0,
+      "peak_rps": 15065.214905214154,
+      "p50_ms": 2.273833,
+      "p99_ms": 43.100583,
+      "error_rate": 0.0,
+      "app_cpu": 133.2164,
+      "app_mem_mb": 91.8044,
+      "bytes_in": 4860.451883006736,
+      "bytes_out": 356.7961390044159
+     }
+    },
+    "java-javalin": {
+     "app_mix": {
+      "sustainable_rps": 5200.0,
+      "peak_rps": 20157.556832276507,
+      "p50_ms": 0.309792,
+      "p99_ms": 18.652583,
+      "error_rate": 0.0,
+      "app_cpu": 79.33291666666668,
+      "app_mem_mb": 420.14999999999986,
+      "bytes_in": 4875.832757482324,
+      "bytes_out": 356.7620963959509
+     }
+    },
+    "java-quarkus": {
+     "app_mix": {
+      "sustainable_rps": 6850.0,
+      "peak_rps": 14991.063961412357,
+      "p50_ms": 0.432834,
+      "p99_ms": 97.333749,
+      "error_rate": 0.0,
+      "app_cpu": 116.7508,
+      "app_mem_mb": 920.064,
+      "bytes_in": 4838.810850004623,
+      "bytes_out": 356.75380864417406
+     }
+    },
+    "java-spring-boot": {
+     "app_mix": {
+      "sustainable_rps": 3600.0,
+      "peak_rps": 4594.978450518316,
+      "p50_ms": 0.766917,
+      "p99_ms": 42.151041,
+      "error_rate": 0.0,
+      "app_cpu": 113.48479999999998,
+      "app_mem_mb": 642.372,
+      "bytes_in": 5025.0263888888885,
+      "bytes_out": 356.7694537037758
+     }
+    },
+    "javascript-express-bun": {
+     "app_mix": {
+      "sustainable_rps": 8200.0,
+      "peak_rps": 13276.739952942973,
+      "p50_ms": 4.13975,
+      "p99_ms": 32.109166,
+      "error_rate": 0.0,
+      "app_cpu": 108.16807692307694,
+      "app_mem_mb": 160.7038461538461,
+      "bytes_in": 4903.038930736054,
+      "bytes_out": 356.80779671463335
+     }
+    },
+    "javascript-express-node": {
+     "app_mix": {
+      "sustainable_rps": 4500.0,
+      "peak_rps": 8350.390566360411,
+      "p50_ms": 3.048666,
+      "p99_ms": 29.827584,
+      "error_rate": 1.4814814814814815e-05,
+      "app_cpu": 115.43240000000003,
+      "app_mem_mb": 473.7199999999999,
+      "bytes_in": 4899.672237037037,
+      "bytes_out": 356.8669259253876
+     }
+    },
+    "javascript-fastify-node": {
+     "app_mix": {
+      "sustainable_rps": 5800.0,
+      "peak_rps": 8088.346055798603,
+      "p50_ms": 0.470042,
+      "p99_ms": 28.599208,
+      "error_rate": 0.0,
+      "app_cpu": 94.32360000000003,
+      "app_mem_mb": 259.94799999999987,
+      "bytes_in": 4905.808917014404,
+      "bytes_out": 356.70005862566416
+     }
+    },
+    "javascript-hono-bun": {
+     "app_mix": {
+      "sustainable_rps": 12800.0,
+      "peak_rps": 18814.66244512665,
+      "p50_ms": 1.039958,
+      "p99_ms": 19.474167,
+      "error_rate": 0.0,
+      "app_cpu": 140.2312,
+      "app_mem_mb": 69.80920000000002,
+      "bytes_in": 4841.805384254017,
+      "bytes_out": 356.75631606894103
+     }
+    },
+    "javascript-nestjs": {
+     "app_mix": {
+      "sustainable_rps": 4500.0,
+      "peak_rps": 5829.309102927045,
+      "p50_ms": 0.892958,
+      "p99_ms": 20.160667,
+      "error_rate": 0.0,
+      "app_cpu": 140.77333333333334,
+      "app_mem_mb": 608.1791666666666,
+      "bytes_in": 4900.280794672553,
+      "bytes_out": 356.8672893867905
+     }
+    },
+    "kotlin-ktor": {
+     "app_mix": {
+      "sustainable_rps": 5950.0,
+      "peak_rps": 22884.700048221082,
+      "p50_ms": 0.310292,
+      "p99_ms": 2.749125,
+      "error_rate": 0.0,
+      "app_cpu": 78.23120000000002,
+      "app_mem_mb": 861.9760000000002,
+      "bytes_in": 4835.533476378019,
+      "bytes_out": 356.7707953534624
+     }
+    },
+    "php-laravel": {
+     "app_mix": {
+      "sustainable_rps": 1250.0,
+      "peak_rps": 1607.3874448925467,
+      "p50_ms": 1.996792,
+      "p99_ms": 11.822916,
+      "error_rate": 0.0,
+      "app_cpu": 155.58840000000004,
+      "app_mem_mb": 204.79600000000002,
+      "bytes_in": 4915.317253333334,
+      "bytes_out": 356.90048000019453
+     }
+    },
+    "php-slim": {
+     "app_mix": {
+      "sustainable_rps": 5200.0,
+      "peak_rps": 8393.11581284881,
+      "p50_ms": 0.383209,
+      "p99_ms": 90.909792,
+      "error_rate": 0.0,
+      "app_cpu": 107.73760000000004,
+      "app_mem_mb": 246.63599999999994,
+      "bytes_in": 4893.917212069154,
+      "bytes_out": 356.7620963959509
+     }
+    },
+    "python-django-async": {
+     "app_mix": {
+      "sustainable_rps": 400.0,
+      "peak_rps": 490.2554251970336,
+      "p50_ms": 20.403,
+      "p99_ms": 59.568126,
+      "error_rate": 0.0,
+      "app_cpu": 183.10959999999994,
+      "app_mem_mb": 245.74399999999997,
+      "bytes_in": 4980.64275,
+      "bytes_out": 356.5006666665878
+     }
+    },
+    "python-django-sync": {
+     "app_mix": {
+      "sustainable_rps": 2500.0,
+      "peak_rps": 2563.387440189173,
+      "p50_ms": 5.714167,
+      "p99_ms": 33.867916,
+      "error_rate": 0.0,
+      "app_cpu": 189.94583333333333,
+      "app_mem_mb": 278.00000000000006,
+      "bytes_in": 4980.123134975133,
+      "bytes_out": 356.5608634786494
+     }
+    },
+    "python-fast-api": {
+     "app_mix": {
+      "sustainable_rps": 2250.0,
+      "peak_rps": 2439.9288255422653,
+      "p50_ms": 3.052375,
+      "p99_ms": 37.939792,
+      "error_rate": 0.0,
+      "app_cpu": 186.30240000000006,
+      "app_mem_mb": 236.45999999999992,
+      "bytes_in": 4879.464339985817,
+      "bytes_out": 356.81933272589674
+     }
+    },
+    "python-litestar": {
+     "app_mix": {
+      "sustainable_rps": 6100.0,
+      "peak_rps": 7825.759264176233,
+      "p50_ms": 1.732458,
+      "p99_ms": 13.386583,
+      "error_rate": 0.0,
+      "app_cpu": 179.7976,
+      "app_mem_mb": 182.21199999999996,
+      "bytes_in": 4889.354859862622,
+      "bytes_out": 356.83039360752946
+     }
+    },
+    "ruby-rails": {
+     "app_mix": {
+      "sustainable_rps": 3750.0,
+      "peak_rps": 3907.6473850336497,
+      "p50_ms": 5.322542,
+      "p99_ms": 56.519709,
+      "error_rate": 0.0,
+      "app_cpu": 188.32208333333332,
+      "app_mem_mb": 431.17916666666673,
+      "bytes_in": 5234.674047341801,
+      "bytes_out": 356.74408938582224
+     }
+    },
+    "ruby-roda": {
+     "app_mix": {
+      "sustainable_rps": 8100.0,
+      "peak_rps": 8793.296813440445,
+      "p50_ms": 13.986417,
+      "p99_ms": 82.516792,
+      "error_rate": 0.0,
+      "app_cpu": 193.66400000000002,
+      "app_mem_mb": 160.81199999999998,
+      "bytes_in": 4878.376692372903,
+      "bytes_out": 356.793008286374
+     }
+    },
+    "rust-actix-web": {
+     "app_mix": {
+      "sustainable_rps": 28100.0,
+      "peak_rps": 33892.93005969458,
+      "p50_ms": 2.156458,
+      "p99_ms": 32.309958,
+      "error_rate": 0.0,
+      "app_cpu": 167.2428,
+      "app_mem_mb": 300.4799999999999,
+      "bytes_in": 4874.856674956818,
+      "bytes_out": 356.782016115063
+     }
+    },
+    "rust-axum": {
+     "app_mix": {
+      "sustainable_rps": 32250.0,
+      "peak_rps": 37497.74971392158,
+      "p50_ms": 3.890417,
+      "p99_ms": 30.556834,
+      "error_rate": 0.0,
+      "app_cpu": 169.9872,
+      "app_mem_mb": 200.14,
+      "bytes_in": 4875.1744483857765,
+      "bytes_out": 356.76421381408306
+     }
+    },
+    "rust-loco": {
+     "app_mix": {
+      "sustainable_rps": 12500.0,
+      "peak_rps": 13537.715668157614,
+      "p50_ms": 0.691833,
+      "p99_ms": 29.878208,
+      "error_rate": 0.0,
+      "app_cpu": 187.56208333333336,
+      "app_mem_mb": 36.80708333333333,
+      "bytes_in": 1533.3871333333334,
+      "bytes_out": 356.7303466645613
+     }
+    },
+    "swift-hummingbird": {
+     "app_mix": {
+      "sustainable_rps": 10700.0,
+      "peak_rps": 11651.192754086236,
+      "p50_ms": 5.744417,
+      "p99_ms": 16.545375,
+      "error_rate": 0.0,
+      "app_cpu": 191.63039999999992,
+      "app_mem_mb": 543.8560000000001,
+      "bytes_in": 4806.49185046729,
+      "bytes_out": 356.7461277239035
+     }
+    },
+    "swift-vapor": {
+     "app_mix": {
+      "sustainable_rps": 3800.0,
+      "peak_rps": 3899.106590001529,
+      "p50_ms": 9.180041,
+      "p99_ms": 29.016375,
+      "error_rate": 0.0,
+      "app_cpu": 190.1904,
+      "app_mem_mb": 382.992,
+      "bytes_in": 4834.167866948535,
+      "bytes_out": 356.76607047297756
+     }
+    },
+    "zig-http-zig": {
+     "app_mix": {
+      "sustainable_rps": 23850.0,
+      "peak_rps": 26799.384039229975,
+      "p50_ms": 1.420459,
+      "p99_ms": 49.994042,
+      "error_rate": 0.0,
+      "app_cpu": 166.49840000000003,
+      "app_mem_mb": 35.6152,
+      "bytes_in": 4857.4438555887255,
+      "bytes_out": 356.7704714990843
+     }
+    }
+   },
+   "file": "runs/2026-12-12_m2pro-10c-32g_a0b5ae65_0384.json"
   },
   {
    "id": "2026-12-12_m2pro-10c-32g_01b54459_5f70",
