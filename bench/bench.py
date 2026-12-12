@@ -321,7 +321,8 @@ def main():
         power.wait_for_ac(log)
         run_meta["params"]["loadgen"] = calibrate.measure(cpus, BENCH / ".tmp" / "calibrate")
         write_json(run_json, run_meta)
-    ceiling = (run_meta["params"].get("loadgen") or {}).get("per_core")
+    loadgen = run_meta["params"].get("loadgen")
+    ceilings = {s: calibrate.ceiling(loadgen, s) for s in quick.ORDER}
 
     for item in items:
         entry = run_meta["items"].setdefault(item.key, {"scenarios": {}})
@@ -396,7 +397,7 @@ def main():
                     if result["status"] != "ok":
                         log(f"   {scenario}: {result['status']} {result.get('error', '')[:200]}")
 
-                quick.run_variant(stack, item, todo, run_dir, digest, cpus, ceiling, on_done=done)
+                quick.run_variant(stack, item, todo, run_dir, digest, cpus, ceilings, on_done=done)
             for scenario in pending:
                 close(scenario)
             continue

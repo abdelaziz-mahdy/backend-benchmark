@@ -217,6 +217,9 @@ def test_wait_for_ac_blocks_until_mains():
     assert waited >= 0
 
 
-def test_calibration_server_gets_every_core_the_load_tool_does_not():
+def test_ceiling_per_layout():
     from benchlib import calibrate
-    assert calibrate.server_cpuset({"app": "0-1", "db": "2-4", "k6": "5-8", "k6_cores": 4}) == "0-4"
+    loadgen = {"default": {"rps": 110_000.0, "workers": 128}, "no_db": {"rps": 150_000.0, "workers": 256}}
+    assert calibrate.ceiling(loadgen, "no_db") == 150_000.0
+    assert calibrate.ceiling(loadgen, "db_read") == 110_000.0
+    assert calibrate.ceiling(None, "db_read") is None

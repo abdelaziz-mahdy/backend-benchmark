@@ -19,8 +19,8 @@ Per scenario:
      SUSTAIN_SHARE of what it got through.
 
 no_db leaves Postgres idle, so its phases give the load tool the database
-cores too. A load-tool ceiling measured once per run (calibrate.py) marks
-results the tool, not the backend, limited.
+cores too. The fastest result possible on the machine, measured once per run
+(calibrate.py), marks results the tool, not the backend, limited.
 """
 import shutil
 import time
@@ -170,7 +170,7 @@ def loadgen_cores(cpus, scenario):
     return f"{first}-{last}", last - first + 1
 
 
-def run_variant(stack, item, scenarios, run_dir, digest, cpus, ceiling_per_core=None,
+def run_variant(stack, item, scenarios, run_dir, digest, cpus, ceilings=None,
                 on_done=lambda scenario, result: None):
     """Every given scenario of one variant on one container. Calls
     on_done(scenario, result) as each finishes (result is the dict for that
@@ -190,7 +190,7 @@ def run_variant(stack, item, scenarios, run_dir, digest, cpus, ceiling_per_core=
         for i, scenario in enumerate(scenarios):
             rep_dir = run_dir / item.key / scenario / "rep-1"
             cpuset, cores = loadgen_cores(cpus, scenario)
-            ceiling = ceiling_per_core * cores if ceiling_per_core else None
+            ceiling = (ceilings or {}).get(scenario)
             results[scenario] = measured_on_ac(
                 lambda: run_scenario(stack, scenario, rep_dir, digest, cores, sampler,
                                      FIRST_WARMUP_S if i == 0 else WARMUP_S,

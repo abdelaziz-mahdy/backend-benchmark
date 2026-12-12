@@ -1,23 +1,18 @@
-"""How many requests a second the load tool can send on this machine.
+"""The fastest any backend can score on this machine.
 
-Once per run, a do-nothing Go server (bench/calibrate) runs on the app and
-database cores together, so it outpaces the load tool, and the load tool hits
-it with closed loops from its usual cores. The best rate, per load-tool core,
-is stored in run.json; quick mode scales it to the cores a phase runs on and
-marks results within CEILING_SHARE of it as limited by the tool."""
+Once per run, a do-nothing Go server (bench/calibrate) runs on the app's own
+cores and the load tool hits it with closed loops, once from its usual cores
+and once from the no_db layout (its cores plus the idle database cores). The
+best rate of each is the ceiling for that layout: past it, the load tool and
+Docker's network, not the backend, set the number. Stored in run.json as
+params.loadgen; quick mode marks results within CEILING_SHARE of it."""
+from . import quick
 from .manifest import Item, Variant
 from .stack import BENCH, Stack, log, read_summary, wait_healthy
 
 WARMUP_S = 5
-MEASURE_S = 15
-WORKERS = (512, 1024)
-
-
-def server_cpuset(cpus):
-    """App and database cores together: every core the load tool doesn't use."""
-    first = int(cpus["app"].split("-")[0])
-    last = int(cpus["db"].split("-")[-1])
-    return f"{first}-{last}"
+MEASURE_S = 10
+WORKERS = (128, 256, 512)
 
 
 def calibration_item():
@@ -26,14 +21,29 @@ def calibration_item():
                 scenarios=["no_db"])
 
 
+def _best(stack, out_dir, layout, cpuset):
+    stack.load("no_db", 0, WARMUP_S, workers=WORKERS[0], cpuset=cpuset)
+    best, best_workers = 0.0, None
+    for w in WORKERS:
+        name = f"calibrate-{layout}-{w}.json"
+        stack.load("no_db", 0, MEASURE_S, out_name=name, workers=w, cpuset=cpuset)
+        summary = read_summary(out_dir / name)
+        span = summary.get("span_s") or MEASURE_S
+        rps = summary.get("success", 0) / span if span else 0.0
+        log(f"   {layout:<7} {w:>4} workers -> {rps:>9.0f} replies a second")
+        if rps > best:
+            best, best_workers = rps, w
+    return {"rps": round(best, 1), "workers": best_workers} if best > 0 else None
+
+
 def measure(cpus, out_dir):
-    """{"rps", "cores", "per_core", "workers"} for the load tool on its usual
-    cores, or None when the calibration server would not start."""
-    stack = Stack(calibration_item(), {**cpus, "app": server_cpuset(cpus)}, out_dir=out_dir)
+    """{"default": {"rps", "workers"}, "no_db": {...}}, or None when the
+    calibration server would not start."""
+    stack = Stack(calibration_item(), cpus, out_dir=out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    log("== load tool ceiling: build")
+    log("== fastest possible result on this machine (load tool calibration)")
     if stack.build().returncode != 0:
-        log("   calibration server did not build; results won't be checked against the tool's limit")
+        log("   calibration server did not build; results won't be checked against the ceiling")
         return None
     stack.down()
     try:
@@ -42,21 +52,19 @@ def measure(cpus, out_dir):
             log("   calibration server did not start")
             return None
         stack.write_targets("no_db")
-        stack.load("no_db", 0, WARMUP_S, workers=WORKERS[0])
-        best, best_workers = 0.0, None
-        for w in WORKERS:
-            name = f"calibrate-{w}.json"
-            stack.load("no_db", 0, MEASURE_S, out_name=name, workers=w)
-            summary = read_summary(out_dir / name)
-            span = summary.get("span_s") or MEASURE_S
-            rps = summary.get("success", 0) / span if span else 0.0
-            log(f"   {w:>5} workers -> {rps:>9.0f} replies a second")
-            if rps > best:
-                best, best_workers = rps, w
+        out = {"default": _best(stack, out_dir, "default", None),
+               "no_db": _best(stack, out_dir, "no_db", quick.loadgen_cores(cpus, "no_db")[0])}
     finally:
         stack.down()
-    if best <= 0:
+    for layout, r in out.items():
+        if r:
+            log(f"   ceiling ({layout}): {r['rps']:.0f} a second")
+    return out if any(out.values()) else None
+
+
+def ceiling(loadgen, scenario):
+    """The ceiling for a scenario's layout, or None."""
+    if not loadgen:
         return None
-    cores = cpus["k6_cores"]
-    log(f"   load tool ceiling: {best:.0f} a second on {cores} cores ({best / cores:.0f} per core)")
-    return {"rps": round(best, 1), "cores": cores, "per_core": round(best / cores, 1), "workers": best_workers}
+    r = loadgen.get("no_db" if scenario == "no_db" else "default")
+    return r["rps"] if r else None
