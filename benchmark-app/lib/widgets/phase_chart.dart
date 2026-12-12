@@ -297,19 +297,20 @@ class PhaseChart extends StatelessWidget {
   }
 }
 
-/// Where each phase starts on the time axis, with a short name:
-/// "Warm-up", "Peak", "Hold", "Burst".
+/// Where each phase after the warm-up starts on the time axis, with a short
+/// name: "Peak", "Hold", "Burst". The warm-up starts the axis, so it needs
+/// no line (and its label would sit on the next one on a phone).
 List<(double, String)> phaseMarks(ScenarioResult r) => [
   for (final p in r.phases)
-    (
-      p.startS,
-      switch (p.name) {
-        'warmup' => 'Warm-up',
-        'probe' => 'Peak',
-        'burst' => 'Burst',
-        _ => 'Hold',
-      },
-    ),
+    if (p.name != 'warmup')
+      (
+        p.startS,
+        switch (p.name) {
+          'probe' => 'Peak',
+          'burst' => 'Burst',
+          _ => 'Hold',
+        },
+      ),
 ];
 
 /// A dashed outline, open at the bottom: what was asked for.

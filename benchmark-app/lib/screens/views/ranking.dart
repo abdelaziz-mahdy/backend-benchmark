@@ -265,31 +265,111 @@ class _Filters extends StatelessWidget {
         ],
       );
     }
-    // Phones: search, then language and "Rank by" side by side, then kind.
+    // Phones: search beside a labelled Filters button, so the ranking
+    // starts high; language, "Rank by" and kind open under it.
+    return _PhoneFilters(
+      search: search,
+      language: language,
+      rankBy: measures.length > 1
+          ? CalmSelect<Measure>(
+              label: 'Rank by',
+              value: by,
+              options: [for (final m in measures) (m, rankLabel(m, run))],
+              onChanged: state.setRankBy,
+            )
+          : null,
+      active: [
+        if (state.shownLanguage != null) languageLabel(state.shownLanguage!),
+        if (state.shownKind != null) state.shownKind!.plural,
+        if (by != Measure.load) 'ranked by ${rankLabel(by, run).toLowerCase()}',
+      ],
+      onClear: () {
+        state.setShownLanguage(null);
+        state.setShownKind(null);
+        state.setRankBy(Measure.load);
+      },
+    );
+  }
+}
+
+class _PhoneFilters extends StatefulWidget {
+  final Widget search;
+  final Widget language;
+  final Widget? rankBy;
+
+  /// The filters that differ from the default, in words: "Python",
+  /// "ranked by peak". Said under the closed button, with Clear.
+  final List<String> active;
+  final VoidCallback onClear;
+
+  const _PhoneFilters({
+    required this.search,
+    required this.language,
+    required this.rankBy,
+    required this.active,
+    required this.onClear,
+  });
+
+  @override
+  State<_PhoneFilters> createState() => _PhoneFiltersState();
+}
+
+class _PhoneFiltersState extends State<_PhoneFilters> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = _open;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        search,
-        const SizedBox(height: 12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Expanded(child: language),
-            if (measures.length > 1) ...[
-              const SizedBox(width: 10),
-              Expanded(
-                child: CalmSelect<Measure>(
-                  label: 'Rank by',
-                  value: by,
-                  options: [for (final m in measures) (m, rankLabel(m, run))],
-                  onChanged: state.setRankBy,
-                ),
+            Expanded(child: widget.search),
+            const SizedBox(width: 10),
+            Semantics(
+              expanded: open,
+              child: CalmButton(
+                label: widget.active.isEmpty
+                    ? 'Filters'
+                    : 'Filters (${widget.active.length})',
+                icon: open ? Icons.expand_less : Icons.tune,
+                onTap: () => setState(() => _open = !open),
               ),
-            ],
+            ),
           ],
         ),
-        const SizedBox(height: 12),
-        const KindPicker(),
+        if (!open && widget.active.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(
+              spacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  'Showing: ${widget.active.join(', ')}',
+                  style: Txt.of(context).small,
+                ),
+                TextLink(label: 'Clear', onTap: widget.onClear),
+              ],
+            ),
+          ),
+        if (open) ...[
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: widget.language),
+              if (widget.rankBy != null) ...[
+                const SizedBox(width: 10),
+                Expanded(child: widget.rankBy!),
+              ],
+            ],
+          ),
+          const SizedBox(height: 12),
+          const KindPicker(),
+        ],
       ],
     );
   }
@@ -900,7 +980,10 @@ class _WideRow extends StatelessWidget {
           if (!inCompare)
             SizedBox(
               width: _cmpW,
-              child: CompareToggle(backend: b),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: CompareToggle(backend: b),
+              ),
             ),
         ],
       ),

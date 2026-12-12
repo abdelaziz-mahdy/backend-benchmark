@@ -9,7 +9,8 @@ import '../../utils/theme_constants.dart';
 import '../../widgets/calm.dart';
 import 'home_nav.dart';
 import 'overall_score.dart';
-import 'ranking.dart' show LanguagePicker, SearchBox, kRankingWide;
+import 'ranking.dart'
+    show CompareToggle, LanguagePicker, SearchBox, kRankingWide;
 import 'pickers.dart' show KindPicker, MeasurePicker;
 
 /// Rows of the Every number table for [state]: sorted by the chosen test
@@ -392,7 +393,7 @@ class _Table extends StatelessWidget {
                         most[s]!,
                       ),
                     ),
-                  _CompareToggle(state: state, backend: b),
+                  CompareToggle(backend: b),
                 ],
               ),
           ],
@@ -491,62 +492,6 @@ class _Table extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// The last column: add the framework to Compare, or take it out.
-class _CompareToggle extends StatefulWidget {
-  final DashboardState state;
-  final BackendResult backend;
-
-  const _CompareToggle({required this.state, required this.backend});
-
-  @override
-  State<_CompareToggle> createState() => _CompareToggleState();
-}
-
-class _CompareToggleState extends State<_CompareToggle> {
-  final _tip = GlobalKey<TooltipState>();
-
-  @override
-  Widget build(BuildContext context) {
-    final state = widget.state;
-    final backend = widget.backend;
-    final p = context.palette;
-    final on = state.compareKeys.contains(backend.key);
-    final can = state.canAddCompare(backend.key);
-    return Tooltip(
-      key: _tip,
-      message: on
-          ? 'Remove from compare'
-          : can
-          ? 'Add to compare'
-          : 'Compare holds up to ${DashboardState.maxCompare}. Remove one '
-                'there to add this one.',
-      child: Pressable(
-        // When Compare is full a tap still answers, right at the button.
-        onTap: can
-            ? () => state.toggleCompare(backend.key)
-            : () => _tip.currentState?.ensureTooltipVisible(),
-        radius: 22,
-        minWidth: 44,
-        selected: on,
-        semanticLabel: on
-            ? 'Remove ${backend.name} from compare'
-            : 'Add ${backend.name} to compare',
-        builder: (context, hovered) => Center(
-          child: Icon(
-            on ? Icons.check_circle : Icons.add_circle_outline,
-            size: 22,
-            color: on
-                ? p.accent
-                : can
-                ? (hovered ? p.text : p.muted)
-                : p.line,
-          ),
-        ),
-      ),
     );
   }
 }

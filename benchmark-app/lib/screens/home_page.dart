@@ -246,7 +246,7 @@ class _RunLine extends StatelessWidget {
                         ? 'latest, up to '
                         : 'combined, up to '}'
                     '${longDate(entry?.date ?? run.date)} · '
-                    '${appCoreCount(run)} cores each',
+                    '${appCoreCount(run)} ${appCoreCount(run) == 1 ? 'core' : 'cores'} each',
               ),
             ],
           ),

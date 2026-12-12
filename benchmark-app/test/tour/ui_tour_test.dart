@@ -6,6 +6,8 @@
 @Tags(['tour'])
 library;
 
+import 'dart:convert';
+
 import 'package:benchmark_app/main.dart';
 import 'package:benchmark_app/models/results.dart';
 import 'package:benchmark_app/services/results_service.dart';
@@ -19,8 +21,87 @@ import '../support.dart';
 /// Which shots to take: all, or those whose name contains SHOTS.
 const _only = String.fromEnvironment('SHOTS');
 
+/// The real assets, with the latest quick run grown to [rows] frameworks
+/// (copies of the real ones with their numbers nudged), to check the
+/// pages at the size the project expects to reach.
+class _GrownBundle extends DirectoryBundle {
+  final int rows;
+
+  _GrownBundle(this.rows) : super('.');
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async {
+    final s = await super.loadString(key, cache: cache);
+    if (!key.endsWith('v4-quick.json')) return s;
+    final run = jsonDecode(s) as Map<String, dynamic>;
+    final real = (run['backends'] as List).cast<Map<String, dynamic>>();
+    final grown = [...real];
+    for (var i = 0; grown.length < rows; i++) {
+      final b = jsonDecode(jsonEncode(real[i % real.length])) as Map;
+      final n = i ~/ real.length + 2;
+      b['key'] = '${b['key']}-$n';
+      b['name'] = '${b['name']} $n';
+      final f = 1 - 0.07 * n;
+      for (final sc in (b['scenarios'] as Map).values) {
+        for (final k in ['sustainable_rps', 'peak_rps']) {
+          final v = (sc as Map)[k];
+          if (v is Map) {
+            for (final x in ['median', 'min', 'max']) {
+              if (v[x] is num) v[x] = (v[x] as num) * f;
+            }
+          }
+        }
+        final q = (sc as Map)['quick'];
+        if (q is Map) {
+          for (final k in ['sustained_rps', 'peak_rps', 'burst_achieved_rps']) {
+            if (q[k] is num) q[k] = (q[k] as num) * f;
+          }
+        }
+      }
+      grown.add(b.cast<String, dynamic>());
+    }
+    run['backends'] = grown;
+    return jsonEncode(run);
+  }
+}
+
 void main() {
   setUpAll(loadRealFonts);
+
+  for (final size in const [Size(1440, 2600), Size(390, 3400)]) {
+    final w = size.width.toInt();
+    testWidgets('tour at $w with 100 frameworks', (t) async {
+      if (_only.isNotEmpty && !'11-hundred'.contains(_only)) return;
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.runAsync(() async {
+        await t.pumpWidget(
+          BenchmarkApp(service: ResultsService(_GrownBundle(100))),
+        );
+        for (var i = 0; i < 20; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await t.pump();
+        }
+      });
+      final state = Provider.of<DashboardState>(
+        t.element(find.byType(Scaffold).first),
+        listen: false,
+      );
+      expect(state.run!.backends.length, 100);
+      await t.pump(const Duration(milliseconds: 600));
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('../../screenshots/$w-11-hundred.png'),
+      );
+      state.setShownLanguage('rust');
+      await t.pump(const Duration(milliseconds: 600));
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('../../screenshots/$w-11b-hundred-rust.png'),
+      );
+    });
+  }
 
   for (final size in const [Size(1440, 2600), Size(390, 3400)]) {
     final w = size.width.toInt();
