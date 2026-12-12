@@ -1,4 +1,4 @@
-name: go gin
+name: Gin
 language: go
 framework: gin
 kind: web_server

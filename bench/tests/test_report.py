@@ -267,9 +267,35 @@ def test_feature_entries_normalize():
         {**{f: "none" for f in manifest.FEATURES}, "orm": "maybe"})
 
 
-def test_variant_names_are_distinct():
-    assert report._display_name({"name": "foam3", "variant": "embedded"}, "java-foam3-embedded") == "foam3 (embedded)"
-    assert report._display_name({"name": "go mux", "variant": "postgres"}, "go-mux") == "go mux"
+def test_names_come_from_todays_manifest_with_the_variant_beside_them(tmp_path):
+    backends = tmp_path / "backends"
+    write_manifest(backends, "go/mux", "name: gorilla/mux\n")
+    write_manifest(
+        backends,
+        "java/foam3",
+        "name: FOAM3\nvariants:\n  - id: embedded\n    label: ''\n    db: none\n"
+        "  - id: embedded-gzip\n    label: gzip\n    db: none\n",
+    )
+    report._manifests.clear()
+    report._current_keys.clear()
+    try:
+        def name(key, item, path):
+            return report.display_name(backends, key, item, path)
+
+        # Today's spelling replaces the one an older run recorded.
+        assert name("go-mux", {"name": "go mux", "variant": "postgres"}, "go/mux") == ("gorilla/mux", None)
+        # The variant is a label, not part of the name; an empty label means none.
+        assert name("java-foam3-embedded", {"name": "foam3", "variant": "embedded"}, "java/foam3") == ("FOAM3", None)
+        assert name("java-foam3-embedded-gzip", {"name": "foam3", "variant": "embedded-gzip"}, "java/foam3") == (
+            "FOAM3", "gzip")
+        # Older releases keep their version.
+        assert name("go-mux-v1.7.0", {"name": "go mux", "version": "1.7.0", "history": True}, "go/mux") == (
+            "gorilla/mux 1.7.0", None)
+        # A backend since removed keeps its own name; its variant id is the label.
+        assert name("go-mux-gone", {"name": "go mux", "variant": "gone"}, "go/mux") == ("go mux", "gone")
+    finally:
+        report._manifests.clear()
+        report._current_keys.clear()
 
 
 def test_restarts_are_counted(tmp_path):
@@ -363,7 +389,7 @@ def test_latest_view_lists_only_todays_backends(tmp_path):
     assert len(unfiltered["backends"]) == 3
 
 
-def test_a_variant_label_replaces_its_id_in_the_name(tmp_path):
+def test_a_variant_label_replaces_its_id(tmp_path):
     backends = tmp_path / "backends"
     write_manifest(
         backends,
@@ -372,6 +398,7 @@ def test_a_variant_label_replaces_its_id_in_the_name(tmp_path):
         "  - id: relic-native-2.0.1\n    label: relic native\n",
     )
     report._manifests.clear()
+    report._current_keys.clear()
     run = make_run(tmp_path / "results", "2026-10-01_m_a_0001", {
         "dart-server-pod-relic-native-2.0.1": {
             "name": "serverpod", "path": "dart/server-pod", "variant": "relic-native-2.0.1",
@@ -381,7 +408,9 @@ def test_a_variant_label_replaces_its_id_in_the_name(tmp_path):
     make_rep(run / "dart-server-pod-relic-native-2.0.1" / "no_db" / "rep-1", [(1000, True)])
     summary = report.build_run(run, report.Problems(), backends)
     report._manifests.clear()
-    assert summary["backends"][0]["name"] == "serverpod (relic native)"
+    report._current_keys.clear()
+    assert summary["backends"][0]["name"] == "serverpod"
+    assert summary["backends"][0]["label"] == "relic native"
 
 
 def test_history_versions_are_release_numbers_only():

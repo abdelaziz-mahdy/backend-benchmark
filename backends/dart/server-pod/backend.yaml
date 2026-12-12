@@ -1,4 +1,4 @@
-name: serverpod
+name: Serverpod
 language: dart
 framework: serverpod
 kind: framework

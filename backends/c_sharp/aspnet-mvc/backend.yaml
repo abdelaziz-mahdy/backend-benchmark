@@ -1,4 +1,4 @@
-name: asp.net core mvc
+name: ASP.NET Core MVC
 language: c_sharp
 framework: aspnetcore-mvc
 kind: framework

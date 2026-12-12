@@ -1,4 +1,4 @@
-name: go mux
+name: gorilla/mux
 language: go
 framework: gorilla/mux
 kind: web_server

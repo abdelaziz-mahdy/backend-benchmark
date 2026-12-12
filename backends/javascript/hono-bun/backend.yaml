@@ -1,4 +1,4 @@
-name: hono (bun)
+name: Hono (Bun)
 language: javascript
 framework: hono
 kind: web_server

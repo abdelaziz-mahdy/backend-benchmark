@@ -1,4 +1,4 @@
-name: asp.net core
+name: ASP.NET Core
 language: c_sharp
 framework: aspnetcore
 kind: web_server

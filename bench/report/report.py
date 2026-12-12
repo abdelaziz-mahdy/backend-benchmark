@@ -239,15 +239,45 @@ def current_keys(backends_dir):
     return keys or None
 
 
-def variant_label(backends_dir, item, path):
-    """The plain name today's manifest gives a variant ("relic native" for
-    relic-native-2.0.1), or None. Like notes, it reaches older runs too."""
-    if not path:
-        return None
-    for v in current_manifest(backends_dir, path).get("variants") or []:
-        if v.get("id") == item.get("variant") and v.get("label"):
-            return v["label"]
-    return None
+_current_keys = {}
+
+
+def _todays_keys(backends_dir):
+    key = str(backends_dir)
+    if key not in _current_keys:
+        _current_keys[key] = current_keys(backends_dir)
+    return _current_keys[key]
+
+
+def display_name(backends_dir, key, item, path):
+    """(name, label) for a backend. The name never carries the variant: the
+    label ("relic native", "gzip") is shown beside it. A backend that still
+    exists takes today's manifest name, so every run uses one spelling;
+    one since removed keeps the name its run recorded. Older releases run
+    for the version history add their version ("Serverpod 4.0.3").
+
+    The label is the manifest's `label` for the variant (an empty one means
+    none: the database label already tells them apart), else the variant
+    id when the key carries it. Like notes, it reaches older runs too."""
+    name = item.get("name", key)
+    version = item.get("version") if item.get("history") else None
+    base = key.removesuffix(f"-v{version}") if version else key
+    manifest = current_manifest(backends_dir, path) if path else {}
+    keys = _todays_keys(backends_dir)
+    if keys is not None and base in keys and manifest.get("name"):
+        name = manifest["name"]
+    variant = item.get("variant")
+    label = None
+    for v in manifest.get("variants") or []:
+        if v.get("id") == variant and "label" in v:
+            label = v["label"] or None
+            break
+    else:
+        if variant and base.endswith(f"-{variant}"):
+            label = variant
+    if version:
+        name = f"{name} {version}"
+    return name, label
 
 
 def backend_path_for(backends_dir, key, item):
@@ -328,19 +358,6 @@ def describe_backend(backends_dir, key, item):
     }
 
 
-def _display_name(item, key):
-    """Variants of one backend need distinct names ("foam3 (embedded)"), and
-    so do older releases run for the version history ("serverpod 4.0.3")."""
-    name = item.get("name", key)
-    if item.get("history") and item.get("version"):
-        key = key.removesuffix(f"-v{item['version']}")
-        name = f"{name} {item['version']}"
-    variant = item.get("variant")
-    if variant and key.endswith(f"-{variant}") and variant not in name:
-        return f"{name} ({variant})"
-    return name
-
-
 def build_run(run_dir, problems, backends_dir=None):
     backends_dir = backends_dir or BACKENDS
     meta = json.loads((run_dir / "run.json").read_text())
@@ -353,8 +370,9 @@ def build_run(run_dir, problems, backends_dir=None):
     for key, item in sorted(meta.get("items", {}).items()):
         entry = {
             "key": key,
-            # Variants of one backend need distinct names ("foam3 (embedded)").
-            "name": _display_name(item, key),
+            "name": item.get("name", key),
+            # Set below with today's name: "gzip", "relic native".
+            "label": None,
             "language": item.get("language"),
             "framework": item.get("framework"),
             "version": item.get("version"),
@@ -369,9 +387,7 @@ def build_run(run_dir, problems, backends_dir=None):
             **describe_backend(backends_dir, key, item),
             "scenarios": {},
         }
-        label = variant_label(backends_dir, item, entry["path"])
-        if label and not entry["history"]:
-            entry["name"] = f"{item.get('name', key)} ({label})"
+        entry["name"], entry["label"] = display_name(backends_dir, key, item, entry["path"])
         for scenario, sentry in sorted(item.get("scenarios", {}).items()):
             source = run_dir
             if sentry.get("status") == "cached":

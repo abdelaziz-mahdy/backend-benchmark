@@ -1,4 +1,4 @@
-name: spring boot
+name: Spring Boot
 language: java
 framework: spring-boot
 kind: framework

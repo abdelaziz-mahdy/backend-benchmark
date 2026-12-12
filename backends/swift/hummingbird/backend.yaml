@@ -1,4 +1,4 @@
-name: swift hummingbird
+name: Hummingbird
 language: swift
 framework: hummingbird
 kind: web_server

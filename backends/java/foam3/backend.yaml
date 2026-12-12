@@ -1,4 +1,4 @@
-name: foam3
+name: FOAM3
 language: java
 framework: foam3
 kind: framework
@@ -6,12 +6,15 @@ version: "91f2eae"
 runtime: java 25
 variants:
   - id: embedded
+    label: ''
     db: none
     notes: "Keeps its notes in memory and writes every change to a file on disk; it uses no database."
   - id: postgres
+    label: ''
     db: postgres
     notes: "Keeps its notes in PostgreSQL, through FOAM's own database layer."
   - id: embedded-gzip
+    label: gzip
     db: none
     accept_gzip: true
     notes: "Like embedded, with FOAM's default gzip left on: replies are compressed when the client asks for it."

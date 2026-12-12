@@ -1,4 +1,4 @@
-name: rust loco
+name: Loco
 language: rust
 framework: loco
 kind: framework

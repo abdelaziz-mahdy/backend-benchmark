@@ -1,4 +1,4 @@
-name: litestar
+name: Litestar
 language: python
 framework: litestar
 kind: web_server
