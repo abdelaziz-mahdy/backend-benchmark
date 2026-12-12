@@ -1,4 +1,4 @@
-name: express (bun)
+name: Express (Bun)
 language: javascript
 framework: express
 kind: web_server

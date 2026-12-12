@@ -432,11 +432,29 @@ class TileGrid extends StatelessWidget {
         );
         const gap = 10.0;
         final width = (constraints.maxWidth - gap * (cols - 1)) / cols;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
+        // Row by row, every tile as tall as the tallest, so their titles
+        // and edges line up.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final c in children) SizedBox(width: width, child: c),
+            for (var i = 0; i < children.length; i += cols) ...[
+              if (i > 0) const SizedBox(height: gap),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (
+                      var j = i;
+                      j < i + cols && j < children.length;
+                      j++
+                    ) ...[
+                      if (j > i) const SizedBox(width: gap),
+                      SizedBox(width: width, child: children[j]),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ],
         );
       },

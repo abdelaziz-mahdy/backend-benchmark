@@ -1,0 +1,520 @@
+{
+ "backends": [
+  {
+   "api_style": "rest",
+   "db": "postgres",
+   "features": {
+    "admin_ui": {
+     "note": null,
+     "source": null,
+     "status": "none"
+    },
+    "api_docs": {
+     "note": null,
+     "source": null,
+     "status": "none"
+    },
+    "authentication": {
+     "note": "gin.BasicAuth middleware",
+     "source": "https://gin-gonic.com/en/docs/middleware/using-basicauth-middleware/",
+     "status": "built_in"
+    },
+    "background_jobs": {
+     "note": null,
+     "source": null,
+     "status": "none"
+    },
+    "caching": {
+     "note": null,
+     "source": null,
+     "status": "none"
+    },
+    "dependency_injection": {
+     "note": "the docs show closure and struct patterns, not a container",
+     "source": null,
+     "status": "none"
+    },
+    "generated_client": {
+     "note": null,
+     "source": null,
+     "status": "none"
+    },
+    "migrations": {
+     "note": "CREATE TABLE IF NOT EXISTS on the first /health call",
+     "source": null,
+     "status": "none"
+    },
+    "orm": {
+     "note": "hand-written SQL through database/sql",
+     "source": null,
+     "status": "none"
+    },
+    "permissions": {
+     "note": null,
+     "source": null,
+     "status": "none"
+    },
+    "realtime": {
+     "note": "the docs use the third-party gorilla/websocket",
+     "source": null,
+     "status": "none"
+    },
+    "routing": {
+     "note": "gin.New() plus the Recovery middleware; no request logger",
+     "source": null,
+     "status": "used"
+    },
+    "serialization": {
+     "note": "ShouldBindJSON and c.JSON, over encoding/json",
+     "source": "https://gin-gonic.com/en/docs/rendering/rendering/",
+     "status": "used"
+    },
+    "sessions": {
+     "note": "gin-contrib/sessions middleware",
+     "source": "https://gin-gonic.com/en/docs/middleware/session-management/",
+     "status": "built_in"
+    },
+    "validation": {
+     "note": "ShouldBindJSON checks the binding:\"required\" tags with go-playground/validator",
+     "source": "https://gin-gonic.com/en/docs/binding/binding-and-validation/",
+     "status": "used"
+    }
+   },
+   "framework": "gin",
+   "history": false,
+   "implementation": {
+    "concurrency": "goroutine per request, Go scheduler on both cores",
+    "db_access": "database/sql with lib/pq, hand-written SQL",
+    "pool": "20 (SetMaxOpenConns / SetMaxIdleConns)",
+    "server": "net/http with Gin router (release mode, no request logger)"
+   },
+   "implementation_from": "run",
+   "key": "go-gin",
+   "kind": "web_server",
+   "label": null,
+   "language": "go",
+   "name": "Gin",
+   "notes": null,
+   "path": "go/gin",
+   "pgbouncer": false,
+   "runtime": "go 1.27",
+   "scenarios": {
+    "no_db": {
+     "app_cpu": {
+      "max": 117.96625000000002,
+      "median": 117.96625000000002,
+      "min": 117.96625000000002
+     },
+     "app_mem_mb": {
+      "max": 234.9083333333333,
+      "median": 234.9083333333333,
+      "min": 234.9083333333333
+     },
+     "bytes_in": null,
+     "bytes_out": null,
+     "db_cpu": {
+      "max": 1.4470833333333333,
+      "median": 1.4470833333333333,
+      "min": 1.4470833333333333
+     },
+     "db_mem_mb": {
+      "max": 108.66666666666663,
+      "median": 108.66666666666663,
+      "min": 108.66666666666663
+     },
+     "error_rate": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0
+     },
+     "loadgen_bound": true,
+     "p50_ms": {
+      "max": 0.148875,
+      "median": 0.148875,
+      "min": 0.148875
+     },
+     "p90_ms": {
+      "max": 1.474625,
+      "median": 1.474625,
+      "min": 1.474625
+     },
+     "p999_ms": {
+      "max": 12.659834,
+      "median": 12.659834,
+      "min": 12.659834
+     },
+     "p99_ms": {
+      "max": 6.821917,
+      "median": 6.821917,
+      "min": 6.821917
+     },
+     "peak_rps": {
+      "max": 100058.82293280575,
+      "median": 100058.82293280575,
+      "min": 100058.82293280575
+     },
+     "phases": [
+      {
+       "achieved_rps": 100305.31913892437,
+       "end_s": 20.5,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p99_ms": 8.63725,
+       "pass": false,
+       "phase": "warmup",
+       "recovery_s": 0.0,
+       "restarted": false,
+       "start_s": 0.0,
+       "target_rps": 0.0,
+       "workers": 256.0
+      },
+      {
+       "achieved_rps": 96244.51214505023,
+       "end_s": 30.9,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p99_ms": 2.835292,
+       "pass": false,
+       "phase": "probe-64",
+       "recovery_s": 0.0,
+       "restarted": false,
+       "start_s": 20.5,
+       "target_rps": 0.0,
+       "workers": 64.0
+      },
+      {
+       "achieved_rps": 100058.82293280575,
+       "end_s": 41.3,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p99_ms": 8.454625,
+       "pass": false,
+       "phase": "probe-256",
+       "recovery_s": 0.0,
+       "restarted": false,
+       "start_s": 30.9,
+       "target_rps": 0.0,
+       "workers": 256.0
+      },
+      {
+       "achieved_rps": 77490.46666666666,
+       "end_s": 57.2,
+       "error_rate": 0.0,
+       "k6_bound": true,
+       "p99_ms": 364.801583,
+       "pass": false,
+       "phase": "search",
+       "recovery_s": 2.0,
+       "restarted": false,
+       "start_s": 41.3,
+       "target_rps": 80050.0,
+       "workers": 0.0
+      },
+      {
+       "achieved_rps": 48051.46666666667,
+       "end_s": 79.7,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p99_ms": 62.564625,
+       "pass": true,
+       "phase": "search",
+       "recovery_s": 0.0,
+       "restarted": false,
+       "start_s": 64.2,
+       "target_rps": 48050.0,
+       "workers": 0.0
+      },
+      {
+       "achieved_rps": 64053.333333333336,
+       "end_s": 95.3,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p99_ms": 172.035375,
+       "pass": false,
+       "phase": "search",
+       "recovery_s": 2.0,
+       "restarted": false,
+       "start_s": 79.7,
+       "target_rps": 64050.0,
+       "workers": 0.0
+      },
+      {
+       "achieved_rps": 56033.333333333336,
+       "end_s": 117.8,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p99_ms": 14.225875,
+       "pass": true,
+       "phase": "search",
+       "recovery_s": 0.0,
+       "restarted": false,
+       "start_s": 102.3,
+       "target_rps": 56050.0,
+       "workers": 0.0
+      },
+      {
+       "achieved_rps": 60052.8,
+       "end_s": 133.2,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p99_ms": 6.821917,
+       "pass": true,
+       "phase": "search",
+       "recovery_s": 0.0,
+       "restarted": false,
+       "start_s": 117.8,
+       "target_rps": 60050.0,
+       "workers": 0.0
+      },
+      {
+       "achieved_rps": 60052.86666666667,
+       "end_s": 163.7,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p99_ms": 8.001542,
+       "pass": true,
+       "phase": "confirm",
+       "recovery_s": 0.0,
+       "restarted": false,
+       "start_s": 133.2,
+       "target_rps": 60050.0,
+       "workers": 0.0
+      },
+      {
+       "achieved_rps": 103100.7,
+       "end_s": 174.2,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p99_ms": 141.465458,
+       "pass": false,
+       "phase": "burst",
+       "recovery_s": 2.0,
+       "restarted": false,
+       "start_s": 163.7,
+       "target_rps": 200100.0,
+       "workers": 0.0
+      }
+     ],
+     "quick": {
+      "burst_achieved_rps": 103100.7,
+      "burst_error_rate": 0.0,
+      "burst_p99_ms": 141.465458,
+      "burst_rps": 200100,
+      "confirmed": true,
+      "loadgen_bound": true,
+      "loadgen_ceiling_rps": 196512.4,
+      "peak_rps": 100058.82293280575,
+      "precision_share": 0.03997648465929077,
+      "probe_p99_ms": 8.454625,
+      "probe_workers": 256,
+      "recovery_s": 2.0,
+      "restarted": false,
+      "search_steps": 5,
+      "sustained_p99_ms": 8.001542,
+      "sustained_rps": 60050,
+      "sustained_share": 0.6001469759476026
+     },
+     "reps": 1,
+     "restarts": 0,
+     "spread": 0.0,
+     "steps": [
+      {
+       "achieved_rps": 48051.46666666667,
+       "app_cpu": 121.22839999999997,
+       "app_mem_mb": 318.2159999999999,
+       "db_cpu": 2.1924000000000006,
+       "db_mem_mb": 108.94400000000003,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p50_ms": 0.153,
+       "p90_ms": 8.88175,
+       "p999_ms": 110.725834,
+       "p99_ms": 62.564625,
+       "pass": true,
+       "recovery_s": 0.0,
+       "refine": false,
+       "restarted": false,
+       "target_rps": 48050.0
+      },
+      {
+       "achieved_rps": 56033.333333333336,
+       "app_cpu": 119.44400000000002,
+       "app_mem_mb": 266.8959999999999,
+       "db_cpu": 1.6576,
+       "db_mem_mb": 109.11599999999997,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p50_ms": 0.172417,
+       "p90_ms": 2.958,
+       "p999_ms": 28.358166,
+       "p99_ms": 14.225875,
+       "pass": true,
+       "recovery_s": 0.0,
+       "refine": false,
+       "restarted": false,
+       "target_rps": 56050.0
+      },
+      {
+       "achieved_rps": 60052.8,
+       "app_cpu": 117.96625000000002,
+       "app_mem_mb": 234.9083333333333,
+       "db_cpu": 1.4470833333333333,
+       "db_mem_mb": 108.66666666666663,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p50_ms": 0.148875,
+       "p90_ms": 1.474625,
+       "p999_ms": 12.659834,
+       "p99_ms": 6.821917,
+       "pass": true,
+       "recovery_s": 0.0,
+       "refine": false,
+       "restarted": false,
+       "target_rps": 60050.0
+      },
+      {
+       "achieved_rps": 60052.86666666667,
+       "app_cpu": 120.43129629629632,
+       "app_mem_mb": 213.9296296296296,
+       "db_cpu": 1.4262962962962962,
+       "db_mem_mb": 108.95370370370367,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p50_ms": 0.133333,
+       "p90_ms": 2.103958,
+       "p999_ms": 13.34425,
+       "p99_ms": 8.001542,
+       "pass": true,
+       "recovery_s": 0.0,
+       "refine": false,
+       "restarted": false,
+       "target_rps": 60050.0
+      },
+      {
+       "achieved_rps": 64053.333333333336,
+       "app_cpu": 137.23000000000002,
+       "app_mem_mb": 392.57200000000006,
+       "db_cpu": 1.6260000000000003,
+       "db_mem_mb": 109.00399999999999,
+       "error_rate": 0.0,
+       "k6_bound": false,
+       "p50_ms": 0.227791,
+       "p90_ms": 86.149292,
+       "p999_ms": 228.170959,
+       "p99_ms": 172.035375,
+       "pass": false,
+       "recovery_s": 2.0,
+       "refine": false,
+       "restarted": false,
+       "target_rps": 64050.0
+      },
+      {
+       "achieved_rps": 77490.46666666666,
+       "app_cpu": 182.51479999999995,
+       "app_mem_mb": 418.62799999999993,
+       "db_cpu": 3.8612,
+       "db_mem_mb": 108.40400000000001,
+       "error_rate": 0.0,
+       "k6_bound": true,
+       "p50_ms": 101.553917,
+       "p90_ms": 165.771,
+       "p999_ms": 551.856834,
+       "p99_ms": 364.801583,
+       "pass": false,
+       "recovery_s": 2.0,
+       "refine": false,
+       "restarted": false,
+       "target_rps": 80050.0
+      }
+     ],
+     "sustainable_rps": {
+      "max": 60050.0,
+      "median": 60050.0,
+      "min": 60050.0
+     },
+     "unstable": false
+    }
+   },
+   "status": "ok",
+   "variant": "postgres",
+   "version": "1.12.0"
+  }
+ ],
+ "contributor": null,
+ "date": "2026-12-12",
+ "dirty": false,
+ "docker": {
+  "cpus": 10,
+  "mem_gb": 11.7,
+  "version": "29.10.1"
+ },
+ "finished_at": null,
+ "git_sha": "b7c1ca53",
+ "id": "2026-12-12_m2pro-10c-32g_v5smoke_0001",
+ "kind": "run",
+ "machine": {
+  "cores": 10,
+  "cpu": "Apple M2 Pro",
+  "os": "Darwin 27.2.0",
+  "ram_gb": 32,
+  "slug": "m2pro-10c-32g"
+ },
+ "methodology": "v5-quick",
+ "params": {
+  "burst_factor": 2,
+  "burst_seconds": 10,
+  "ceiling_share": 0.9,
+  "confirm_backoff": 0.95,
+  "confirm_seconds": 30,
+  "cpusets": {
+   "app": "0-1",
+   "db": "2-4",
+   "k6": "5-8",
+   "k6_cores": 4
+  },
+  "first_warmup_seconds": 20,
+  "images": {
+   "db": "postgres:18.6",
+   "k6": "grafana/k6:2.3.0",
+   "pgbouncer": "edoburu/pgbouncer:v1.26.0-p0",
+   "vegeta": "bench-vegeta:12.12.0"
+  },
+  "loadgen": {
+   "cores": 4,
+   "per_core": 28073.2,
+   "rps": 112292.6,
+   "workers": 512
+  },
+  "memory": {
+   "app": "2g",
+   "db": "2g"
+  },
+  "mode": "quick",
+  "order": [
+   "no_db",
+   "db_read",
+   "db_mixed",
+   "db_write"
+  ],
+  "probe_seconds": 10,
+  "probe_workers": [
+   64,
+   256
+  ],
+  "recovery_timeout_s": 30.0,
+  "reps": 1,
+  "search_max_steps": 6,
+  "search_precision_share": 0.04,
+  "search_start_share": 0.8,
+  "search_step_seconds": 15,
+  "search_upper_share": 1.2,
+  "seed_rows": 10000,
+  "slo": {
+   "achieved_ratio": 0.95,
+   "error_rate": 0.01,
+   "p99_ms": 100.0
+  },
+  "warmup_seconds": 10
+ },
+ "started_at": "2026-12-12T04:09:10+00:00"
+}

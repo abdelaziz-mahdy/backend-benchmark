@@ -1,4 +1,4 @@
-name: relic
+name: Relic
 language: dart
 framework: relic
 kind: web_server

@@ -12,7 +12,38 @@ import 'calm.dart';
 const kSectionGap = 32.0;
 
 /// Space between bullets.
-const kBulletGap = 10.0;
+const kBulletGap = 14.0;
+
+/// Reading width of prose: about 70 characters at 16 px.
+const kProseWidth = 640.0;
+
+/// Numbers with what they count ("60 seconds", "80%", "2×", "100 ms",
+/// "8 in 10"), bolded in prose so the key figures stand out.
+final _figure = RegExp(
+  r'\d[\d,.]*(?:\s?(?:%|×|ms\b|seconds?\b|s\b|in \d[\d,]*\b|times\b|cores?\b))?',
+);
+
+/// [text] as spans, its figures in bold.
+List<TextSpan> figuresBold(String text) {
+  final out = <TextSpan>[];
+  var at = 0;
+  for (final m in _figure.allMatches(text)) {
+    // Not inside a word or a name ("http2", "v5").
+    if (m.start > 0 && RegExp(r'[A-Za-z]').hasMatch(text[m.start - 1])) {
+      continue;
+    }
+    if (m.start > at) out.add(TextSpan(text: text.substring(at, m.start)));
+    out.add(
+      TextSpan(
+        text: m[0],
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+    );
+    at = m.end;
+  }
+  if (at < text.length) out.add(TextSpan(text: text.substring(at)));
+  return out;
+}
 
 /// Body text of bullets and leads.
 TextStyle proseStyle(BuildContext context) =>
@@ -39,13 +70,22 @@ class Points extends StatelessWidget {
   /// Width of the leading column (dot, swatch or icon).
   final double lead;
 
-  const Points(this.items, {super.key, this.gap = kBulletGap, this.lead = 22});
+  /// A sequence: "1.", "2." instead of dots.
+  final bool numbered;
+
+  const Points(
+    this.items, {
+    super.key,
+    this.gap = kBulletGap,
+    this.lead = 22,
+    this.numbered = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final s = proseStyle(context);
-    return Column(
+    final list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < items.length; i++)
@@ -62,6 +102,15 @@ class Points extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child:
                         items[i].leading ??
+                        (numbered
+                            ? Text(
+                                '${i + 1}.',
+                                style: s.copyWith(
+                                  color: p.accent,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              )
+                            : null) ??
                         Container(
                           width: 6,
                           height: 6,
@@ -81,7 +130,7 @@ class Points extends StatelessWidget {
                             text: '${items[i].term} ',
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
-                        TextSpan(text: items[i].text),
+                        ...figuresBold(items[i].text),
                       ],
                     ),
                     style: s,
@@ -91,6 +140,13 @@ class Points extends StatelessWidget {
             ),
           ),
       ],
+    );
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: kProseWidth),
+        child: list,
+      ),
     );
   }
 }
@@ -103,7 +159,7 @@ class Lead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 680),
+    constraints: const BoxConstraints(maxWidth: kProseWidth),
     child: Text(
       text,
       style: Txt.of(context).body.copyWith(fontSize: 17, height: 1.5),

@@ -339,9 +339,10 @@ class _Picked extends StatelessWidget {
                       children: [
                         LangBadge.of(b.key, b.language),
                         const SizedBox(width: 8),
-                        Text(
-                          b.name,
+                        NameTags(
+                          backend: b,
                           style: t.body.copyWith(fontSize: 15.5, height: 1.2),
+                          oneLine: true,
                         ),
                         const SizedBox(width: 6),
                         Icon(Icons.close, size: 18, color: p.text),
@@ -369,7 +370,13 @@ class _Picked extends StatelessWidget {
                         children: [
                           LangBadge.of(b.key, b.language),
                           const SizedBox(width: 10),
-                          Flexible(child: Text(b.name, style: t.body)),
+                          Flexible(
+                            child: NameTags(
+                              backend: b,
+                              style: t.body,
+                              oneLine: true,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -655,10 +662,7 @@ class _ChartsState extends State<_Charts> {
         if (phases.isNotEmpty)
           ChartBlock(
             title: 'What happened in each phase',
-            subtitle:
-                'Bars: requests a second answered. Dashed: what we sent. A '
-                'hold is green when it stayed within the limits, red when '
-                'not. All on the same scale.',
+            subtitle: 'Bars: requests a second answered, all on one scale.',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -668,15 +672,22 @@ class _ChartsState extends State<_Charts> {
                     children: [
                       LangBadge.of(b.key, b.language),
                       const SizedBox(width: 8),
-                      Text(
-                        b.name,
-                        style: t.body.copyWith(fontWeight: FontWeight.w700),
+                      Flexible(
+                        child: NameTags(
+                          backend: b,
+                          style: t.body.copyWith(fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
                   PhaseChart(bars: bars, top: top, height: 110),
                 ],
+                const SizedBox(height: 16),
+                PhaseLegend(
+                  bars: [for (final (_, bars) in phases) ...bars],
+                  run: run,
+                ),
               ],
             ),
           )

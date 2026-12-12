@@ -1,4 +1,4 @@
-name: ktor
+name: Ktor
 language: kotlin
 framework: ktor
 kind: web_server

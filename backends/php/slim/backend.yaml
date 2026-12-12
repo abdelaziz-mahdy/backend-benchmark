@@ -1,4 +1,4 @@
-name: slim
+name: Slim
 language: php
 framework: slim
 kind: web_server

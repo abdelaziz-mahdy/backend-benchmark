@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/colors.dart';
@@ -776,6 +777,10 @@ class CalmSelect<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
   final double maxWidth;
 
+  /// A mark before each option's words (a language's logo), shown in the
+  /// menu and in the closed field; null for none.
+  final Widget? Function(T value)? leading;
+
   const CalmSelect({
     super.key,
     required this.label,
@@ -783,6 +788,7 @@ class CalmSelect<T> extends StatelessWidget {
     required this.options,
     required this.onChanged,
     this.maxWidth = 360,
+    this.leading,
   });
 
   @override
@@ -820,7 +826,21 @@ class CalmSelect<T> extends StatelessWidget {
                     for (final (v, text) in options)
                       DropdownMenuItem<T>(
                         value: v,
-                        child: Text(text, overflow: TextOverflow.ellipsis),
+                        child: switch (leading?.call(v)) {
+                          final mark? => Row(
+                            children: [
+                              mark,
+                              const SizedBox(width: 10),
+                              Flexible(
+                                child: Text(
+                                  text,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                          null => Text(text, overflow: TextOverflow.ellipsis),
+                        },
                       ),
                   ],
                   onChanged: (v) {
@@ -1011,17 +1031,20 @@ class _BarStripes extends CustomPainter {
 
 // ------------------------------------------------------------------ badge
 
-/// A framework's language badge: its two-letter tag on its identity colour
-/// (utils/colors.dart), with dark or light ink, whichever reads.
+/// A framework's language mark: the language's logo on its tile
+/// ([LanguageLogo]), or for a language without one, its two-letter tag on
+/// the framework's identity colour (utils/colors.dart).
 class LangBadge extends StatelessWidget {
   final Color color;
   final String tag;
+  final String? language;
   final double size;
 
   const LangBadge({
     super.key,
     required this.color,
     required this.tag,
+    this.language,
     this.size = 22,
   });
 
@@ -1031,11 +1054,16 @@ class LangBadge extends StatelessWidget {
         key: k,
         color: BackendColors.of(key),
         tag: monogramOf(language),
+        language: language,
         size: size,
       );
 
   @override
   Widget build(BuildContext context) {
+    final l = language;
+    if (l != null && LanguageLogo.has(l)) {
+      return LanguageLogo(language: l, size: size);
+    }
     final ink = color.computeLuminance() > 0.28
         ? const Color(0xFF141614)
         : Colors.white;
@@ -1055,6 +1083,90 @@ class LangBadge extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A language's logo (Devicon, assets/logos) on a small rounded tile.
+///
+/// The tile keeps each logo at 3:1 or better whatever it sits on (WCAG
+/// 1.4.11): logos drawn in dark ink (Rust, Ruby) get a white tile, logos
+/// in light or bright ink (Zig, Go, JavaScript) a dark one. The tone is
+/// fixed per logo, so a language looks the same in both themes; measured
+/// with tool/logo_contrast.py (at least 60% of each logo at 3:1).
+class LanguageLogo extends StatelessWidget {
+  final String language;
+  final double size;
+
+  const LanguageLogo({super.key, required this.language, this.size = 22});
+
+  /// Languages with a logo in assets/logos, and whether its tile is dark.
+  static const _darkTile = {
+    'cpp': true,
+    'dart': true,
+    'go': true,
+    'javascript': true,
+    'python': true,
+    'swift': true,
+    'zig': true,
+    'c_sharp': false,
+    'elixir': false,
+    'java': false,
+    'kotlin': false,
+    'php': false,
+    'ruby': false,
+    'rust': false,
+  };
+
+  static const lightTile = Color(0xFFFFFFFF);
+  static const darkTile = Color(0xFF161A21);
+
+  static bool has(String language) => _darkTile.containsKey(language);
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = _darkTile[language] ?? false;
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        padding: EdgeInsets.all(size * 0.13),
+        decoration: BoxDecoration(
+          color: dark ? darkTile : lightTile,
+          borderRadius: BorderRadius.circular(size * 0.24),
+          border: Border.all(color: context.palette.line),
+        ),
+        child: SvgPicture.asset(
+          'assets/logos/$language.svg',
+          fit: BoxFit.contain,
+        ),
+      ),
+    );
+  }
+}
+
+/// A language's name as a group heading in lists, after its logo.
+class LanguageHeading extends StatelessWidget {
+  final String language;
+
+  const LanguageHeading(this.language, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Txt.of(context);
+    return Row(
+      children: [
+        if (LanguageLogo.has(language)) ...[
+          LanguageLogo(language: language, size: 20),
+          const SizedBox(width: 8),
+        ],
+        Flexible(
+          child: Text(
+            languageLabel(language),
+            style: t.small.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
     );
   }
 }

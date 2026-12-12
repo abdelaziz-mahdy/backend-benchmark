@@ -134,7 +134,7 @@ class OverallScoreBars extends StatelessWidget {
           builder: (context) {
             final label = Row(
               children: [
-                LangBadge(color: color, tag: monogramOf(b.language)),
+                LangBadge.of(b.key, b.language),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
