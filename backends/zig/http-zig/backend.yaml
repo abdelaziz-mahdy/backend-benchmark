@@ -1,4 +1,4 @@
-name: zig http.zig
+name: http.zig
 language: zig
 framework: http.zig
 kind: web_server

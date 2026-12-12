@@ -235,6 +235,21 @@ class QuickResult {
   final bool restarted;
   final bool loadgenBound;
 
+  /// v5: the result held for the whole confirm phase.
+  final bool? confirmed;
+
+  /// v5: how many search steps it took to find the limit.
+  final int? searchSteps;
+
+  /// v5: the result is within this share of the peak of the real limit.
+  final double? precisionShare;
+
+  /// v5: requests in flight in the better of the two peak tries.
+  final int? probeWorkers;
+
+  /// v5: the most the testing tool could send in this run.
+  final double? loadgenCeilingRps;
+
   const QuickResult({
     this.peakRps,
     this.probeP99Ms,
@@ -248,6 +263,11 @@ class QuickResult {
     this.recoveryS,
     this.restarted = false,
     this.loadgenBound = false,
+    this.confirmed,
+    this.searchSteps,
+    this.precisionShare,
+    this.probeWorkers,
+    this.loadgenCeilingRps,
   });
 
   /// Successful replies a second during the burst: what was sent through,
@@ -273,6 +293,11 @@ class QuickResult {
       recoveryS: _num(json['recovery_s']),
       restarted: json['restarted'] == true,
       loadgenBound: json['loadgen_bound'] == true,
+      confirmed: json['confirmed'] is bool ? json['confirmed'] as bool : null,
+      searchSteps: _num(json['search_steps'])?.round(),
+      precisionShare: _num(json['precision_share']),
+      probeWorkers: _num(json['probe_workers'])?.round(),
+      loadgenCeilingRps: _num(json['loadgen_ceiling_rps']),
     );
   }
 }
@@ -280,7 +305,12 @@ class QuickResult {
 /// One phase of a quick run, in time order: warmup, probe, a hold at a
 /// share of the peak ("sustained", then "fallback"), burst.
 class Phase {
+  /// v4: warmup, probe, sustained, fallback, burst. v5: warmup, probe-64,
+  /// probe-256, search (several), confirm, burst, maybe confirm again.
   final String name;
+
+  /// Requests kept in flight (the probes); 0 for fixed-rate phases.
+  final int workers;
   final double targetRps;
   final double achievedRps;
   final double errorRate;
@@ -295,6 +325,7 @@ class Phase {
 
   const Phase({
     required this.name,
+    this.workers = 0,
     required this.targetRps,
     required this.achievedRps,
     required this.errorRate,
@@ -308,6 +339,7 @@ class Phase {
 
   factory Phase.fromJson(Map<String, dynamic> j) => Phase(
     name: j['phase'] as String? ?? '',
+    workers: _num(j['workers'])?.round() ?? 0,
     targetRps: _num(j['target_rps']) ?? 0,
     achievedRps: _num(j['achieved_rps']) ?? 0,
     errorRate: _num(j['error_rate']) ?? 0,
@@ -320,6 +352,9 @@ class Phase {
   );
 
   bool get isHold => name == 'sustained' || name == 'fallback';
+
+  /// A closed-loop peak try: "probe" (v4), "probe-64" and "probe-256" (v5).
+  bool get isProbe => name == 'probe' || name.startsWith('probe-');
 }
 
 class ScenarioResult {
@@ -482,9 +517,40 @@ enum BackendKind {
       values.where((k) => k.id == s).firstOrNull;
 }
 
+/// Where a backend keeps its notes: PostgreSQL, or a store inside the
+/// app itself (FOAM3's embedded variants). A field of its own, so the
+/// database is a label beside the name and could later be a filter.
+enum Database {
+  postgres('Postgres'),
+  embedded('Embedded');
+
+  final String label;
+
+  const Database(this.label);
+
+  /// From the results' `db` ("postgres", "none"); null when unknown.
+  static Database? parse(String? db) => switch (db) {
+    'postgres' => postgres,
+    'none' => embedded,
+    _ => null,
+  };
+}
+
 class BackendResult {
   final String key;
-  final String name;
+
+  /// The project's own name ("FOAM3", "axum"), without variant or
+  /// database; see [name] for the one to show as plain text.
+  final String baseName;
+
+  /// The variant's own label, shown beside the name ("gzip",
+  /// "relic native"); null for most backends.
+  final String? label;
+
+  /// What sets it apart from others of the same name, in order: its
+  /// database (when it is not Postgres, or when a same-named backend in
+  /// the run uses another one), then [label]. Set by [RunSummary].
+  final List<String> tags;
   final String language;
   final String? framework;
   final String? version;
@@ -522,7 +588,9 @@ class BackendResult {
 
   const BackendResult({
     required this.key,
-    required this.name,
+    required String name,
+    this.label,
+    this.tags = const [],
     required this.language,
     required this.framework,
     required this.version,
@@ -541,33 +609,52 @@ class BackendResult {
     this.overall,
     this.formerName,
     this.features = const {},
-  });
+  }) : baseName = name;
+
+  /// The name as plain text, with its [tags]: "FOAM3 · Embedded · gzip".
+  /// Places with room show [baseName] and the tags as labels instead.
+  String get name => tags.isEmpty ? baseName : [baseName, ...tags].join(' · ');
+
+  /// Its database, when the results say.
+  Database? get database => Database.parse(db);
 
   /// The same backend shown under [newName]; numbers are untouched.
-  BackendResult renamed(String newName) => newName == name
-      ? this
-      : BackendResult(
-          key: key,
-          name: newName,
-          language: language,
-          framework: framework,
-          version: version,
-          runtime: runtime,
-          variant: variant,
-          db: db,
-          pgbouncer: pgbouncer,
-          notes: notes,
-          status: status,
-          path: path,
-          apiStyle: apiStyle,
-          kind: kind,
-          implementation: implementation,
-          implementationFrom: implementationFrom,
-          scenarios: scenarios,
-          overall: overall,
-          formerName: name,
-          features: features,
-        );
+  BackendResult renamed(String newName) =>
+      newName == baseName ? this : _copy(name: newName, formerName: baseName);
+
+  /// The same backend with [next] as its tags.
+  BackendResult withTags(List<String> next) =>
+      _sameList(next, tags) ? this : _copy(tags: next);
+
+  static bool _sameList(List<String> a, List<String> b) =>
+      a.length == b.length &&
+      [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((x) => x);
+
+  BackendResult _copy({String? name, String? formerName, List<String>? tags}) =>
+      BackendResult(
+        key: key,
+        name: name ?? baseName,
+        label: label,
+        tags: tags ?? this.tags,
+        language: language,
+        framework: framework,
+        version: version,
+        runtime: runtime,
+        variant: variant,
+        db: db,
+        pgbouncer: pgbouncer,
+        notes: notes,
+        status: status,
+        path: path,
+        apiStyle: apiStyle,
+        kind: kind,
+        implementation: implementation,
+        implementationFrom: implementationFrom,
+        scenarios: scenarios,
+        overall: overall,
+        formerName: formerName ?? this.formerName,
+        features: features,
+      );
 
   /// [withFeatures] is false for old-method runs: the feature list comes
   /// from today's manifests and says nothing about the apps tested then.
@@ -587,6 +674,7 @@ class BackendResult {
     return BackendResult(
       key: j['key'] as String,
       name: j['name'] as String? ?? j['key'] as String,
+      label: j['label'] as String?,
       language: j['language'] as String? ?? 'other',
       framework: j['framework'] as String?,
       version: j['version'] as String?,
@@ -609,8 +697,8 @@ class BackendResult {
 
   /// Features beyond routing and JSON that run on every measured request
   /// (an ORM, validation, sessions...), in [kFeatureOrder]: what makes its
-  /// requests do more than a plain web server's.
-  List<String> get doesMore => [
+  /// requests do more than a plain web server's. Shown as chips.
+  List<String> get requestExtras => [
     for (final k in kRequestPathExtras)
       if (features[k]?.status == FeatureStatus.used) k,
   ];
@@ -744,11 +832,11 @@ class RunSummary {
       contributor: j['contributor'] as String?,
       params: (j['params'] as Map<String, dynamic>?) ?? const {},
       docker: (j['docker'] as Map<String, dynamic>?) ?? const {},
-      backends: [
+      backends: tagged([
         ...?(j['backends'] as List?)?.whereType<Map<String, dynamic>>().map(
           (b) => BackendResult.fromJson(b, withFeatures: methodology != 'v1'),
         ),
-      ],
+      ]),
     );
   }
 
@@ -762,6 +850,25 @@ class RunSummary {
   }
 
   /// This run with its backends replaced (e.g. renamed for display).
+  /// [backends] with their tags set: the database when it is not
+  /// Postgres or when another of the same name uses a different one (FOAM3
+  /// on Postgres beside FOAM3 embedded), then the variant label.
+  static List<BackendResult> tagged(List<BackendResult> backends) => [
+    for (final b in backends)
+      b.withTags([
+        if (b.database case final db?)
+          if (db != Database.postgres ||
+              backends.any(
+                (o) =>
+                    o.key != b.key &&
+                    o.baseName == b.baseName &&
+                    o.database != db,
+              ))
+            db.label,
+        ?b.label,
+      ]),
+  ];
+
   RunSummary withBackends(List<BackendResult> next) => RunSummary(
     id: id,
     kind: kind,
@@ -773,7 +880,7 @@ class RunSummary {
     contributor: contributor,
     params: params,
     docker: docker,
-    backends: next,
+    backends: tagged(next),
   );
 
   BackendResult? backend(String key) {
@@ -788,6 +895,16 @@ class RunSummary {
   /// Quick mode (v4-quick and later): one probe, holds and a burst per
   /// test, one try.
   bool get isQuick => methodology.endsWith('-quick');
+
+  /// Quick mode v5 and later: two peak tries, a search for the limit and a
+  /// confirm, instead of fixed holds at 80%, 65% and 50%.
+  bool get searchesLimit {
+    if (!isQuick) return false;
+    final v = int.tryParse(
+      RegExp(r'^v(\d+)').firstMatch(methodology)?.group(1) ?? '',
+    );
+    return v != null && v >= 5;
+  }
 
   /// Cores pinned to each app, from the "0-1" cpuset; "2" when unknown.
   String get appCores {

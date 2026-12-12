@@ -1,4 +1,4 @@
-name: nestjs
+name: NestJS
 language: javascript
 framework: nestjs
 kind: framework

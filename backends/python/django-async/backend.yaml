@@ -1,4 +1,4 @@
-name: django (async)
+name: Django (async)
 language: python
 framework: django
 kind: framework

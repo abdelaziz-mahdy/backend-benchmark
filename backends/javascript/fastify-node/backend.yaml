@@ -1,4 +1,4 @@
-name: fastify (node)
+name: Fastify (Node)
 language: javascript
 framework: fastify
 kind: web_server

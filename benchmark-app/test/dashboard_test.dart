@@ -7,7 +7,8 @@ import 'package:benchmark_app/models/results.dart';
 import 'package:benchmark_app/screens/views/ranking.dart';
 import 'package:benchmark_app/services/results_service.dart';
 import 'package:benchmark_app/state/dashboard_state.dart';
-import 'package:benchmark_app/widgets/calm.dart' show InfoTip;
+import 'package:benchmark_app/widgets/calm.dart'
+    show InfoTip, LangBadge, LanguageLogo;
 import 'package:flutter/services.dart' show ByteData;
 import 'package:flutter_test/flutter_test.dart' hide closeTo;
 import 'package:material_ui/material_ui.dart';
@@ -1047,14 +1048,69 @@ void main() {
       // A burst where many failed says so, in red words, not only colour.
       expect(find.text('17% failed'), findsOneWidget);
       expect(find.text('20% failed'), findsNothing); // gin: 0 in the summary
-      // "Does more" names features beyond routing and JSON.
-      expect(
-        find.textContaining('Does more: ', findRichText: true),
-        findsWidgets,
-      );
+      // Features beyond routing and JSON show as chips, with no label.
+      expect(find.text('ORM'), findsWidgets);
+      expect(find.text('Validation'), findsWidgets);
+      expect(find.textContaining('Does more'), findsNothing);
       final run = state.run!;
-      expect(run.backend('django')!.doesMore, ['orm']);
-      expect(run.backend('go-gin')!.doesMore, ['validation']);
+      expect(run.backend('django')!.requestExtras, ['orm']);
+      expect(run.backend('go-gin')!.requestExtras, ['validation']);
+    });
+
+    test('the database and variant are labels beside the name', () {
+      final run = RunSummary.fromJson({
+        'id': 'x',
+        'methodology': 'v4-quick',
+        'backends': [
+          for (final (key, db, label) in const [
+            ('java-foam3-embedded', 'none', null),
+            ('java-foam3-postgres', 'postgres', null),
+            ('java-foam3-embedded-gzip', 'none', 'gzip'),
+          ])
+            {
+              'key': key,
+              'name': 'FOAM3',
+              'language': 'java',
+              'db': db,
+              'label': label,
+              'scenarios': <String, dynamic>{},
+            },
+          {
+            'key': 'go-gin',
+            'name': 'Gin',
+            'language': 'go',
+            'db': 'postgres',
+            'scenarios': <String, dynamic>{},
+          },
+        ],
+      });
+      BackendResult b(String k) => run.backend(k)!;
+      expect(b('java-foam3-embedded').database, Database.embedded);
+      expect(b('java-foam3-embedded').tags, ['Embedded']);
+      // Postgres is said only where a same-named one uses another store.
+      expect(b('java-foam3-postgres').tags, ['Postgres']);
+      expect(b('go-gin').tags, isEmpty);
+      expect(b('java-foam3-embedded-gzip').tags, ['Embedded', 'gzip']);
+      expect(b('java-foam3-embedded').baseName, 'FOAM3');
+      expect(b('java-foam3-embedded-gzip').name, 'FOAM3 · Embedded · gzip');
+      expect(b('go-gin').name, 'Gin');
+    });
+
+    testWidgets('a language with a logo shows it; others keep the letters', (
+      t,
+    ) async {
+      await t.pumpWidget(
+        MaterialApp(
+          home: Row(
+            children: [
+              LangBadge.of('rust-axum', 'rust'),
+              LangBadge.of('x', 'cobol'),
+            ],
+          ),
+        ),
+      );
+      expect(find.byType(LanguageLogo), findsOneWidget);
+      expect(find.text('Co'), findsOneWidget);
     });
 
     test('old-method runs drop the feature list', () {
@@ -1073,7 +1129,7 @@ void main() {
           },
         ],
       });
-      expect(parse('v4-quick').backend('django')!.doesMore, ['orm']);
+      expect(parse('v4-quick').backend('django')!.requestExtras, ['orm']);
       expect(parse('v1').backend('django')!.features, isEmpty);
     });
 

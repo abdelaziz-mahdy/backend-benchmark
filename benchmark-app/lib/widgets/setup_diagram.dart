@@ -69,15 +69,19 @@ class SetupDiagram extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final wide = c.maxWidth >= 640;
+        // Wide: the boxes share one height, and each arrow sits at their
+        // middle with its words just above it.
         final flow = wide
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < boxes.length; i++) ...[
-                    Expanded(child: boxes[i]),
-                    if (i < arrows.length) _Arrow(arrows[i], down: false),
+            ? IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < boxes.length; i++) ...[
+                      Expanded(child: boxes[i]),
+                      if (i < arrows.length) _Arrow(arrows[i], down: false),
+                    ],
                   ],
-                ],
+                ),
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -120,6 +124,7 @@ class _Box extends StatelessWidget {
     final t = Txt(p);
     return Container(
       padding: const EdgeInsets.all(12),
+      alignment: Alignment.centerLeft,
       decoration: BoxDecoration(
         color: p.surface,
         borderRadius: BorderRadius.circular(12),
@@ -183,13 +188,18 @@ class _Arrow extends StatelessWidget {
         ),
       );
     }
+    // The words get the space above the arrow and an equal space below,
+    // so the arrow stays at the middle whether they take one line or two.
     return SizedBox(
       width: 96,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          text,
+          Expanded(
+            child: Align(alignment: Alignment.bottomCenter, child: text),
+          ),
           Icon(Icons.arrow_forward, size: 22, color: p.accent),
+          const Spacer(),
         ],
       ),
     );

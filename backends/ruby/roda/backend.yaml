@@ -1,4 +1,4 @@
-name: roda
+name: Roda
 language: ruby
 framework: roda
 kind: web_server

@@ -1,4 +1,4 @@
-name: express (node)
+name: Express (Node)
 language: javascript
 framework: express
 kind: web_server

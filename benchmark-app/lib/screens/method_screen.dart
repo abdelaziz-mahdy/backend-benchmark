@@ -66,9 +66,12 @@ const _railGap = 28.0;
 class _MethodScreenState extends State<MethodScreen> {
   bool _contentsOpen = false;
 
-  /// What the result means and the tests are what most visitors came for,
-  /// so they start open; the rest opens on demand.
-  final Set<String> _open = {'sustainable', 'scenarios'};
+  /// The first section starts open, the rest closed; set when the
+  /// sections are known, and again when another run (with other
+  /// sections) is shown.
+  Set<String>? _openIds;
+  String? _openRun;
+  Set<String> get _open => _openIds ??= {};
   final _scroll = ScrollController();
   String? _active;
   List<_Section> _current = const [];
@@ -108,6 +111,10 @@ class _MethodScreenState extends State<MethodScreen> {
     if (run == null) return const SizedBox.shrink();
     final sections = _sections(state, run);
     _current = sections;
+    if (_openIds == null || _openRun != run.id) {
+      _openRun = run.id;
+      _openIds = {?sections.firstOrNull?.id};
+    }
     // A run switch can drop the section that was active (the old method
     // has other sections); fall back to the first.
     final active = sections.any((s) => s.id == _active)
@@ -253,10 +260,13 @@ class _MethodScreenState extends State<MethodScreen> {
         section(
           'load',
           'How the traffic is sent',
-          'A short flood finds the peak, then steady holds below it, then a '
-              'burst.',
+          run.searchesLimit
+              ? 'Two short floods find the peak, a search finds the highest '
+                    'steady rate, then a burst.'
+              : 'A short flood finds the peak, then steady holds below it, '
+                    'then a burst.',
           Icons.speed,
-          _quickLoad(run),
+          run.searchesLimit ? _searchLoad(run) : _quickLoad(run),
         ),
         section(
           'sustainable',
@@ -398,6 +408,7 @@ class _MethodScreenState extends State<MethodScreen> {
 
   /// Quick mode at a glance: cores, the limits, the phases, one try.
   Widget _quickFacts(RunSummary run) {
+    if (run.searchesLimit) return _searchFacts(run);
     final slo = Slo.of(run.params);
     final cores = appCoreCount(run);
     final share = _param(run, 'sustain_share', 0.8);
@@ -445,6 +456,130 @@ class _MethodScreenState extends State<MethodScreen> {
     );
   }
 
+  /// "64 and 256": requests in flight in the two v5 peak tries.
+  String _probeWorkers(RunSummary run) {
+    final w = run.params['probe_workers'];
+    if (w is List && w.isNotEmpty) {
+      return joinAnd([for (final x in w) '$x']);
+    }
+    return '64 and 256';
+  }
+
+  /// v5 quick mode at a glance: cores, then the four steps in order.
+  Widget _searchFacts(RunSummary run) {
+    final cores = appCoreCount(run);
+    final burst = _param(run, 'burst_factor', 2);
+    final precision = _pct(
+      _param(run, 'search_precision_share', 0.04).toDouble(),
+    );
+    return TileGrid(
+      minTileWidth: 170,
+      children: [
+        FactCard(
+          icon: Icons.memory,
+          label: 'Each app gets',
+          value: capFirst(
+            '${numberWord(cores)} ${cores == 1 ? 'core' : 'cores'}',
+          ),
+          detail: 'Kept for it alone. Nothing else runs on them.',
+        ),
+        FactCard(
+          icon: Icons.speed,
+          label: 'First',
+          value: 'Find the peak',
+          detail:
+              'Two tries, ${_probeWorkers(run)} requests at once, '
+              '${_param(run, 'probe_seconds', 10)} s each.',
+        ),
+        FactCard(
+          icon: Icons.manage_search,
+          label: 'Then',
+          value: 'Search for the limit',
+          detail:
+              'Steady ${_param(run, 'search_step_seconds', 15)} s steps, '
+              'until it is known within $precision.',
+        ),
+        FactCard(
+          icon: Icons.check_circle_outline,
+          label: 'Then',
+          value: 'Confirm it',
+          detail:
+              '${_param(run, 'confirm_seconds', 30)} s at the best rate. '
+              'That is the result.',
+        ),
+        FactCard(
+          icon: Icons.bolt,
+          label: 'Last',
+          value: 'A ${whole(burst)}× burst',
+          detail:
+              '${whole(burst)} times the peak for '
+              '${_param(run, 'burst_seconds', 10)} s, then how fast it '
+              'recovers.',
+        ),
+      ],
+    );
+  }
+
+  /// v5: how the traffic is sent, step by step.
+  Widget _searchLoad(RunSummary run) {
+    final slo = Slo.of(run.params);
+    final burst = _param(run, 'burst_factor', 2);
+    final precision = _pct(
+      _param(run, 'search_precision_share', 0.04).toDouble(),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Lead('Every test runs these phases, in this order.'),
+        const SizedBox(height: 14),
+        Points(numbered: true, [
+          Point(
+            'Warm-up:',
+            '${_param(run, 'warmup_seconds', 10)} seconds of traffic. Not '
+                'counted.',
+          ),
+          Point(
+            'Find the peak:',
+            'two tries, with ${_probeWorkers(run)} requests at once, '
+                '${_param(run, 'probe_seconds', 10)} seconds each. Each next '
+                'request goes out as soon as a reply comes back. The better '
+                'try is the peak.',
+          ),
+          Point(
+            'Search for the limit:',
+            'steady steps of ${_param(run, 'search_step_seconds', 15)} '
+                'seconds, each at one rate. A step holds when 99 of every '
+                '100 replies come back within ${msText(slo.p99Ms)}, '
+                '${errorPhrase(run)}, and it answers at least '
+                '${_pct(slo.servedRatio)} of what was sent.',
+          ),
+          Point(
+            'Narrow it down:',
+            'each next step goes halfway between the best rate that held '
+                'and the lowest that did not, until the two are within '
+                '$precision of the peak.',
+          ),
+          Point(
+            'Confirm it:',
+            '${_param(run, 'confirm_seconds', 30)} seconds at the best '
+                'rate. That rate is the result.',
+          ),
+          Point(
+            'Burst:',
+            '${whole(burst)} times the peak for '
+                '${_param(run, 'burst_seconds', 10)} seconds, like a sudden '
+                'rush of visitors. Then we time how long until replies are '
+                'fast again.',
+          ),
+        ]),
+        const SizedBox(height: 14),
+        const Points([
+          Point('One try', 'per test, so a full run takes an hour, not a day.'),
+        ]),
+      ],
+    );
+  }
+
   Widget _quickLoad(RunSummary run) {
     final slo = Slo.of(run.params);
     final share = _param(run, 'sustain_share', 0.8).toDouble();
@@ -461,7 +596,7 @@ class _MethodScreenState extends State<MethodScreen> {
           'and test.',
         ),
         const SizedBox(height: 14),
-        Points([
+        Points(numbered: true, [
           Point(
             'Warm-up:',
             '${_param(run, 'warmup_seconds', 10)} seconds of light traffic. '
@@ -501,10 +636,10 @@ class _MethodScreenState extends State<MethodScreen> {
                 'fast again (up to ${whole(_param(run, 'recovery_timeout_s', 30))} '
                 'seconds).',
           ),
-          const Point(
-            'One try',
-            'per test, so a full run takes an hour, not a day.',
-          ),
+        ]),
+        const SizedBox(height: 14),
+        const Points([
+          Point('One try', 'per test, so a full run takes an hour, not a day.'),
         ]),
       ],
     );
@@ -518,13 +653,20 @@ class _MethodScreenState extends State<MethodScreen> {
       Points([
         Point(
           'Sustained:',
-          'requests a second in the highest hold that passed. The ranking '
-              'uses it.',
+          run.searchesLimit
+              ? 'requests a second it held for '
+                    '${_param(run, 'confirm_seconds', 30)} seconds in the '
+                    'confirm. The ranking uses it.'
+              : 'requests a second in the highest hold that passed. The '
+                    'ranking uses it.',
         ),
-        const Point(
+        Point(
           'Peak:',
-          'the most it answered while finding the peak, however slow the '
-              'replies.',
+          run.searchesLimit
+              ? 'the most it answered in the better of the two peak tries, '
+                    'however slow the replies.'
+              : 'the most it answered while finding the peak, however slow '
+                    'the replies.',
         ),
         const Point(
           'Burst:',
@@ -1469,12 +1611,13 @@ class _QuickExample extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${capFirst(top.name)}, ${testInfo(test).inSentence}. Green held '
-          'within the limits, red did not; dashed is what we sent.',
+          '${capFirst(top.name)}, ${testInfo(test).inSentence}.',
           style: t.small,
         ),
         const SizedBox(height: 12),
         PhaseChart(bars: phaseBars(run, top.scenarios[test]!), height: 130),
+        const SizedBox(height: 12),
+        PhaseLegend(bars: phaseBars(run, top.scenarios[test]!), run: run),
       ],
     );
   }

@@ -6,7 +6,7 @@ import '../../state/dashboard_state.dart';
 import '../../utils/colors.dart';
 import '../../utils/theme_constants.dart';
 import '../../widgets/calm.dart';
-import 'ranking.dart' show aboutLine;
+import 'ranking.dart' show NameTags, aboutLine;
 
 /// Frameworks grouped by language (languages by name, frameworks by name
 /// in each), for pickers that show the hierarchy.
@@ -123,12 +123,7 @@ class _ComparePickerState extends State<_ComparePicker> {
                                 top: 10,
                                 bottom: 2,
                               ),
-                              child: Text(
-                                languageLabel(lang),
-                                style: t.small.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                              child: LanguageHeading(lang),
                             ),
                             for (final b in group)
                               _Choice(
@@ -209,8 +204,8 @@ class _Choice extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      b.name,
+                    NameTags(
+                      backend: b,
                       style: t.body.copyWith(
                         fontSize: 16,
                         height: 1.25,

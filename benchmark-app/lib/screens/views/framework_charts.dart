@@ -111,12 +111,15 @@ class FrameworkCharts extends StatelessWidget {
           if (r.quick != null) ...[
             ChartBlock(
               title: 'What happened in each phase',
-              subtitle:
-                  'Bars: requests a second it answered. Dashed: what we sent. '
-                  'A hold is green when it stayed within the limits, red when '
-                  'not. Under each: 99 of every 100 replies were faster than '
-                  'the time shown.',
-              child: PhaseChart(bars: phaseBars(run, r)),
+              subtitle: 'Bars: requests a second it answered.',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PhaseChart(bars: phaseBars(run, r)),
+                  const SizedBox(height: 14),
+                  PhaseLegend(bars: phaseBars(run, r), run: run),
+                ],
+              ),
             ),
             if (recoverySentence(r.quick!).isNotEmpty)
               Padding(
@@ -162,7 +165,15 @@ class FrameworkCharts extends StatelessWidget {
                 ? 'The middle of ${numberWord(r.reps)} tries, with the lowest '
                       'and highest try after it.'
                 : null,
-            child: _AllNumbers(result: r, cores: appCoreCount(run)),
+            // Capped so each value sits close enough to its name to read
+            // across.
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: _AllNumbers(result: r, cores: appCoreCount(run)),
+              ),
+            ),
           ),
           if (r.fromRun != null)
             Padding(

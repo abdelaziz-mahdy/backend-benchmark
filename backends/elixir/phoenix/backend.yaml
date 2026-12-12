@@ -1,4 +1,4 @@
-name: phoenix
+name: Phoenix
 language: elixir
 framework: phoenix
 kind: framework

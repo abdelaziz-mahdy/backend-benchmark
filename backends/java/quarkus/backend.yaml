@@ -1,4 +1,4 @@
-name: quarkus
+name: Quarkus
 language: java
 framework: quarkus
 kind: framework

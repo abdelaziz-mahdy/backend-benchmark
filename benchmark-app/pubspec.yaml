@@ -10,6 +10,7 @@ dependencies:
   fl_chart: ^1.1.1
   flutter:
     sdk: flutter
+  flutter_svg: ^2.6.0
   material_ui: ^1.11.0
   provider: ^6.1.5+1
   url_launcher: ^6.3.3
@@ -24,6 +25,8 @@ flutter:
   assets:
     - assets/results/
     - assets/results/runs/
+    # Language logos from Devicon (MIT, see assets/logos/LICENSE).
+    - assets/logos/
   # Bundled so nothing is fetched at runtime (Apache 2.0, see
   # assets/fonts/LICENSE.txt). Copied from the Flutter SDK's material fonts
   # and the Roboto Mono shipped with pub packages.

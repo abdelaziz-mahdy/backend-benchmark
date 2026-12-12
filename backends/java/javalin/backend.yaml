@@ -1,4 +1,4 @@
-name: javalin
+name: Javalin
 language: java
 framework: javalin
 kind: web_server

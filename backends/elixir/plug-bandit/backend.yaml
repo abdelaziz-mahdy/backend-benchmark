@@ -1,4 +1,4 @@
-name: plug bandit
+name: "Plug + Bandit"
 language: elixir
 framework: plug-bandit
 kind: web_server

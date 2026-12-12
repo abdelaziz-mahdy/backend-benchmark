@@ -1,4 +1,4 @@
-name: fastapi
+name: FastAPI
 language: python
 framework: fastapi
 kind: web_server
