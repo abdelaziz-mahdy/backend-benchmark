@@ -113,7 +113,7 @@ ids must start at 1 on a fresh database.
 
 ```bash
 bench/run.sh --smoke     # every backend builds and answers correctly
-bench/run.sh             # quick run, about 8 min per variant (--mode deep: hours)
+bench/run.sh             # quick run, about 12 min per variant (--mode deep: hours)
 ```
 
 See [bench/README.md](bench/README.md) for options and what a run measures.
