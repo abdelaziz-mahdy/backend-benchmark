@@ -11,16 +11,25 @@ Peak throughput is reported as a secondary number.
 
 ## Backends
 
-| Language | Frameworks |
-|---|---|
-| Python | Django (sync, async, via PgBouncer), FastAPI |
-| Dart | Serverpod |
-| JavaScript | Express on Node, Express on Bun |
-| C# | ASP.NET Core |
-| Go | gorilla/mux |
-| Rust | actix-web |
-| Zig | http.zig |
-| Java | Spring Boot |
+| Language | Web servers | Frameworks |
+|---|---|---|
+| C++ | Drogon | |
+| C# | ASP.NET Core (minimal API) | ASP.NET Core MVC + EF Core |
+| Dart | Relic (io, native) | Serverpod, Dart Frog |
+| Elixir | Plug on Bandit | Phoenix |
+| Go | gorilla/mux, Gin | |
+| Java | Javalin | Spring Boot, Quarkus, FOAM3 |
+| JavaScript | Express (Node, Bun), Fastify, Hono on Bun | NestJS |
+| Kotlin | Ktor | |
+| PHP | Slim | Laravel (Octane) |
+| Python | FastAPI, Litestar | Django (sync, async) |
+| Ruby | Roda | Rails |
+| Rust | actix-web, axum | Loco |
+| Swift | Hummingbird | Vapor |
+| Zig | http.zig | |
+
+Web servers route requests on an HTTP server with hand-written SQL;
+frameworks are used their own way (ORM, migrations, DI).
 
 Each backend lives in `backends/<language>/<framework>/` as a `backend.yaml`
 manifest plus an `app/` folder. See [Contribution.md](Contribution.md) to add one.

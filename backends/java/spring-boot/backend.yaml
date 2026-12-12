@@ -13,3 +13,62 @@ implementation:
   concurrency: "Tomcat thread pool (default 200 threads)"
   db_access: "Spring Data JPA / Hibernate; native SQL for the paged list"
   pool: "20 (HikariCP maximum-pool-size)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: built_in
+    note: "Bean Validation (spring-boot-starter-validation) is not a dependency; nullable = false is only a database constraint"
+    source: "https://docs.spring.io/spring-boot/reference/io/validation.html"
+  serialization:
+    status: used
+    note: "Jackson through Spring MVC's message converters (@RequestBody, @RestController)"
+    source: "https://docs.spring.io/spring-boot/reference/features/json.html#features.json.jackson"
+  orm:
+    status: used
+    note: "Spring Data JPA repository over Hibernate; each repository call runs in its own transaction; the paged list is native SQL"
+    source: "https://docs.spring.io/spring-boot/reference/data/sql.html#data.sql.jpa-and-spring-data"
+  migrations:
+    status: built_in
+    note: "Flyway and Liquibase are supported but not used; Hibernate's ddl-auto=update creates the table at start"
+    source: "https://docs.spring.io/spring-boot/how-to/data-initialization.html#howto.data-initialization.migration-tool"
+  dependency_injection:
+    status: used
+    note: "the controller gets its repository by constructor injection at start; the repository itself is a Spring proxy"
+    source: "https://docs.spring.io/spring-boot/reference/using/spring-beans-and-dependency-injection.html"
+  authentication:
+    status: built_in
+    note: "Spring Security is not a dependency, so no security filters run"
+    source: "https://docs.spring.io/spring-boot/reference/web/spring-security.html"
+  permissions:
+    status: built_in
+    note: "Spring Security authorization; not a dependency here"
+    source: "https://docs.spring.io/spring-security/reference/servlet/authorization/index.html"
+  sessions:
+    status: built_in
+    note: "servlet sessions, or Spring Session for a shared store; no request creates one here"
+    source: "https://docs.spring.io/spring-boot/reference/web/spring-session.html"
+  admin_ui:
+    status: none
+    note: "Spring Boot Admin is a third-party project"
+  api_docs:
+    status: built_in
+    note: "Spring REST Docs writes API docs from tests; OpenAPI and Swagger UI need the third-party springdoc"
+    source: "https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html#testing.spring-boot-applications.autoconfigured-spring-restdocs"
+  generated_client:
+    status: none
+    note: "HTTP interface clients are interfaces you write yourself"
+  background_jobs:
+    status: built_in
+    note: "@Async and @Scheduled task execution"
+    source: "https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html"
+  caching:
+    status: built_in
+    note: "the Spring cache abstraction (@Cacheable)"
+    source: "https://docs.spring.io/spring-boot/reference/io/caching.html"
+  realtime:
+    status: built_in
+    note: "WebSocket support (spring-boot-starter-websocket)"
+    source: "https://docs.spring.io/spring-boot/reference/messaging/websockets.html"

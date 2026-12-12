@@ -1,0 +1,70 @@
+name: nestjs
+language: javascript
+framework: nestjs
+kind: framework
+version: "12.6.3"
+runtime: node 24.21 (LTS)
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "NestJS 12 on its default Express adapter, compiled TS on Node (NODE_ENV=production)"
+  concurrency: "node:cluster, one worker process per core (2)"
+  db_access: "TypeORM 1.1 entity + repository (pg driver), migrations"
+  pool: "10 per worker, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: built_in
+    note: "no ValidationPipe is registered, so the DTO body is not checked; the pipe needs class-validator"
+    source: "https://docs.nestjs.com/techniques/validation"
+  serialization:
+    status: built_in
+    note: "ClassSerializerInterceptor is not used; returned entities go through JSON.stringify"
+    source: "https://docs.nestjs.com/techniques/serialization"
+  orm:
+    status: used
+    note: "TypeORM repository through the official @nestjs/typeorm module; TypeORM itself is a separate project"
+    source: "https://docs.nestjs.com/techniques/database"
+  migrations:
+    status: used
+    note: "TypeORM migrations run once at start, before the workers fork"
+    source: "https://docs.nestjs.com/techniques/database#migrations"
+  dependency_injection:
+    status: used
+    note: "the controller, NotesService and repository are singletons wired by Nest's container at start"
+    source: "https://docs.nestjs.com/providers"
+  authentication:
+    status: built_in
+    note: "official @nestjs/jwt and @nestjs/passport packages; not used"
+    source: "https://docs.nestjs.com/security/authentication"
+  permissions:
+    status: built_in
+    note: "guards are part of Nest core; none on these routes"
+    source: "https://docs.nestjs.com/security/authorization"
+  sessions:
+    status: built_in
+    note: "Nest's docs add express-session to the Express adapter; not used"
+    source: "https://docs.nestjs.com/techniques/session"
+  admin_ui: none
+  api_docs:
+    status: built_in
+    note: "official @nestjs/swagger package; not installed"
+    source: "https://docs.nestjs.com/openapi/introduction"
+  generated_client: none
+  background_jobs:
+    status: built_in
+    note: "official @nestjs/bullmq package, which needs Redis; not used"
+    source: "https://docs.nestjs.com/techniques/queues"
+  caching:
+    status: built_in
+    note: "official @nestjs/cache-manager package; not used"
+    source: "https://docs.nestjs.com/techniques/caching"
+  realtime:
+    status: built_in
+    note: "WebSocket gateways via @nestjs/websockets; not used"
+    source: "https://docs.nestjs.com/websockets/gateways"

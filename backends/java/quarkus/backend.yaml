@@ -1,0 +1,75 @@
+name: quarkus
+language: java
+framework: quarkus
+kind: framework
+version: "4.0.2"
+runtime: java 25
+variants:
+  - id: postgres
+    db: postgres
+notes: "JVM mode fast-jar (not native image), prod profile; same JDK (Temurin 25) and JVM flags as spring-boot"
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Quarkus REST (RESTEasy Reactive) on Vert.x, blocking resource methods"
+  concurrency: "Vert.x event loops hand requests to the Quarkus worker pool"
+  db_access: "Hibernate ORM with Panache entity, Flyway migration at start"
+  pool: "20 (Agroal quarkus.datasource.jdbc.max-size)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: built_in
+    note: "the Hibernate Validator extension is not a dependency; nullable = false is only a database constraint"
+    source: "https://quarkus.io/guides/validation"
+  serialization:
+    status: used
+    note: "Jackson through Quarkus REST (quarkus-rest-jackson)"
+    source: "https://quarkus.io/guides/rest-json"
+  orm:
+    status: used
+    note: "Hibernate ORM with a Panache entity; create runs in a @Transactional transaction"
+    source: "https://quarkus.io/guides/hibernate-orm-panache"
+  migrations:
+    status: used
+    note: "Flyway applies V1__create_notes.sql at start (migrate-at-start)"
+    source: "https://quarkus.io/guides/flyway"
+  dependency_injection:
+    status: used
+    note: "the resource is an ArC (CDI) bean, and @Transactional on create runs as a CDI interceptor"
+    source: "https://quarkus.io/guides/cdi-reference"
+  authentication:
+    status: built_in
+    note: "Quarkus Security extensions; none is a dependency"
+    source: "https://quarkus.io/guides/security-overview"
+  permissions:
+    status: built_in
+    note: "@RolesAllowed and HTTP permission rules; not used"
+    source: "https://quarkus.io/guides/security-authorize-web-endpoints-reference"
+  sessions:
+    status: built_in
+    note: "servlet sessions come with the quarkus-undertow extension; Quarkus REST itself keeps no session"
+    source: "https://quarkus.io/guides/http-reference#servlet-config"
+  admin_ui:
+    status: none
+    note: "the Dev UI runs in dev mode only and is not a data admin"
+  api_docs:
+    status: built_in
+    note: "the SmallRye OpenAPI extension with Swagger UI"
+    source: "https://quarkus.io/guides/openapi-swaggerui"
+  generated_client:
+    status: none
+    note: "the REST Client is an interface you write yourself"
+  background_jobs:
+    status: built_in
+    note: "the Scheduler extension (@Scheduled)"
+    source: "https://quarkus.io/guides/scheduler"
+  caching:
+    status: built_in
+    note: "the Cache extension (@CacheResult)"
+    source: "https://quarkus.io/guides/cache"
+  realtime:
+    status: built_in
+    note: "the WebSockets Next extension"
+    source: "https://quarkus.io/guides/websockets-next-reference"

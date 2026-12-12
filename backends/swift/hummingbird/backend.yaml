@@ -1,0 +1,65 @@
+name: swift hummingbird
+language: swift
+framework: hummingbird
+kind: web_server
+version: "2.29.0"
+runtime: swift 6.4.3
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Hummingbird 2 HTTP/1.1 server on SwiftNIO (swift build -c release, static stdlib)"
+  concurrency: "NIO event loop group of 2 threads (from BENCH_CPUS), Swift async handlers"
+  db_access: "PostgresNIO 1.33 PostgresClient, hand-written SQL"
+  pool: "20 (PostgresClient maximumConnections)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "no middleware added"
+  validation: none
+  serialization:
+    status: used
+    note: "request.decode and ResponseEncodable, over Foundation's JSON coder"
+    source: "https://docs.hummingbird.codes/2.0/documentation/hummingbird"
+  orm:
+    status: built_in
+    note: "Fluent through hummingbird-fluent; the app uses hand-written SQL through PostgresNIO"
+    source: "https://docs.hummingbird.codes/2.0/documentation/hummingbirdfluent"
+  migrations:
+    status: built_in
+    note: "PostgresMigrations; the app runs CREATE TABLE IF NOT EXISTS at start"
+    source: "https://docs.hummingbird.codes/2.0/documentation/hummingbird/migrationsguide"
+  dependency_injection: none
+  authentication:
+    status: built_in
+    note: "HummingbirdAuth (basic, bearer, session authenticators)"
+    source: "https://docs.hummingbird.codes/2.0/documentation/hummingbirdauth"
+  permissions: none
+  sessions:
+    status: built_in
+    note: "SessionMiddleware in HummingbirdAuth"
+    source: "https://docs.hummingbird.codes/2.0/documentation/hummingbird/sessions"
+  admin_ui: none
+  api_docs:
+    status: none
+    note: "OpenAPI support is spec-first: you write the document"
+  generated_client:
+    status: built_in
+    note: "swift-openapi-hummingbird with Apple's swift-openapi-generator builds a Swift client from your OpenAPI file"
+    source: "https://hummingbird.codes/ecosystem"
+  background_jobs:
+    status: built_in
+    note: "swift-jobs"
+    source: "https://docs.hummingbird.codes/2.0/documentation/jobs"
+  caching:
+    status: built_in
+    note: "PersistDriver key/value store with expiry (in memory or Valkey)"
+    source: "https://docs.hummingbird.codes/2.0/documentation/hummingbird/persistentdata"
+  realtime:
+    status: built_in
+    note: "HummingbirdWebSocket"
+    source: "https://docs.hummingbird.codes/2.0/documentation/hummingbirdwebsocket"

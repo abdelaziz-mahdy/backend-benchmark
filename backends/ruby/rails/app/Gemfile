@@ -1,0 +1,11 @@
+source "https://rubygems.org"
+
+ruby "4.0.10"
+
+# The parts of Rails an API-only app with ActiveRecord loads
+# (`rails new --api` minus mailers, jobs, cable, storage and assets).
+gem "railties", "8.1.4.1"
+gem "actionpack", "8.1.4.1"
+gem "activerecord", "8.1.4.1"
+gem "pg", "1.7.1"
+gem "puma", "8.2.0"

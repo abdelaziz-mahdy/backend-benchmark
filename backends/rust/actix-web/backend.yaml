@@ -13,3 +13,41 @@ implementation:
   concurrency: "one actix worker thread per core (2), tokio runtime"
   db_access: "tokio-postgres, hand-written SQL"
   pool: "20 (deadpool-postgres)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: none
+    note: "serde only checks the JSON shape; no field rules"
+  serialization:
+    status: used
+    note: "web::Json and web::Query extractors and HttpResponse::json, over serde"
+    source: "https://actix.rs/docs/extractors"
+  orm:
+    status: none
+    note: "hand-written SQL through tokio-postgres"
+  migrations:
+    status: none
+    note: "CREATE TABLE IF NOT EXISTS on each /health call"
+  dependency_injection:
+    status: none
+    note: "the pool is shared app state (web::Data), not a DI container"
+  authentication:
+    status: none
+    note: "only in the separate actix-extras crates (actix-web-httpauth, actix-identity)"
+  permissions: none
+  sessions:
+    status: built_in
+    note: "actix-session middleware"
+    source: "https://actix.rs/docs/middleware"
+  admin_ui: none
+  api_docs: none
+  generated_client: none
+  background_jobs: none
+  caching: none
+  realtime:
+    status: built_in
+    note: "WebSockets through the actix-ws crate"
+    source: "https://actix.rs/docs/websockets"

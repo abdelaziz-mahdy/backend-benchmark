@@ -36,6 +36,26 @@ benchmark-app/      # Flutter web dashboard
    # api_style: rest         # or serverpod_rpc, foam_rpc (see bench/README.md)
    # health_path: /health
    # notes: one line shown in the dashboard
+   # What the framework gives you; shown next to its numbers. Every name
+   # below must be present. used: built in and on the measured request
+   # path; built_in: available but not used here; none: needs your own code
+   # or another library. A mapping adds a note and a docs link.
+   features:
+     routing: used
+     validation: none
+     serialization: none
+     orm: { status: none, note: "hand-written SQL through database/sql" }
+     migrations: none
+     dependency_injection: none
+     authentication: none
+     permissions: none
+     sessions: none
+     admin_ui: none
+     api_docs: none
+     generated_client: none
+     background_jobs: none
+     caching: none
+     realtime: none
    # How the app is run; shown on the dashboard so readers can judge fairness.
    implementation:
      server: net/http with gorilla/mux          # what answers HTTP, in which mode
@@ -43,6 +63,14 @@ benchmark-app/      # Flutter web dashboard
      db_access: database/sql with lib/pq         # driver / ORM
      pool: "20 (SetMaxOpenConns)"                # DB connections
    ```
+
+   `features` says what the framework does for you, so a framework that
+   checks permissions on every request is not read like a bare router. Mark
+   a feature `used` only when it runs on the benchmark's request path.
+   `serialization` means the framework maps JSON to and from your types
+   (binding, schemas, Codable, serde, Pydantic); a thin helper over the
+   language's JSON library is `none`. `bench/tests` fails when a name is
+   missing.
 
    `implementation` is four short sentences; keep them accurate when you change
    the app (the report shows the block recorded with each run, and falls back to
@@ -81,7 +109,7 @@ ids must start at 1 on a fresh database.
 
 ```bash
 bench/run.sh --smoke     # every backend builds and answers correctly
-bench/run.sh             # full run (several hours)
+bench/run.sh             # quick run, about 8 min per variant (--mode deep: hours)
 ```
 
 See [bench/README.md](bench/README.md) for options and what a run measures.

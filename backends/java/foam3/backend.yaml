@@ -24,3 +24,65 @@ implementation:
   concurrency: "Jetty thread pool (FOAM defaults), ZGC, heap 75% of container"
   db_access: "embedded: in-memory MDAO + journal file; postgres: FOAM PostgresDAO (JDBC)"
   pool: "20 (commons-dbcp2, postgres variant only)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "NanoRouter finds the service by name (/service/noteService) and records a timing (PM) for every call"
+  validation:
+    status: built_in
+    note: "EasyDAO's validated flag adds a ValidatingDAO; it is off for noteDAO"
+    source: "https://foam-foundation.github.io/foam3/fbe/validation.html"
+  serialization:
+    status: used
+    note: "FOAM's JSON parser and outputter read and write the RPC envelope and the Note model"
+    source: "https://foam-foundation.github.io/foam3/guides/NanoServices.html"
+  orm:
+    status: used
+    note: "noteDAO, an EasyDAO over an in-memory MDAO with a journal file (embedded) or a PostgresDAO (postgres)"
+    source: "https://foam-foundation.github.io/foam3/guides/EasyDao.html"
+  migrations:
+    status: none
+    note: "the PostgresDAO creates the note table from the model when it is missing; there are no versioned migrations"
+  dependency_injection:
+    status: used
+    note: "the service gets noteDAO from FOAM's context, which the CSpecs build at start"
+    source: "https://foam-foundation.github.io/foam3/guides/Context.html"
+  authentication:
+    status: built_in
+    note: "the service is set to authenticate: false, so no login is checked"
+    source: "https://foam-foundation.github.io/foam3/guides/Auth.html"
+  permissions:
+    status: built_in
+    note: "the service permission check and noteDAO's authorizer are both off (authenticate: false, authorize: false)"
+    source: "https://foam-foundation.github.io/foam3/guides/Permissions.html"
+  sessions:
+    status: used
+    note: "every call looks up and touches FOAM's shared anonymous session and builds its context, though the service needs no login"
+    source: "https://foam-foundation.github.io/foam3/guides/CORE.html#serve"
+  admin_ui:
+    status: built_in
+    note: "FOAM's web app with DAO browsers; this server serves no static files, so it is off"
+    source: "https://foam-foundation.github.io/foam3/guides/ApplicationController.html"
+  api_docs:
+    status: built_in
+    note: "DIG, a data gateway with a query-building page and a help command; not an OpenAPI spec"
+    source: "https://github.com/foam-foundation/foam3/blob/91f2eae0ae6c495524dc5c022df6191f2d559cd9/src/foam/core/dig/README.md"
+  generated_client:
+    status: built_in
+    note: "client stubs are generated from the service interface; k6 posts the RPC JSON directly"
+    source: "https://foam-foundation.github.io/foam3/guides/NanoServices.html"
+  background_jobs:
+    status: built_in
+    note: "cron jobs (foam.core.cron)"
+    source: "https://github.com/foam-foundation/foam3/blob/91f2eae0ae6c495524dc5c022df6191f2d559cd9/src/foam/core/cron/Cron.md"
+  caching:
+    status: built_in
+    note: "caching DAO decorators such as QueryCachingDAO; noteDAO has none, and the embedded variant keeps every note in memory anyway"
+    source: "https://foam-foundation.github.io/foam3/guides/EasyDao.html"
+  realtime:
+    status: built_in
+    note: "WebSocket boxes and DAO listeners; the server's WebSockets are turned off here (enableWebsockets: false)"
+    source: "https://foam-foundation.github.io/foam3/guides/NanoServices.html"

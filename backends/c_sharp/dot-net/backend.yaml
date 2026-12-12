@@ -13,3 +13,61 @@ implementation:
   concurrency: ".NET thread pool with async handlers on both cores"
   db_access: "EF Core 10 with Npgsql; reads use AsNoTracking"
   pool: "20 (Npgsql Maximum Pool Size), pooled DbContext"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: built_in
+    note: "minimal API validation (AddValidation, new in .NET 10) is not turned on; the app does not check fields"
+    source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-10.0#validation-support-in-minimal-apis"
+  serialization:
+    status: used
+    note: "System.Text.Json through minimal API body binding and results"
+    source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses?view=aspnetcore-10.0"
+  orm:
+    status: used
+    note: "EF Core with a pooled DbContext; reads use AsNoTracking"
+    source: "https://learn.microsoft.com/en-us/ef/core/"
+  migrations:
+    status: used
+    note: "EF Core migrations, applied by the /health check before the run"
+    source: "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying"
+  dependency_injection:
+    status: used
+    note: "each handler gets a NoteContext from the built-in container, scoped to the request"
+    source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0"
+  authentication:
+    status: built_in
+    note: "authentication middleware is not added"
+    source: "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/?view=aspnetcore-10.0"
+  permissions:
+    status: built_in
+    note: "authorization middleware and policies are not added"
+    source: "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/introduction?view=aspnetcore-10.0"
+  sessions:
+    status: built_in
+    note: "session middleware is not added"
+    source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/app-state?view=aspnetcore-10.0"
+  admin_ui: none
+  api_docs:
+    status: built_in
+    note: "OpenAPI documents from Microsoft.AspNetCore.OpenApi; not added"
+    source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/overview?view=aspnetcore-10.0"
+  generated_client:
+    status: built_in
+    note: "Microsoft's dotnet-openapi tool generates a typed client from an OpenAPI document, through NSwag"
+    source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/openapi-tools?view=aspnetcore-10.0"
+  background_jobs:
+    status: built_in
+    note: "hosted services (BackgroundService)"
+    source: "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/host/hosted-services?view=aspnetcore-10.0"
+  caching:
+    status: built_in
+    note: "in-memory, distributed, hybrid and output caching"
+    source: "https://learn.microsoft.com/en-us/aspnet/core/performance/caching/overview?view=aspnetcore-10.0"
+  realtime:
+    status: built_in
+    note: "WebSockets and SignalR"
+    source: "https://learn.microsoft.com/en-us/aspnet/core/signalr/introduction?view=aspnetcore-10.0"

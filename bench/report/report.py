@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "bench"))
 
-from benchlib import slo  # noqa: E402
+from benchlib import manifest as bench_manifest, slo  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import contributions  # noqa: E402
@@ -138,7 +138,7 @@ def rep_bytes(rep_dir, steps):
 
 
 def scenario_summary(sdir, problems):
-    reps, rep_steps, rep_dirs = [], [], []
+    reps, rep_steps, rep_dirs, quicks = [], [], [], []
     for rep_dir in sorted(sdir.glob("rep-*")):
         meta_path = rep_dir / "meta.json"
         if not meta_path.exists():
@@ -155,10 +155,14 @@ def scenario_summary(sdir, problems):
             problems.add(str(rep_dir), "steps.csv is empty")
             continue
         rep = slo.summarize_rep(steps)
+        if meta.get("quick"):
+            # Quick runs measure peak in the closed-loop probe, not in a step.
+            rep["peak_rps"] = meta["quick"]["peak_rps"]
         rep["bytes_in"], rep["bytes_out"] = rep_bytes(rep_dir, steps)
         reps.append(rep)
         rep_steps.append(steps)
         rep_dirs.append(rep_dir)
+        quicks.append(meta.get("quick"))
     if not reps:
         return None
     out = slo.aggregate(reps)
@@ -168,6 +172,9 @@ def scenario_summary(sdir, problems):
     mid = slo.median_rep_index(reps)
     out["steps"] = [{k: s.get(k) for k in STEP_FIELDS} for s in rep_steps[mid]]
     out["timeseries"] = read_timeseries(rep_dirs[mid] / "timeseries.csv")
+    if quicks[mid]:
+        # Quick runs (v4-quick): capacity probe, sustained and burst phases.
+        out["quick"] = quicks[mid]
     return out
 
 
@@ -283,15 +290,20 @@ def describe_backend(backends_dir, key, item):
     path = backend_path_for(backends_dir, key, item)
     api_style = item.get("api_style")
     kind = item.get("kind")
-    manifest = current_manifest(backends_dir, path) if path and not (api_style and kind) else {}
+    features = item.get("features")
+    manifest = current_manifest(backends_dir, path) if path and not (api_style and kind and features) else {}
     api_style = api_style or manifest.get("api_style")
     # "web_server" or "framework"; runs before the field read it from the
     # current backend.yaml.
     kind = kind or manifest.get("kind")
+    # What the backend gives you (see benchlib/manifest.FEATURES); runs made
+    # before the field read it from the current backend.yaml.
+    features = features or bench_manifest.normalize_features(manifest.get("features")) or None
     return {
         "path": path,
         "api_style": api_style or "rest",
         "kind": kind,
+        "features": features,
         "implementation": impl,
         "implementation_from": source,
         "notes": notes_for(backends_dir, item, path),

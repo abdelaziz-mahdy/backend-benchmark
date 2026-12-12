@@ -1,0 +1,72 @@
+name: rust loco
+language: rust
+framework: loco
+kind: framework
+version: "1.4.0"
+runtime: rust 1.99
+variants:
+  - id: postgres
+    db: postgres
+notes: "Loco starter layout: SeaORM 2 entity, Loco migration run at boot (auto_migrate), Loco controllers and default middleware stack."
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Loco 1.4 `start` on axum 0.8 (release build, LTO, production environment)"
+  concurrency: "one process, tokio multi-thread runtime, one worker thread per core (2)"
+  db_access: "SeaORM 2.0 entities over sqlx-postgres, Loco migrations"
+  pool: "20 (database.max_connections)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "Loco's default middleware (catch_panic, etag, limit_payload, logger, request_id, powered_by) runs on every request"
+    source: "https://loco.rs/docs/reference/middleware/"
+  validation:
+    status: built_in
+    note: "JsonValidate extractor with the validator crate; the app uses plain Json"
+    source: "https://loco.rs/docs/how-to/validate-requests/"
+  serialization:
+    status: used
+    note: "format::json responses and Json extractor, over serde"
+    source: "https://loco.rs/docs/how-to/respond-formats/"
+  orm:
+    status: used
+    note: "SeaORM entities for every note query"
+    source: "https://loco.rs/docs/how-to/add-model/"
+  migrations:
+    status: used
+    note: "Loco migration runs at boot (auto_migrate)"
+    source: "https://loco.rs/docs/reference/configuration/"
+  dependency_injection:
+    status: built_in
+    note: "AppContext reaches handlers as axum State; its SharedStore type-keyed container is not used"
+    source: "https://loco.rs/docs/explanation/appcontext-and-di/"
+  authentication:
+    status: built_in
+    note: "JWT and API key auth"
+    source: "https://loco.rs/docs/how-to/jwt-auth/"
+  permissions: none
+  sessions:
+    status: built_in
+    note: "cookie session behind the auth_session feature"
+    source: "https://loco.rs/docs/reference/feature-flags/"
+  admin_ui: none
+  api_docs:
+    status: none
+    note: "not in Loco's docs; OpenAPI comes from a separate utoipa initializer"
+  generated_client:
+    status: built_in
+    note: "the scaffold generator writes ts-rs types and TanStack Query hooks for a React SPA"
+    source: "https://loco.rs/docs/how-to/build-a-spa/"
+  background_jobs:
+    status: built_in
+    note: "workers and queues; none are defined here"
+    source: "https://loco.rs/docs/how-to/add-worker/"
+  caching:
+    status: built_in
+    note: "ctx.cache is not used; the etag middleware only compares ETags a handler sets, and none do"
+    source: "https://loco.rs/docs/how-to/use-cache/"
+  realtime:
+    status: none
+    note: "Loco has no websocket layer of its own; use axum ws or socketioxide"

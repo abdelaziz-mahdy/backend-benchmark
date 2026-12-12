@@ -1,0 +1,54 @@
+name: roda
+language: ruby
+framework: roda
+kind: web_server
+version: "3.110.0"
+runtime: ruby 4.0.10 (YJIT)
+variants:
+  - id: postgres
+    db: postgres
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Puma 8.2 cluster mode (preload_app!), RACK_ENV=production, YJIT on"
+  concurrency: "2 worker processes (one per core) x 10 threads"
+  db_access: "pg gem 1.7, hand-written SQL, prepared statements per connection"
+  pool: "connection_pool of 10 per worker, 20 in total"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing:
+    status: used
+    note: "routing tree only; no plugins loaded"
+  validation:
+    status: built_in
+    note: "typecast_params plugin, not loaded"
+    source: "https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/TypecastParams.html"
+  serialization:
+    status: built_in
+    note: "json and json_parser plugins, not loaded; JSON stdlib by hand"
+    source: "https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/Json.html"
+  orm:
+    status: none
+    note: "hand-written SQL through the pg gem"
+  migrations:
+    status: none
+    note: "CREATE TABLE IF NOT EXISTS in migrate.rb before Puma starts"
+  dependency_injection: none
+  authentication:
+    status: none
+    note: "Rodauth is a separate gem by Roda's author, listed as an external plugin"
+  permissions: none
+  sessions:
+    status: built_in
+    note: "sessions plugin (encrypted cookie)"
+    source: "https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/Sessions.html"
+  admin_ui: none
+  api_docs: none
+  generated_client: none
+  background_jobs: none
+  caching:
+    status: built_in
+    note: "caching plugin: HTTP ETag and Last-Modified helpers, not a data cache"
+    source: "https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/Caching.html"
+  realtime: none

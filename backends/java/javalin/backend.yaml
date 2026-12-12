@@ -1,0 +1,58 @@
+name: javalin
+language: java
+framework: javalin
+kind: web_server
+version: "7.3.0"
+runtime: java 25
+variants:
+  - id: postgres
+    db: postgres
+notes: "same JDK (Temurin 25) and JVM flags as spring-boot; fat jar"
+# How this backend is run and talks to the database; shown on the dashboard.
+implementation:
+  server: "Javalin 7.3 on embedded Jetty 12.1 (blocking handlers)"
+  concurrency: "Jetty QueuedThreadPool (Javalin default, 250 threads)"
+  db_access: "plain JDBC, hand-written SQL (PostgreSQL JDBC 42.7)"
+  pool: "20 (HikariCP maximumPoolSize)"
+# What the framework gives you, so its numbers can be weighed fairly.
+# used: built in and on the measured request path; built_in: available but
+# not used here; none: needs your own code or another library.
+features:
+  routing: used
+  validation:
+    status: built_in
+    note: "Javalin's validator API (bodyValidator, queryParamAsClass); the app does not check fields"
+    source: "https://javalin.io/documentation#validation"
+  serialization:
+    status: used
+    note: "ctx.json and ctx.bodyAsClass through Javalin's JavalinJackson mapper; Jackson itself is added as a dependency"
+    source: "https://javalin.io/documentation#configuring-the-json-mapper"
+  orm:
+    status: none
+    note: "hand-written SQL through JDBC"
+  migrations:
+    status: none
+    note: "CREATE TABLE IF NOT EXISTS on start"
+  dependency_injection: none
+  authentication:
+    status: built_in
+    note: "the bundled basic auth plugin; anything else is your own before handler"
+    source: "https://javalin.io/documentation#bundledpluginsconfig"
+  permissions:
+    status: none
+    note: "routes can carry roles, but the check is your own beforeMatched handler"
+  sessions:
+    status: built_in
+    note: "Jetty sessions through ctx.sessionAttribute; no request creates one here"
+    source: "https://javalin.io/documentation#context"
+  admin_ui: none
+  api_docs:
+    status: none
+    note: "the OpenAPI plugin is third party; the bundled route overview only lists routes"
+  generated_client: none
+  background_jobs: none
+  caching: none
+  realtime:
+    status: built_in
+    note: "WebSockets and server-sent events"
+    source: "https://javalin.io/documentation#websockets"

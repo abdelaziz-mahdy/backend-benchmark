@@ -7,6 +7,54 @@ import yaml
 ALL_SCENARIOS = ["no_db", "db_read", "db_write", "db_mixed"]
 DB_SCENARIOS = {"db_read", "db_write", "db_mixed"}
 
+# What a backend gives you, so readers can weigh its numbers: a framework
+# that checks permissions on every request does more work than a bare
+# router. Every backend.yaml lists each of these under `features:`.
+FEATURES = [
+    "routing",
+    "validation",
+    "serialization",
+    "orm",
+    "migrations",
+    "dependency_injection",
+    "authentication",
+    "permissions",
+    "sessions",
+    "admin_ui",
+    "api_docs",
+    "generated_client",
+    "background_jobs",
+    "caching",
+    "realtime",
+]
+# used: built in and on the measured request path in this benchmark.
+# built_in: the framework has it; this benchmark does not use it.
+# none: needs your own code or a third-party library.
+FEATURE_STATUSES = ("used", "built_in", "none")
+
+
+def normalize_features(raw):
+    """backend.yaml `features:` to {name: {"status", "note", "source"}}.
+    An entry is a status string, or a mapping with status and optional
+    note and source (a docs URL)."""
+    out = {}
+    for name, entry in (raw or {}).items():
+        if isinstance(entry, str):
+            entry = {"status": entry}
+        out[name] = {k: entry.get(k) for k in ("status", "note", "source")}
+    return out
+
+
+def feature_problems(raw):
+    """What is wrong with a `features:` block: missing or unknown names,
+    unknown statuses. Empty when it is complete."""
+    feats = normalize_features(raw)
+    problems = [f"missing feature {f}" for f in FEATURES if f not in feats]
+    problems += [f"unknown feature {f}" for f in feats if f not in FEATURES]
+    problems += [f"{f}: status {v['status']!r} is not one of {', '.join(FEATURE_STATUSES)}"
+                 for f, v in feats.items() if v["status"] not in FEATURE_STATUSES]
+    return problems
+
 
 @dataclass
 class Variant:
