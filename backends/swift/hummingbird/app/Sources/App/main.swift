@@ -1,5 +1,7 @@
 import Foundation
 import Hummingbird
+import HummingbirdAuth
+import JWTKit
 import Logging
 import NIOCore
 import NIOPosix
@@ -44,7 +46,9 @@ var dbConfig = PostgresClient.Configuration(
 dbConfig.options.maximumConnections = 20
 let db = PostgresClient(configuration: dbConfig, eventLoopGroup: eventLoopGroup, backgroundLogger: logger)
 
-let router = Router()
+// The request context carries app_mix's authenticated user id (nil elsewhere).
+typealias AppContext = BasicAuthRequestContext<Int32>
+let router = Router(context: AppContext.self)
 
 router.get("/health") { _, _ -> HTTPResponse.Status in
     _ = try await db.query("SELECT 1 FROM notes LIMIT 1", logger: logger)
@@ -89,6 +93,129 @@ router.get("/notes/:id") { _, context -> Note in
         return Note(id: id, title: title, content: content)
     }
     throw HTTPError(.notFound)
+}
+
+// ---- app_mix: a logged-in user's feed, posts and new posts. The tables and
+// data come from the benchmark's own init script (app_user, post). The login
+// check is a HummingbirdAuth authenticator that verifies the HS256 bearer JWT
+// with JWTKit (signature and exp) on every request; only the app_mix route
+// group has it, so the notes routes never run it.
+
+struct UserClaims: JWTPayload {
+    var sub: SubjectClaim
+    var exp: ExpirationClaim
+
+    func verify(using algorithm: some JWTAlgorithm) async throws {
+        try self.exp.verifyNotExpired()
+    }
+}
+
+struct JWTAuthenticator: AuthenticatorMiddleware {
+    typealias Context = AppContext
+    let keys: JWTKeyCollection
+
+    func authenticate(request: Request, context: Context) async throws -> Int32? {
+        guard let token = request.headers.bearer?.token, !token.isEmpty,
+              let claims = try? await keys.verify(token, as: UserClaims.self),
+              let userID = Int32(claims.sub.value)
+        else { throw HTTPError(.unauthorized, headers: [.wwwAuthenticate: "Bearer"]) }
+        return userID
+    }
+}
+
+struct AppUser: ResponseEncodable {
+    let id: Int32
+    let name: String
+    let bio: String
+}
+
+struct FeedPost: ResponseEncodable {
+    let id: Int
+    let title: String
+    let body: String
+    let created_at: String
+}
+
+struct Feed: ResponseEncodable {
+    let user: AppUser
+    let posts: [FeedPost]
+    let count: Int
+}
+
+struct Post: ResponseEncodable {
+    let id: Int
+    let user_id: Int32
+    let title: String
+    let body: String
+    let created_at: String
+}
+
+struct NewPost: Decodable {
+    let title: String
+    let body: String
+}
+
+/// created_at as ISO 8601 in UTC.
+func isoTime(_ date: Date) -> String { date.formatted(.iso8601) }
+
+let jwtKeys = JWTKeyCollection()
+await jwtKeys.add(hmac: HMACKey(from: env("JWT_SECRET", "")), digestAlgorithm: .sha256)
+
+let appMix = router.group().add(middleware: JWTAuthenticator(keys: jwtKeys))
+
+appMix.get("/feed/") { request, context -> Feed in
+    let userID = try context.requireIdentity()
+    var limit = 20
+    if let raw = request.uri.queryParameters["limit"] {
+        guard let n = Int(raw), (1...50).contains(n) else {
+            throw HTTPError(.badRequest, message: "limit must be an integer from 1 to 50")
+        }
+        limit = n
+    }
+    var user: AppUser?
+    let users = try await db.query("SELECT id, name, bio FROM app_user WHERE id = \(userID)", logger: logger)
+    for try await (id, name, bio) in users.decode((Int32, String, String).self) {
+        user = AppUser(id: id, name: name, bio: bio)
+    }
+    guard let user else { throw HTTPError(.notFound, message: "user not found") }
+    let rows = try await db.query(
+        "SELECT id, title, body, created_at FROM post WHERE user_id = \(user.id) ORDER BY created_at DESC, id DESC LIMIT \(limit)",
+        logger: logger
+    )
+    var posts: [FeedPost] = []
+    posts.reserveCapacity(limit)
+    for try await (id, title, body, createdAt) in rows.decode((Int, String, String, Date).self) {
+        posts.append(FeedPost(id: id, title: title, body: body, created_at: isoTime(createdAt)))
+    }
+    return Feed(user: user, posts: posts, count: posts.count)
+}
+
+appMix.get("/posts/:id") { _, context -> Post in
+    _ = try context.requireIdentity()
+    guard let id = context.parameters.get("id", as: Int.self) else { throw HTTPError(.notFound) }
+    let rows = try await db.query(
+        "SELECT id, user_id, title, body, created_at FROM post WHERE id = \(id)", logger: logger)
+    for try await (id, userID, title, body, createdAt) in rows.decode((Int, Int32, String, String, Date).self) {
+        return Post(id: id, user_id: userID, title: title, body: body, created_at: isoTime(createdAt))
+    }
+    throw HTTPError(.notFound)
+}
+
+appMix.post("/posts/") { request, context -> EditedResponse<Post> in
+    let userID = try context.requireIdentity()
+    let input = try await request.decode(as: NewPost.self, context: context)
+    guard (1...200).contains(input.title.count), (1...5000).contains(input.body.count) else {
+        throw HTTPError(.unprocessableContent, message: "title (1-200 characters) and body (1-5000) are required")
+    }
+    let rows = try await db.query(
+        "INSERT INTO post (user_id, title, body) VALUES (\(userID), \(input.title), \(input.body)) RETURNING id, created_at",
+        logger: logger
+    )
+    for try await (id, createdAt) in rows.decode((Int, Date).self) {
+        let post = Post(id: id, user_id: userID, title: input.title, body: input.body, created_at: isoTime(createdAt))
+        return EditedResponse(status: .created, response: post)
+    }
+    throw HTTPError(.internalServerError)
 }
 
 var app = Application(
