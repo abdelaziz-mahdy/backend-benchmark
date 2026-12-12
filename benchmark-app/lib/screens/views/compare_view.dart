@@ -339,9 +339,10 @@ class _Picked extends StatelessWidget {
                       children: [
                         LangBadge.of(b.key, b.language),
                         const SizedBox(width: 8),
-                        Text(
-                          b.name,
+                        NameTags(
+                          backend: b,
                           style: t.body.copyWith(fontSize: 15.5, height: 1.2),
+                          oneLine: true,
                         ),
                         const SizedBox(width: 6),
                         Icon(Icons.close, size: 18, color: p.text),
@@ -369,7 +370,13 @@ class _Picked extends StatelessWidget {
                         children: [
                           LangBadge.of(b.key, b.language),
                           const SizedBox(width: 10),
-                          Flexible(child: Text(b.name, style: t.body)),
+                          Flexible(
+                            child: NameTags(
+                              backend: b,
+                              style: t.body,
+                              oneLine: true,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -668,9 +675,11 @@ class _ChartsState extends State<_Charts> {
                     children: [
                       LangBadge.of(b.key, b.language),
                       const SizedBox(width: 8),
-                      Text(
-                        b.name,
-                        style: t.body.copyWith(fontWeight: FontWeight.w700),
+                      Flexible(
+                        child: NameTags(
+                          backend: b,
+                          style: t.body.copyWith(fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ],
                   ),

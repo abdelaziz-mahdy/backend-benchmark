@@ -58,10 +58,7 @@ class OneFrameworkView extends StatelessWidget {
           for (final (lang, group) in byLanguage(run.backends)) ...[
             Padding(
               padding: const EdgeInsets.only(top: 10, bottom: 6),
-              child: Text(
-                languageLabel(lang),
-                style: t.small.copyWith(fontWeight: FontWeight.w700),
-              ),
+              child: LanguageHeading(lang),
             ),
             Wrap(
               spacing: 8,
@@ -201,6 +198,11 @@ class FrameworkPicker extends StatelessWidget {
                   DropdownMenuEntry(
                     value: b.key,
                     label: b.name,
+                    labelWidget: NameTags(
+                      backend: b,
+                      style: t.body,
+                      oneLine: true,
+                    ),
                     leadingIcon: Padding(
                       padding: const EdgeInsets.only(left: 22),
                       child: LangBadge.of(b.key, b.language, size: 20),
@@ -257,7 +259,9 @@ class _Profile extends StatelessWidget {
               children: [
                 LangBadge.of(b.key, b.language, size: 36),
                 const SizedBox(width: 12),
-                Flexible(child: Text(b.name, style: t.h1)),
+                Flexible(
+                  child: NameTags(backend: b, style: t.h1),
+                ),
               ],
             ),
           ),

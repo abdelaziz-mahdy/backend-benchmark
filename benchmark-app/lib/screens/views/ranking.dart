@@ -467,6 +467,11 @@ class LanguagePicker extends StatelessWidget {
         for (final (l, n) in langs) (l, '${languageLabel(l)} ($n)'),
       ],
       onChanged: state.setShownLanguage,
+      leading: (l) => l == null
+          ? Icon(Icons.language, size: 22, color: context.palette.muted)
+          : LanguageLogo.has(l)
+          ? LanguageLogo(language: l)
+          : null,
     );
   }
 }
@@ -768,42 +773,124 @@ class _SortHead extends StatelessWidget {
   }
 }
 
-/// "Does more: ORM, validation": features beyond routing and JSON that
-/// run on every request, with what that means behind an (i).
-class DoesMore extends StatelessWidget {
+/// Features beyond routing and JSON that run on every request, as small
+/// outlined chips: [Validation] [ORM]. What that means is behind a hover.
+class FeatureChips extends StatelessWidget {
   final BackendResult backend;
 
-  const DoesMore({super.key, required this.backend});
+  const FeatureChips({super.key, required this.backend});
 
   @override
   Widget build(BuildContext context) {
-    final extra = backend.doesMore;
+    final extra = backend.requestExtras;
     if (extra.isEmpty) return const SizedBox.shrink();
     final p = context.palette;
     final t = Txt(p);
-    final words = extra.map(featureWord).join(', ');
     return Tooltip(
       message:
           'Every request here also runs ${joinAnd([for (final k in extra) featureWord(k)])}, '
           'on top of routing and JSON. That is real work a plainer web '
           'server skips.',
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: 'Does more: ',
-              style: t.small.copyWith(fontSize: 13.5),
-            ),
-            TextSpan(
-              text: words,
-              style: t.small.copyWith(
-                fontSize: 13.5,
-                color: p.accent,
-                fontWeight: FontWeight.w700,
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        children: [
+          for (final k in extra)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: p.dot),
+              ),
+              child: Text(
+                featureName(k),
+                style: t.small.copyWith(fontSize: 12.5, height: 1.35),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A framework's name with what sets it apart beside it: its database
+/// ("Embedded", with a database icon) and its variant ("gzip"), as small
+/// filled labels, never inside the name.
+class NameTags extends StatelessWidget {
+  final BackendResult backend;
+  final TextStyle style;
+
+  /// Plain text inside a single-line field (pickers): no wrapping.
+  final bool oneLine;
+
+  const NameTags({
+    super.key,
+    required this.backend,
+    required this.style,
+    this.oneLine = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final name = Text(
+      backend.baseName,
+      style: style,
+      maxLines: oneLine ? 1 : null,
+      overflow: oneLine ? TextOverflow.ellipsis : null,
+    );
+    if (backend.tags.isEmpty) return name;
+    final tags = [for (final tag in backend.tags) _Tag(backend, tag)];
+    if (oneLine) {
+      return Row(
+        children: [
+          Flexible(child: name),
+          for (final tag in tags) ...[const SizedBox(width: 6), tag],
+        ],
+      );
+    }
+    return Wrap(
+      spacing: 6,
+      runSpacing: 3,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [name, ...tags],
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  final BackendResult backend;
+  final String tag;
+
+  const _Tag(this.backend, this.tag);
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final t = Txt(p);
+    final db = tag == backend.database?.label;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: p.line,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (db) ...[
+            Icon(Icons.storage_outlined, size: 13, color: p.text),
+            const SizedBox(width: 3),
           ],
-        ),
+          Text(
+            tag,
+            style: t.small.copyWith(
+              fontSize: 12.5,
+              height: 1.35,
+              color: p.text,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -838,8 +925,8 @@ String _measureText(Measure m, RankRow r) {
 String _rowLabel(int rank, RankRow r, RunSummary run, List<Measure> ms) => [
   '$rank. ${r.backend.name}, ${aboutLine(r.backend)}',
   for (final m in ms) '${rankLabel(m, run)} ${_measureText(m, r)}',
-  if (r.backend.doesMore.isNotEmpty)
-    'does more: ${r.backend.doesMore.map(featureWord).join(', ')}',
+  if (r.backend.requestExtras.isNotEmpty)
+    'on every request: ${r.backend.requestExtras.map(featureWord).join(', ')}',
 ].join(', ');
 
 class _WideRow extends StatelessWidget {
@@ -895,14 +982,14 @@ class _WideRow extends StatelessWidget {
                           style: t.small.copyWith(fontSize: 14),
                         ),
                       ),
-                      LangBadge.of(b.key, b.language),
+                      LangBadge.of(b.key, b.language, size: 26),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              b.name,
+                            NameTags(
+                              backend: b,
                               style: t.body.copyWith(
                                 fontWeight: FontWeight.w500,
                                 height: 1.25,
@@ -911,17 +998,17 @@ class _WideRow extends StatelessWidget {
                                     : null,
                               ),
                             ),
-                            if (!inCompare)
-                              Wrap(
-                                spacing: 8,
-                                children: [
-                                  Text(
-                                    aboutLine(b),
-                                    style: t.small.copyWith(fontSize: 13.5),
-                                  ),
-                                  DoesMore(backend: b),
-                                ],
+                            if (!inCompare) ...[
+                              Text(
+                                aboutLine(b),
+                                style: t.small.copyWith(fontSize: 13.5),
                               ),
+                              if (b.requestExtras.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: FeatureChips(backend: b),
+                                ),
+                            ],
                           ],
                         ),
                       ),
@@ -1084,11 +1171,11 @@ class _PhoneRow extends StatelessWidget {
                               style: t.small.copyWith(fontSize: 13.5),
                             ),
                           ),
-                          LangBadge.of(b.key, b.language),
+                          LangBadge.of(b.key, b.language, size: 26),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(
-                              b.name,
+                            child: NameTags(
+                              backend: b,
                               style: t.body.copyWith(
                                 fontWeight: FontWeight.w500,
                                 height: 1.25,
@@ -1127,10 +1214,14 @@ class _PhoneRow extends StatelessWidget {
                                   color: p.danger,
                                 ),
                               ),
-                            if (!inCompare) DoesMore(backend: b),
                           ],
                         ),
                       ),
+                      if (!inCompare && b.requestExtras.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 26, top: 5),
+                          child: FeatureChips(backend: b),
+                        ),
                     ],
                   ),
                 ),

@@ -128,6 +128,10 @@ void main() {
         );
         Future<void> shot(String name) async {
           if (_only.isNotEmpty && !name.contains(_only)) return;
+          // Logos load from the asset bundle, outside fake time.
+          await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 150)),
+          );
           await t.pump(const Duration(milliseconds: 600));
           await t.pump(const Duration(milliseconds: 600));
           await t.pump(const Duration(milliseconds: 600));
@@ -137,8 +141,28 @@ void main() {
           );
         }
 
+        // The language menu open: every language with its logo.
+        Future<void> languageMenu(String name) async {
+          if (_only.isNotEmpty && !name.contains(_only)) return;
+          if (find.text('All languages').evaluate().isEmpty) {
+            await t.tap(find.text('Filters'));
+            await t.pump();
+          }
+          await t.tap(find.text('All languages').first);
+          await t.pump();
+          await shot(name);
+          await t.tapAt(const Offset(5, 5));
+          await t.pump(const Duration(milliseconds: 400));
+          if (find.text('Filters').evaluate().isNotEmpty &&
+              find.text('Language').evaluate().isNotEmpty) {
+            await t.tap(find.text('Filters'));
+            await t.pump();
+          }
+        }
+
         if (dark) {
           await shot('01-home-dark');
+          await languageMenu('12-language-menu-dark');
           state.selectFramework('rust-axum');
           await t.pump();
           await shot('03-framework-dark');
@@ -146,6 +170,7 @@ void main() {
         }
 
         await shot('01-home');
+        await languageMenu('12-language-menu');
 
         // Filtered: one language, two picked for Compare (the tray).
         state.setShownLanguage('python');

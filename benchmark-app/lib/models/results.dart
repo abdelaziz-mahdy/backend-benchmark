@@ -482,9 +482,40 @@ enum BackendKind {
       values.where((k) => k.id == s).firstOrNull;
 }
 
+/// Where a backend keeps its notes: PostgreSQL, or a store inside the
+/// app itself (FOAM3's embedded variants). A field of its own, so the
+/// database is a label beside the name and could later be a filter.
+enum Database {
+  postgres('Postgres'),
+  embedded('Embedded');
+
+  final String label;
+
+  const Database(this.label);
+
+  /// From the results' `db` ("postgres", "none"); null when unknown.
+  static Database? parse(String? db) => switch (db) {
+    'postgres' => postgres,
+    'none' => embedded,
+    _ => null,
+  };
+}
+
 class BackendResult {
   final String key;
-  final String name;
+
+  /// The project's own name ("FOAM3", "axum"), without variant or
+  /// database; see [name] for the one to show as plain text.
+  final String baseName;
+
+  /// The variant's own label, shown beside the name ("gzip",
+  /// "relic native"); null for most backends.
+  final String? label;
+
+  /// What sets it apart from others of the same name, in order: its
+  /// database (when it is not Postgres, or when a same-named backend in
+  /// the run uses another one), then [label]. Set by [RunSummary].
+  final List<String> tags;
   final String language;
   final String? framework;
   final String? version;
@@ -522,7 +553,9 @@ class BackendResult {
 
   const BackendResult({
     required this.key,
-    required this.name,
+    required String name,
+    this.label,
+    this.tags = const [],
     required this.language,
     required this.framework,
     required this.version,
@@ -541,33 +574,52 @@ class BackendResult {
     this.overall,
     this.formerName,
     this.features = const {},
-  });
+  }) : baseName = name;
+
+  /// The name as plain text, with its [tags]: "FOAM3 · Embedded · gzip".
+  /// Places with room show [baseName] and the tags as labels instead.
+  String get name => tags.isEmpty ? baseName : [baseName, ...tags].join(' · ');
+
+  /// Its database, when the results say.
+  Database? get database => Database.parse(db);
 
   /// The same backend shown under [newName]; numbers are untouched.
-  BackendResult renamed(String newName) => newName == name
-      ? this
-      : BackendResult(
-          key: key,
-          name: newName,
-          language: language,
-          framework: framework,
-          version: version,
-          runtime: runtime,
-          variant: variant,
-          db: db,
-          pgbouncer: pgbouncer,
-          notes: notes,
-          status: status,
-          path: path,
-          apiStyle: apiStyle,
-          kind: kind,
-          implementation: implementation,
-          implementationFrom: implementationFrom,
-          scenarios: scenarios,
-          overall: overall,
-          formerName: name,
-          features: features,
-        );
+  BackendResult renamed(String newName) =>
+      newName == baseName ? this : _copy(name: newName, formerName: baseName);
+
+  /// The same backend with [next] as its tags.
+  BackendResult withTags(List<String> next) =>
+      _sameList(next, tags) ? this : _copy(tags: next);
+
+  static bool _sameList(List<String> a, List<String> b) =>
+      a.length == b.length &&
+      [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((x) => x);
+
+  BackendResult _copy({String? name, String? formerName, List<String>? tags}) =>
+      BackendResult(
+        key: key,
+        name: name ?? baseName,
+        label: label,
+        tags: tags ?? this.tags,
+        language: language,
+        framework: framework,
+        version: version,
+        runtime: runtime,
+        variant: variant,
+        db: db,
+        pgbouncer: pgbouncer,
+        notes: notes,
+        status: status,
+        path: path,
+        apiStyle: apiStyle,
+        kind: kind,
+        implementation: implementation,
+        implementationFrom: implementationFrom,
+        scenarios: scenarios,
+        overall: overall,
+        formerName: formerName ?? this.formerName,
+        features: features,
+      );
 
   /// [withFeatures] is false for old-method runs: the feature list comes
   /// from today's manifests and says nothing about the apps tested then.
@@ -587,6 +639,7 @@ class BackendResult {
     return BackendResult(
       key: j['key'] as String,
       name: j['name'] as String? ?? j['key'] as String,
+      label: j['label'] as String?,
       language: j['language'] as String? ?? 'other',
       framework: j['framework'] as String?,
       version: j['version'] as String?,
@@ -609,8 +662,8 @@ class BackendResult {
 
   /// Features beyond routing and JSON that run on every measured request
   /// (an ORM, validation, sessions...), in [kFeatureOrder]: what makes its
-  /// requests do more than a plain web server's.
-  List<String> get doesMore => [
+  /// requests do more than a plain web server's. Shown as chips.
+  List<String> get requestExtras => [
     for (final k in kRequestPathExtras)
       if (features[k]?.status == FeatureStatus.used) k,
   ];
@@ -744,11 +797,11 @@ class RunSummary {
       contributor: j['contributor'] as String?,
       params: (j['params'] as Map<String, dynamic>?) ?? const {},
       docker: (j['docker'] as Map<String, dynamic>?) ?? const {},
-      backends: [
+      backends: tagged([
         ...?(j['backends'] as List?)?.whereType<Map<String, dynamic>>().map(
           (b) => BackendResult.fromJson(b, withFeatures: methodology != 'v1'),
         ),
-      ],
+      ]),
     );
   }
 
@@ -762,6 +815,25 @@ class RunSummary {
   }
 
   /// This run with its backends replaced (e.g. renamed for display).
+  /// [backends] with their tags set: the database when it is not
+  /// Postgres or when another of the same name uses a different one (FOAM3
+  /// on Postgres beside FOAM3 embedded), then the variant label.
+  static List<BackendResult> tagged(List<BackendResult> backends) => [
+    for (final b in backends)
+      b.withTags([
+        if (b.database case final db?)
+          if (db != Database.postgres ||
+              backends.any(
+                (o) =>
+                    o.key != b.key &&
+                    o.baseName == b.baseName &&
+                    o.database != db,
+              ))
+            db.label,
+        ?b.label,
+      ]),
+  ];
+
   RunSummary withBackends(List<BackendResult> next) => RunSummary(
     id: id,
     kind: kind,
@@ -773,7 +845,7 @@ class RunSummary {
     contributor: contributor,
     params: params,
     docker: docker,
-    backends: next,
+    backends: tagged(next),
   );
 
   BackendResult? backend(String key) {
