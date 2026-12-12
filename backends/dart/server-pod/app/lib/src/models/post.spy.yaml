@@ -1,0 +1,11 @@
+# app_mix: a post, in the post table that the benchmark's init script creates
+# and seeds (bench/sql/app_schema.sql), so Serverpod does not migrate it
+# (managedMigration: false). The column names follow that table.
+class: Post
+table: post
+managedMigration: false
+fields:
+  userId: int, column=user_id
+  title: String
+  body: String
+  createdAt: DateTime, column=created_at, default=now

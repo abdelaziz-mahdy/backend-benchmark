@@ -7,6 +7,7 @@ environment:
   sdk: '^3.13.0'
 
 dependencies:
+  dart_jsonwebtoken: 3.4.1
   serverpod: 4.1.2
 
 dev_dependencies:

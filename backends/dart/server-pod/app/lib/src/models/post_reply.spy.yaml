@@ -1,0 +1,10 @@
+# app_mix: a post as the replies send it, with the JSON keys the scenario
+# expects. Post itself cannot rename its JSON keys: the ORM reads and writes
+# table rows through toJson keyed by field name.
+class: PostReply
+fields:
+  id: int
+  userId: int, jsonKey=user_id
+  title: String
+  body: String
+  createdAt: DateTime, jsonKey=created_at
