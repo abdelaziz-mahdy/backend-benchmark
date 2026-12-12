@@ -10,6 +10,7 @@ use serde_json::json;
 use std::env;
 use tokio_postgres::{NoTls, Row};
 
+mod app;
 mod models;
 use models::{NewNote, Note, Page};
 
@@ -108,11 +109,14 @@ async fn main() -> anyhow::Result<()> {
     cfg.pool = Some(PoolConfig::new(20));
     let pool = cfg.create_pool(Some(Runtime::Tokio1), NoTls)?;
 
+    app::init();
+
     let app = Router::new()
         .route("/health", get(health))
         .route("/no_db_endpoint/", get(no_db_endpoint))
         .route("/notes/", get(list_notes).post(create_note))
         .route("/notes/{id}", get(get_note))
+        .merge(app::routes())
         .with_state(pool);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:8000").await?;
