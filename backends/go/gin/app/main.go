@@ -142,6 +142,8 @@ func main() {
 		c.JSON(http.StatusOK, n)
 	})
 
+	registerApp(r, db)
+
 	log.Println("Gin server running on port 8000")
 	log.Fatal(r.Run(":8000"))
 }

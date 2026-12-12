@@ -4,6 +4,8 @@ framework: gin
 kind: web_server
 version: "1.12.0"
 runtime: go 1.27
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -38,9 +40,9 @@ features:
     status: none
     note: "the docs show closure and struct patterns, not a container"
   authentication:
-    status: built_in
-    note: "gin.BasicAuth middleware"
-    source: "https://gin-gonic.com/en/docs/middleware/using-basicauth-middleware/"
+    status: used
+    note: "app_mix only: HS256 JWT checked by golang-jwt/jwt v5 in a route-group middleware (Gin itself ships only gin.BasicAuth); the notes routes have no auth"
+    source: "https://github.com/golang-jwt/jwt"
   permissions: none
   sessions:
     status: built_in
