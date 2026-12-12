@@ -26,7 +26,8 @@ features:
     source: "https://loco.rs/docs/reference/middleware/"
   validation:
     status: used
-    note: "app_mix only: Loco's JsonValidate and QueryValidate extractors check the new post and the feed limit with the validator crate; the notes routes use plain Json"
+    scope: [app_mix]
+    note: "Real-app test only: Loco's JsonValidate and QueryValidate extractors check the new post and the feed limit with the validator crate; the notes routes use plain Json"
     source: "https://loco.rs/docs/how-to/validate-requests/"
   serialization:
     status: used
@@ -45,8 +46,8 @@ features:
     note: "AppContext reaches handlers as axum State; its SharedStore type-keyed container is not used"
     source: "https://loco.rs/docs/explanation/appcontext-and-di/"
   authentication:
-    status: used
-    note: "app_mix only: a request extractor checks the HS256 JWT with jsonwebtoken. Loco's own auth::JWT extractor cannot read the benchmark's tokens (it verifies HS512 by default, wants a pid claim instead of sub, and a base64 secret), so it is not used; the notes routes have no auth"
+    status: built_in
+    note: "JWT and API key auth. Real-app test: a request extractor checks the HS256 JWT with jsonwebtoken. Loco's own auth::JWT extractor cannot read the benchmark's tokens (it verifies HS512 by default, wants a pid claim instead of sub, and a base64 secret), so it is not used; the notes routes have no auth"
     source: "https://loco.rs/docs/how-to/jwt-auth/"
   permissions: none
   sessions:

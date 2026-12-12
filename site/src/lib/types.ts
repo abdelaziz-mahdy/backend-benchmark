@@ -120,6 +120,9 @@ export interface Feature {
   status: FeatureStatus;
   note: string | null;
   source: string | null;
+  /** Tests whose requests run it (the real-app test's login check);
+   * absent means every test. */
+  scope?: string[];
 }
 
 export interface Implementation {

@@ -59,6 +59,8 @@ cd benchmark-app && flutter run -d chrome   # the dashboard, after report.py
 - **`features`:** `used` only when it runs on the measured request path;
   `built_in` when the framework or its own first-party package provides it;
   `none` for your own code or third-party libraries. Give a docs link for
-  anything that is not obvious. `bench/tests` checks every name is present.
+  anything that is not obvious. A used feature that only the real-app routes
+  run (the JWT check) gets `scope: [app_mix]`. `bench/tests` checks every
+  name is present.
 - Before opening a PR: `bench/run.sh --smoke --only <backend>` for backend
   changes, and `cd bench && python3 -m pytest tests` for runner/report changes.

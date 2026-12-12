@@ -22,7 +22,8 @@ features:
   routing: used
   validation:
     status: used
-    note: "app_mix only: a ValidationPipe with class-validator checks the new post DTO, and ParseIntPipe the feed limit and post id; the notes DTO body is not checked"
+    scope: [app_mix]
+    note: "Real-app test only: a ValidationPipe with class-validator checks the new post DTO, and ParseIntPipe the feed limit and post id; the notes DTO body is not checked"
     source: "https://docs.nestjs.com/techniques/validation"
   serialization:
     status: built_in
@@ -42,7 +43,8 @@ features:
     source: "https://docs.nestjs.com/providers"
   authentication:
     status: used
-    note: "app_mix only: an AuthGuard on the app_mix controller checks the HS256 JWT with the official @nestjs/jwt JwtService, as in Nest's authentication docs; the notes routes have no guard"
+    scope: [app_mix]
+    note: "Real-app test only: an AuthGuard on the app_mix controller checks the HS256 JWT with the official @nestjs/jwt JwtService, as in Nest's authentication docs; the notes routes have no guard"
     source: "https://docs.nestjs.com/security/authentication"
   permissions:
     status: built_in

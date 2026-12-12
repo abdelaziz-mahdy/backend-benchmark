@@ -40,9 +40,8 @@ features:
     note: "migration.sql run by the first /health call"
   dependency_injection: none
   authentication:
-    status: used
-    note: "app_mix only: Relic ships no auth, so a wrapper around the three app_mix handlers checks the HS256 JWT with dart_jsonwebtoken; the notes handlers are not wrapped"
-    source: "https://pub.dev/packages/dart_jsonwebtoken"
+    status: none
+    note: "Real-app test: Relic ships no auth, so a wrapper around the three app_mix handlers checks the HS256 JWT with dart_jsonwebtoken; the notes handlers are not wrapped"
   permissions: none
   sessions: none
   admin_ui: none

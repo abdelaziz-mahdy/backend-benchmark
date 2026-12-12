@@ -38,9 +38,8 @@ features:
     status: none
     note: "the pool is shared router state (State extractor), not a DI container"
   authentication:
-    status: used
-    note: "app_mix only: a FromRequestParts extractor reads the bearer token (axum-extra TypedHeader) and checks the HS256 JWT with jsonwebtoken, as in axum's JWT example; axum ships no auth itself, and the notes routes have no auth"
-    source: "https://github.com/tokio-rs/axum/blob/main/examples/jwt/src/main.rs"
+    status: none
+    note: "Real-app test: a FromRequestParts extractor reads the bearer token (axum-extra TypedHeader) and checks the HS256 JWT with jsonwebtoken, as in axum's JWT example; axum ships no auth itself, and the notes routes have no auth"
   permissions: none
   sessions: none
   admin_ui: none

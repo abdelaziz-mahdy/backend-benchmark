@@ -44,9 +44,9 @@ features:
     note: "the service container builds the controller and injects Request into each action"
     source: "https://laravel.com/php/docs/13.x/container"
   authentication:
-    status: used
-    note: "app_mix only: Laravel's guards are session or Sanctum (database) tokens, so a route middleware checks the HS256 JWT with firebase/php-jwt; the notes routes have no auth middleware"
-    source: "https://github.com/firebase/php-jwt"
+    status: built_in
+    note: "no auth middleware on the api routes. Real-app test: Laravel's guards are session or Sanctum (database) tokens, so a route middleware checks the HS256 JWT with firebase/php-jwt; the notes routes have no auth middleware"
+    source: "https://laravel.com/php/docs/13.x/authentication"
   permissions:
     status: built_in
     note: "gates and policies; not used"

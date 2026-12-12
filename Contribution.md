@@ -43,7 +43,9 @@ benchmark-app/      # Flutter web dashboard
    # What the framework gives you; shown next to its numbers. Every name
    # below must be present. used: built in and on the measured request
    # path; built_in: available but not used here; none: needs your own code
-   # or another library. A mapping adds a note and a docs link.
+   # or another library. A mapping adds a note and a docs link. Add
+   # `scope: [app_mix]` to a used feature that only the real-app routes run
+   # (their login check), so other tests don't list it.
    features:
      routing: used
      validation: none

@@ -40,9 +40,9 @@ features:
     status: none
     note: "the docs show closure and struct patterns, not a container"
   authentication:
-    status: used
-    note: "app_mix only: HS256 JWT checked by golang-jwt/jwt v5 in a route-group middleware (Gin itself ships only gin.BasicAuth); the notes routes have no auth"
-    source: "https://github.com/golang-jwt/jwt"
+    status: built_in
+    note: "gin.BasicAuth middleware. Real-app test: HS256 JWT checked by golang-jwt/jwt v5 in a route-group middleware (Gin itself ships only gin.BasicAuth); the notes routes have no auth"
+    source: "https://gin-gonic.com/en/docs/middleware/using-basicauth-middleware/"
   permissions: none
   sessions:
     status: built_in

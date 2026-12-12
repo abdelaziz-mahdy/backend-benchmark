@@ -2,7 +2,7 @@
 // from benchmark-app/lib/models/metrics.dart and the non-text parts of
 // plain.dart and ranking.dart. No wording here: see copy.ts.
 
-import type { BackendResult, QuickResult, RunSummary, ScenarioResult } from './types';
+import type { BackendResult, Feature, QuickResult, RunSummary, ScenarioResult } from './types';
 
 // ------------------------------------------------------------------ runs
 
@@ -237,8 +237,17 @@ export const REQUEST_EXTRAS = [
   'caching',
 ];
 
-export function requestExtras(b: BackendResult): string[] {
-  return REQUEST_EXTRAS.filter((k) => b.features[k]?.status === 'used');
+/** Whether feature [f] runs on the requests of [test] (undefined: of every
+ * test). A scoped feature (the real-app test's login check) runs only in the
+ * tests it names. */
+export function runsIn(f: Feature | undefined, test?: string): boolean {
+  if (f?.status !== 'used') return false;
+  if (!f.scope?.length) return true;
+  return test !== undefined && f.scope.includes(test);
+}
+
+export function requestExtras(b: BackendResult, test?: string): string[] {
+  return REQUEST_EXTRAS.filter((k) => runsIn(b.features[k], test));
 }
 
 /** Languages of [run] with how many backends each, by label. */

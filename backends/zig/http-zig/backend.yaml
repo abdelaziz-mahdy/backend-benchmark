@@ -35,9 +35,8 @@ features:
     note: "CREATE TABLE IF NOT EXISTS from migration.sql"
   dependency_injection: none
   authentication:
-    status: used
-    note: "app_mix only: an http.zig middleware on the app_mix route group checks the HS256 JWT with zig-jwt (deatil/zig-jwt, the maintained Zig JWT library for Zig 0.17); http.zig ships no auth, and the notes routes have no middleware"
-    source: "https://github.com/deatil/zig-jwt"
+    status: none
+    note: "Real-app test: an http.zig middleware on the app_mix route group checks the HS256 JWT with zig-jwt (deatil/zig-jwt, the maintained Zig JWT library for Zig 0.17); http.zig ships no auth, and the notes routes have no middleware"
   permissions: none
   sessions: none
   admin_ui: none

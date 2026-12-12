@@ -48,6 +48,11 @@ def normalize_features(raw):
         if isinstance(entry, str):
             entry = {"status": entry}
         out[name] = {k: entry.get(k) for k in ("status", "note", "source")}
+        # scope: the tests whose requests run it ([app_mix] for the login
+        # check that only the real-app routes have); absent means every test.
+        scope = entry.get("scope")
+        if scope:
+            out[name]["scope"] = [scope] if isinstance(scope, str) else list(scope)
     return out
 
 
@@ -59,6 +64,10 @@ def feature_problems(raw):
     problems += [f"unknown feature {f}" for f in feats if f not in FEATURES]
     problems += [f"{f}: status {v['status']!r} is not one of {', '.join(FEATURE_STATUSES)}"
                  for f, v in feats.items() if v["status"] not in FEATURE_STATUSES]
+    problems += [f"{f}: scope {s!r} is not a test" for f, v in feats.items()
+                 for s in v.get("scope") or [] if s not in ALL_SCENARIOS]
+    problems += [f"{f}: scope only makes sense with status used" for f, v in feats.items()
+                 if v.get("scope") and v["status"] != "used"]
     return problems
 
 

@@ -329,7 +329,8 @@ function history(f: FrameworkContext, test: string, nextId: () => string): strin
  * (in one line) not included. */
 function features(b: BackendResult): string {
   const f = b.features;
-  const keys = (s: string) => FEATURE_ORDER.filter((k) => f[k]?.status === s);
+  const keys = (s: string) => FEATURE_ORDER.filter((k) => f[k]?.status === s && (s !== 'used' || !f[k].scope?.length));
+  const scoped = FEATURE_ORDER.filter((k) => f[k]?.status === 'used' && f[k].scope?.length);
   const group = (title: string, ks: string[]) =>
     ks.length
       ? `<h3>${esc(title)}</h3><table class="features"><tbody>${ks
@@ -341,7 +342,7 @@ function features(b: BackendResult): string {
           .join('')}</tbody></table>`
       : '';
   const none = keys('none');
-  return `${group('Used on every request here', keys('used'))}${group('Built in, left off in this app', keys('built_in'))}${
+  return `${group('Used on every request here', keys('used'))}${group('Used in the real-app test only', scoped)}${group('Built in, left off in this app', keys('built_in'))}${
     none.length ? `<h3>Not included</h3><p class="small">${esc(none.map(featureName).join(', '))}</p>` : ''
   }`;
 }

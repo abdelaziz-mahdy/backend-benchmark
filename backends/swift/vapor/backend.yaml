@@ -25,7 +25,8 @@ features:
     source: "https://docs.vapor.codes/advanced/middleware/"
   validation:
     status: used
-    note: "app_mix only: Validatable checks the new post (title and body counts) and the feed limit (range); NoteInput does not use it"
+    scope: [app_mix]
+    note: "Real-app test only: Validatable checks the new post (title and body counts) and the feed limit (range); NoteInput does not use it"
     source: "https://docs.vapor.codes/basics/validation/"
   serialization:
     status: used
@@ -44,7 +45,8 @@ features:
     note: "services are extensions on Application and Request, not a container"
   authentication:
     status: used
-    note: "app_mix only: the official vapor/jwt package's JWTPayload authenticator and guard middleware on the app_mix route group check the HS256 JWT; the notes routes have no auth"
+    scope: [app_mix]
+    note: "Real-app test only: the official vapor/jwt package's JWTPayload authenticator and guard middleware on the app_mix route group check the HS256 JWT; the notes routes have no auth"
     source: "https://docs.vapor.codes/security/jwt/"
   permissions: none
   sessions:

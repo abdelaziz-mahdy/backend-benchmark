@@ -40,7 +40,8 @@ features:
     source: "https://fastapi.tiangolo.com/tutorial/dependencies/"
   authentication:
     status: used
-    note: "app_mix only: an HTTPBearer dependency reads the token and PyJWT checks it (HS256, signature and exp), as in FastAPI's JWT tutorial; the notes routes have no auth"
+    scope: [app_mix]
+    note: "Real-app test only: an HTTPBearer dependency reads the token and PyJWT checks it (HS256, signature and exp), as in FastAPI's JWT tutorial; the notes routes have no auth"
     source: "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/"
   permissions:
     status: built_in

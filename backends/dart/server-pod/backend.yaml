@@ -55,7 +55,8 @@ features:
     note: "endpoints reach the database, cache and logs through the Session passed to each call"
   authentication:
     status: used
-    note: "app_mix only: Serverpod's authentication handler hook (authenticationHandler) with dart_jsonwebtoken verifying the HS256 bearer token, and requireLogin on the app endpoint; the note endpoint requires no login, so its calls still pass the check at once"
+    scope: [app_mix]
+    note: "Real-app test only: Serverpod's authentication handler hook (authenticationHandler) with dart_jsonwebtoken verifying the HS256 bearer token, and requireLogin on the app endpoint; the note endpoint requires no login, so its calls still pass the check at once"
     source: "https://docs.serverpod.dev/concepts/authentication/basics"
   permissions:
     status: built_in

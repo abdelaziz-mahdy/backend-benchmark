@@ -22,7 +22,8 @@ features:
   routing: used
   validation:
     status: used
-    note: "app_mix only: Bean Validation checks the new post (@Valid, @Size) and the feed limit (@Min, @Max); the notes routes are not validated"
+    scope: [app_mix]
+    note: "Real-app test only: Bean Validation checks the new post (@Valid, @Size) and the feed limit (@Min, @Max); the notes routes are not validated"
     source: "https://docs.spring.io/spring-boot/reference/io/validation.html"
   serialization:
     status: used
@@ -42,7 +43,8 @@ features:
     source: "https://docs.spring.io/spring-boot/reference/using/spring-beans-and-dependency-injection.html"
   authentication:
     status: used
-    note: "app_mix only: Spring Security's OAuth2 resource server checks the HS256 JWT with NimbusJwtDecoder; its filter chain matches /feed/** and /posts/**, so the notes routes run no security filters"
+    scope: [app_mix]
+    note: "Real-app test only: Spring Security's OAuth2 resource server checks the HS256 JWT with NimbusJwtDecoder; its filter chain matches /feed/** and /posts/**, so the notes routes run no security filters"
     source: "https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html"
   permissions:
     status: built_in

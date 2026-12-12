@@ -34,9 +34,8 @@ features:
     note: "migration.sql (CREATE TABLE IF NOT EXISTS) runs on each /health check"
   dependency_injection: none
   authentication:
-    status: used
-    note: "app_mix only: a route middleware checks the HS256 JWT with jsonwebtoken (Express ships no auth; its docs point to Passport, third party); the notes routes have no auth"
-    source: "https://github.com/auth0/node-jsonwebtoken"
+    status: none
+    note: "Express's docs point to Passport, a third-party library. Real-app test: a route middleware checks the HS256 JWT with jsonwebtoken (Express ships no auth; its docs point to Passport, third party); the notes routes have no auth"
   permissions: none
   sessions:
     status: built_in

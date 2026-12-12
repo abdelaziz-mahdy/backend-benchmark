@@ -38,9 +38,8 @@ features:
     status: none
     note: "Slim 4 accepts any PSR-11 container, such as PHP-DI; none is set here"
   authentication:
-    status: used
-    note: "app_mix only: a PSR-15 middleware on the app_mix route group checks the HS256 JWT with firebase/php-jwt (Slim ships no auth); the notes routes have no middleware"
-    source: "https://github.com/firebase/php-jwt"
+    status: none
+    note: "Real-app test: a PSR-15 middleware on the app_mix route group checks the HS256 JWT with firebase/php-jwt (Slim ships no auth); the notes routes have no middleware"
   permissions: none
   sessions: none
   admin_ui: none

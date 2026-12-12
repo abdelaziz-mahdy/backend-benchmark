@@ -697,11 +697,16 @@ class BackendResult {
   }
 
   /// Features beyond routing and JSON that run on every measured request
-  /// (an ORM, validation, sessions...), in [kFeatureOrder]: what makes its
-  /// requests do more than a plain web server's. Shown as chips.
-  List<String> get requestExtras => [
+  /// of every test (an ORM, validation, sessions...), in [kFeatureOrder]:
+  /// what makes its requests do more than a plain web server's. Shown as
+  /// chips.
+  List<String> get requestExtras => requestExtrasIn(null);
+
+  /// [requestExtras] for [test], adding those that run only there (the
+  /// real-app test's login check).
+  List<String> requestExtrasIn(String? test) => [
     for (final k in kRequestPathExtras)
-      if (features[k]?.status == FeatureStatus.used) k,
+      if (features[k]?.runsIn(test) ?? false) k,
   ];
 
   /// Source folder on GitHub (main branch), when the backend still exists.

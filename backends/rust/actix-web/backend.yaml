@@ -38,7 +38,8 @@ features:
     note: "the pool is shared app state (web::Data), not a DI container"
   authentication:
     status: used
-    note: "app_mix only: actix-web-httpauth's bearer middleware (actix-extras) wraps the /feed and /posts scopes and checks the HS256 JWT with jsonwebtoken; the notes routes have no auth"
+    scope: [app_mix]
+    note: "Real-app test only: actix-web-httpauth's bearer middleware (actix-extras) wraps the /feed and /posts scopes and checks the HS256 JWT with jsonwebtoken; the notes routes have no auth"
     source: "https://docs.rs/actix-web-httpauth/latest/actix_web_httpauth/middleware/struct.HttpAuthentication.html"
   permissions: none
   sessions:
