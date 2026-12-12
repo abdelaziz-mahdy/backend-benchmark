@@ -139,6 +139,7 @@
    ],
    "runs": [
     "2026-12-12_m2pro-10c-32g_01b54459_5f70",
+    "2026-12-12_m2pro-10c-32g_57a0f29c_087e",
     "2026-12-12_m2pro-10c-32g_a0b5ae65_0384"
    ],
    "headline": {
@@ -302,6 +303,17 @@
       "bytes_in": 174.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
+     },
+     "app_mix": {
+      "sustainable_rps": 24350.0,
+      "peak_rps": 30462.404602150145,
+      "p50_ms": 2.376083,
+      "p99_ms": 12.338333,
+      "error_rate": 0.0,
+      "app_cpu": 187.3658333333333,
+      "app_mem_mb": 27.817916666666672,
+      "bytes_in": 4911.382005522147,
+      "bytes_out": 356.7897551493706
      }
     },
     "dart-dart-frog": {
@@ -7005,6 +7017,50 @@
     }
    },
    "file": "runs/2026-12-12_m2pro-10c-32g_a0b5ae65_0384.json"
+  },
+  {
+   "id": "2026-12-12_m2pro-10c-32g_57a0f29c_087e",
+   "kind": "run",
+   "date": "2026-12-12",
+   "machine": {
+    "cores": 10,
+    "cpu": "Apple M2 Pro",
+    "os": "Darwin 27.2.0",
+    "ram_gb": 32,
+    "slug": "m2pro-10c-32g"
+   },
+   "methodology": "v5-quick",
+   "dirty": false,
+   "contributor": null,
+   "backends": [
+    "cpp-drogon"
+   ],
+   "names": {
+    "cpp-drogon": "Drogon"
+   },
+   "versions": {
+    "cpp-drogon": "1.9.14"
+   },
+   "scenarios": [
+    "app_mix"
+   ],
+   "runs": null,
+   "headline": {
+    "cpp-drogon": {
+     "app_mix": {
+      "sustainable_rps": 24350.0,
+      "peak_rps": 30462.404602150145,
+      "p50_ms": 2.376083,
+      "p99_ms": 12.338333,
+      "error_rate": 0.0,
+      "app_cpu": 187.3658333333333,
+      "app_mem_mb": 27.817916666666672,
+      "bytes_in": 4911.382005522147,
+      "bytes_out": 356.7897551493706
+     }
+    }
+   },
+   "file": "runs/2026-12-12_m2pro-10c-32g_57a0f29c_087e.json"
   },
   {
    "id": "2026-12-12_m2pro-10c-32g_01b54459_5f70",
