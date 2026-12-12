@@ -209,9 +209,9 @@ class Metrics {
     unit: Unit.rps,
     higherIsBetter: true,
     help:
-        'Requests a second answered while twice its peak was sent for 10 '
-        'seconds.',
-    value: (r) => r.quick?.burstAchievedRps,
+        'Requests a second answered without an error while twice its peak '
+        'was sent for 10 seconds.',
+    value: (r) => r.quick?.burstOkRps,
   );
   static final burstErrors = Metric(
     id: 'burst_error_rate',

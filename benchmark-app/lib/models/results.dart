@@ -250,6 +250,14 @@ class QuickResult {
     this.loadgenBound = false,
   });
 
+  /// Successful replies a second during the burst: what was sent through,
+  /// less the share that failed.
+  double? get burstOkRps {
+    final achieved = burstAchievedRps;
+    if (achieved == null) return null;
+    return achieved * (1 - (burstErrorRate ?? 0));
+  }
+
   static QuickResult? fromJson(Object? json) {
     if (json is! Map) return null;
     return QuickResult(

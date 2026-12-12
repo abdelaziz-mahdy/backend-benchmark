@@ -129,10 +129,10 @@ List<PhaseBar> phaseBars(RunSummary run, ScenarioResult r) {
         ),
         null,
       ),
-    if (q.burstRps != null && q.burstAchievedRps != null)
+    if (q.burstRps != null && q.burstOkRps != null)
       PhaseBar(
         label: burstLabel,
-        achieved: q.burstAchievedRps!,
+        achieved: q.burstOkRps!,
         asked: q.burstRps,
         p99Ms: q.burstP99Ms ?? 0,
         pass: null,
