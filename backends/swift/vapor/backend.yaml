@@ -4,6 +4,8 @@ framework: vapor
 kind: framework
 version: "4.122.4"
 runtime: swift 6.4.3
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -22,8 +24,8 @@ features:
     note: "Vapor's default RouteLoggingMiddleware (info, filtered out at warning) and ErrorMiddleware run on every request"
     source: "https://docs.vapor.codes/advanced/middleware/"
   validation:
-    status: built_in
-    note: "Validatable; NoteInput does not use it"
+    status: used
+    note: "app_mix only: Validatable checks the new post (title and body counts) and the feed limit (range); NoteInput does not use it"
     source: "https://docs.vapor.codes/basics/validation/"
   serialization:
     status: used
@@ -41,9 +43,9 @@ features:
     status: none
     note: "services are extensions on Application and Request, not a container"
   authentication:
-    status: built_in
-    note: "authenticators for basic, bearer and session; JWT package"
-    source: "https://docs.vapor.codes/security/authentication/"
+    status: used
+    note: "app_mix only: the official vapor/jwt package's JWTPayload authenticator and guard middleware on the app_mix route group check the HS256 JWT; the notes routes have no auth"
+    source: "https://docs.vapor.codes/security/jwt/"
   permissions: none
   sessions:
     status: built_in
