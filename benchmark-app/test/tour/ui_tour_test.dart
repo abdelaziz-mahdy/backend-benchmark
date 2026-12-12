@@ -211,6 +211,15 @@ void main() {
           state.selectFramework('rust-axum');
           await t.pump();
           await shot('03-framework-dark');
+          final darkDetails = find.text('Test details');
+          await t.ensureVisible(darkDetails);
+          await t.tap(darkDetails);
+          await t.pump();
+          await t.ensureVisible(darkDetails);
+          await shot('04-framework-details-dark');
+          state.setPage(DashboardPage.method);
+          await t.pump();
+          await shot('08-method-dark');
           return;
         }
 

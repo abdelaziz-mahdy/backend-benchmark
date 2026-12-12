@@ -66,9 +66,11 @@ const _railGap = 28.0;
 class _MethodScreenState extends State<MethodScreen> {
   bool _contentsOpen = false;
 
-  /// The first section starts open, the rest closed; set on the first
-  /// build, when the sections are known.
+  /// The first section starts open, the rest closed; set when the
+  /// sections are known, and again when another run (with other
+  /// sections) is shown.
   Set<String>? _openIds;
+  String? _openRun;
   Set<String> get _open => _openIds ??= {};
   final _scroll = ScrollController();
   String? _active;
@@ -109,7 +111,10 @@ class _MethodScreenState extends State<MethodScreen> {
     if (run == null) return const SizedBox.shrink();
     final sections = _sections(state, run);
     _current = sections;
-    _openIds ??= {?sections.firstOrNull?.id};
+    if (_openIds == null || _openRun != run.id) {
+      _openRun = run.id;
+      _openIds = {?sections.firstOrNull?.id};
+    }
     // A run switch can drop the section that was active (the old method
     // has other sections); fall back to the first.
     final active = sections.any((s) => s.id == _active)
