@@ -6,6 +6,7 @@ pub fn build(b: *std.Build) void {
 
     const httpz = b.dependency("httpz", .{ .target = target, .optimize = optimize });
     const pg = b.dependency("pg", .{ .target = target, .optimize = optimize });
+    const jwt = b.dependency("zig-jwt", .{ .target = target, .optimize = optimize });
 
     const exe = b.addExecutable(.{
         .name = "server",
@@ -16,6 +17,7 @@ pub fn build(b: *std.Build) void {
             .imports = &.{
                 .{ .name = "httpz", .module = httpz.module("httpz") },
                 .{ .name = "pg", .module = pg.module("pg") },
+                .{ .name = "zig-jwt", .module = jwt.module("zig-jwt") },
             },
         }),
     });

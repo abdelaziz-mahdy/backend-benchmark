@@ -5,6 +5,8 @@ kind: web_server
 # http.zig has no releases; this is the pinned master commit (build.zig.zon).
 version: "78059fc"
 runtime: zig 0.17.1
+# app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
+extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
@@ -21,7 +23,7 @@ features:
   routing: used
   validation:
     status: none
-    note: "std.json parse into a struct; fields checked by hand"
+    note: "std.json parse into a struct; fields checked by hand (app_mix post title and body lengths too)"
   serialization:
     status: none
     note: "res.json is a thin helper over std.json; request bodies parsed with std.json"
@@ -32,7 +34,10 @@ features:
     status: none
     note: "CREATE TABLE IF NOT EXISTS from migration.sql"
   dependency_injection: none
-  authentication: none
+  authentication:
+    status: used
+    note: "app_mix only: an http.zig middleware on the app_mix route group checks the HS256 JWT with zig-jwt (deatil/zig-jwt, the maintained Zig JWT library for Zig 0.17); http.zig ships no auth, and the notes routes have no middleware"
+    source: "https://github.com/deatil/zig-jwt"
   permissions: none
   sessions: none
   admin_ui: none
