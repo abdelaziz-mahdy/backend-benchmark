@@ -1,0 +1,125 @@
+---
+// Every page's frame: the wordmark (home), How we test, the More menu, the
+// footer listing every page. Ported from benchmark-app/lib/widgets/site_frame.dart.
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { href } from '../lib/href';
+import { icon } from '../lib/icons';
+import { FOOT_LINE, REPO_URL, ADD_FRAMEWORK_URL } from '../lib/copy';
+
+interface Props {
+  /** The whole <title>. */
+  title: string;
+  description: string;
+  /** This page's path inside the site, for the canonical link ("test/db_read/"). */
+  path?: string;
+  /** Which header link is this page. */
+  current?: 'home' | 'method' | 'all' | 'history' | 'contributions';
+}
+
+const { title, description, path, current } = Astro.props;
+const canonical = path === undefined ? undefined : new URL(href(path), Astro.site).href;
+const favicon =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e6b5c'/%3E%3Cpath transform='translate(4 4)' fill='white' d='M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z'/%3E%3C/svg%3E";
+const more = [
+  { label: 'All results', path: 'all/', icon: icon('rows', 19), on: current === 'all' },
+  { label: 'History', path: 'history/', icon: icon('history', 19), on: current === 'history' },
+  { label: 'Contributions', path: 'contributions/', icon: icon('handshake', 19), on: current === 'contributions' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href={favicon} />
+    <link rel="alternate" type="text/plain" href={href('llms.txt')} title="For AI agents" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the results</a>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="wordmark" href={href('')} aria-label="Backend Bench, home: who's fastest">
+          <span class="mark" set:html={icon('speed', 21)} />
+          <span class="wordmark-text">Backend Bench</span>
+        </a>
+        <nav class="header-nav" aria-label="Pages">
+          <a class:list={['nav-link', { on: current === 'method' }]} href={href('method/')} aria-current={current === 'method' ? 'page' : undefined}>
+            <Fragment set:html={icon('science', 19)} /><span>How we test</span>
+          </a>
+          <details class="more">
+            <summary class="more-button" aria-label="More pages and links">
+              <Fragment set:html={icon('menu', 19)} /><span>More</span>
+            </summary>
+            <ul class="more-menu">
+              {more.map((m) => (
+                <li>
+                  <a href={href(m.path)} class:list={{ on: m.on }} aria-current={m.on ? 'page' : undefined}>
+                    <Fragment set:html={m.icon} />
+                    <span>{m.label}</span>
+                  </a>
+                </li>
+              ))}
+              <li class="sep" role="separator"></li>
+              <li>
+                <a href={REPO_URL} rel="noopener" target="_blank">
+                  <Fragment set:html={icon('code', 19)} /><span>Code on GitHub</span>
+                  <Fragment set:html={icon('openInNew', 16, 'icon ext')} />
+                </a>
+              </li>
+              <li>
+                <a href={ADD_FRAMEWORK_URL} rel="noopener" target="_blank">
+                  <Fragment set:html={icon('addCircle', 19)} /><span>Add your framework</span>
+                  <Fragment set:html={icon('openInNew', 16, 'icon ext')} />
+                </a>
+              </li>
+            </ul>
+          </details>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-row">
+        <div class="footer-about">
+          <p class="wordmark static">
+            <span class="mark" set:html={icon('speed', 21)} />
+            <span class="wordmark-text">Backend Bench</span>
+          </p>
+          <p>The same small app, built in many backend frameworks and tested the same way. Open source; every result is kept as history.</p>
+          <p>{FOOT_LINE}</p>
+        </div>
+        <nav aria-label="Every page">
+          <h2 class="footer-head">Pages</h2>
+          <ul>
+            <li><a href={href('')}>Results</a></li>
+            <li><a href={href('all/')}>All results</a></li>
+            <li><a href={href('history/')}>History</a></li>
+            <li><a href={href('method/')}>How we test</a></li>
+            <li><a href={href('contributions/')}>Contributions</a></li>
+            <li><a href={href('llms.txt')}>For AI agents (llms.txt)</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Project">
+          <h2 class="footer-head">Project</h2>
+          <ul>
+            <li><a href={REPO_URL} rel="noopener" target="_blank">GitHub</a></li>
+            <li><a href={ADD_FRAMEWORK_URL} rel="noopener" target="_blank">Add your framework</a></li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/frame';
+    </script>
+  </body>
+</html>

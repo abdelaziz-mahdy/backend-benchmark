@@ -1,0 +1,19 @@
+---
+// The start page. Task 2 of the rebuild plan puts the ranking here; until
+// then it lists the latest run's frameworks so the frame and data load
+// can be checked.
+import Frame from '../layouts/Frame.astro';
+import { loadIndex, loadSummary } from '../lib/data';
+import { buildSource } from '../lib/data-fs';
+import { QUESTION } from '../lib/copy';
+
+const index = await loadIndex(buildSource());
+const run = await loadSummary(index[0].id, buildSource());
+---
+
+<Frame title={`${QUESTION} · Backend Bench`} description="The same small app built in many backend frameworks, tested the same way." path="" current="home">
+  <h1>{QUESTION}</h1>
+  <ul>
+    {run.backends.map((b) => <li>{b.name}</li>)}
+  </ul>
+</Frame>
