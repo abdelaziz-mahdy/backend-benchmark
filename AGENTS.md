@@ -19,7 +19,8 @@ are append-only history, shown by the dashboard (GitHub Pages).
 - `bench/`: compose stack, request lists, runner, report generator, tests
 - `results/runs/<date>_<machine>_<sha>_<rand>/`: one folder per run, never edited
 - `results/legacy/`: v1 Locust results, kept for history
-- `benchmark-app/`: the dashboard
+- `site/`: the dashboard, a static HTML site (Astro) published to GitHub Pages
+- `benchmark-app/`: the old Flutter dashboard, no longer published
 
 ## API contract (every backend)
 
@@ -39,14 +40,14 @@ bench/run.sh                         # quick run of everything
 bench/run.sh --mode deep             # step search, 3 reps, hours
 python3 bench/report/report.py       # regenerate the dashboard data
 cd bench && python3 -m pytest tests  # runner and report tests
-cd benchmark-app && flutter run -d chrome   # the dashboard, after report.py
+cd site && npm run dev               # the dashboard, after report.py
 ```
 
 ## Rules
 
 - **Never edit or delete anything under `results/runs/` or `results/legacy/`.**
   A new run writes a new folder; commit only that folder.
-- **Do not commit generated files:** `benchmark-app/assets/results/`, build output.
+- **Do not commit generated files:** `site/public/data/`, `benchmark-app/assets/results/`, build output.
 - **Load tests need an idle machine.** Do not run builds, other benchmarks or
   heavy tools while `bench/run.sh` is measuring; results read 10-40% low.
 - **Keep the API contract.** A backend that answers differently is not comparable.

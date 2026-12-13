@@ -173,7 +173,7 @@ for (const k of new Set(index.flatMap((e) => e.backends))) {
     for (const page of pages.keys()) {
       const path = page.replace(/index\.html$/, '');
       if (path.startsWith('404')) continue;
-      if (!text.includes(`/backend-benchmark/next/${path})`)) problems.push(`llms.txt: no link to ${path || '/'}`);
+      if (!text.includes(`/backend-benchmark/${path})`)) problems.push(`llms.txt: no link to ${path || '/'}`);
     }
     for (const e of index) {
       if (!text.includes(`/data/${e.id}/summary.json`)) problems.push(`llms.txt: no ${e.id}/summary.json`);

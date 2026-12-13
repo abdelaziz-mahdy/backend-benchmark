@@ -77,8 +77,8 @@ describe('llms.txt', () => {
     const frameworks = c.run.backends.map((b) => ({ key: b.key, name: b.name }));
     const text = llmsText({ ...c, frameworks, origin: 'https://example.org' });
     expect(text).toContain('## How to read the numbers');
-    for (const [p] of sitePages(c, frameworks)) expect(text).toContain(`https://example.org/backend-benchmark/next/${p})`);
-    for (const f of dataFiles(c.index)) expect(text).toContain(`https://example.org/backend-benchmark/next/${f}`);
+    for (const [p] of sitePages(c, frameworks)) expect(text).toContain(`https://example.org/backend-benchmark/${p})`);
+    for (const f of dataFiles(c.index)) expect(text).toContain(`https://example.org/backend-benchmark/${f}`);
     expect(text).toContain('data/index.json');
     expect(text).toContain('/compare/');
     expect(text).toContain('## Fastest in each test');

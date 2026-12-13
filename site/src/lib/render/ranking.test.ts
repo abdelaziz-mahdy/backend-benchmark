@@ -103,16 +103,16 @@ describe('ranking', () => {
     const newest = index.find((e) => e.id === V5)!;
     const c: RunContext = { index: [newest, ...index.filter((e) => e !== newest)], run: await loadSummary(V4, src) };
     const html = rankingPage(c, 'db_read');
-    expect(html).toContain(`href="/backend-benchmark/next/?run=${V4}&amp;test=db_mixed"`);
-    expect(html).toContain(`href="/backend-benchmark/next/backend/go-gin/?run=${V4}"`);
+    expect(html).toContain(`href="/backend-benchmark/?run=${V4}&amp;test=db_mixed"`);
+    expect(html).toContain(`href="/backend-benchmark/backend/go-gin/?run=${V4}"`);
     expect(html).toContain('Back to the latest results');
   });
 
   it('links the newest run’s tests to their own pages, the first to the start page', async () => {
     const c = await ctx(V5);
     const html = rankingPage(c, 'db_read');
-    expect(html).toContain('href="/backend-benchmark/next/"><svg');
-    expect(html).toContain('href="/backend-benchmark/next/test/db_read/" aria-current="page"');
+    expect(html).toContain('href="/backend-benchmark/"><svg');
+    expect(html).toContain('href="/backend-benchmark/test/db_read/" aria-current="page"');
     expect(html).not.toContain('Back to the latest results');
   });
 });
