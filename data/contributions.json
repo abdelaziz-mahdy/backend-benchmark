@@ -173,7 +173,7 @@
    "title": "Dart's HTTP server and async stack traces",
    "repo": "dart-lang/sdk",
    "project": "Dart SDK",
-   "stars": 11376,
+   "stars": 11375,
    "date": "2026-11-13",
    "summary": "Each small HTTP response sets up two stream controllers, about 11% of a Serverpod request's CPU. Separately, StackTrace.current looked up the same dart:async members on every call; the change caches them.",
    "links": [

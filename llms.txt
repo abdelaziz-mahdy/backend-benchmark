@@ -18,7 +18,7 @@ Tests:
 ## Fastest in each test
 
 - In Read + save, Drogon handles 49,200 a second, 8% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/)
-- In Everyday use, axum handles 34,450 a second, 6% more than Actix Web. (36 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/app_mix/)
+- In Everyday use, axum handles 34,450 a second, 6% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/app_mix/)
 - In Read only, Actix Web and axum tie at our testing tool's limit (57,500+ and 55,100+ a second), so we can't tell them apart, at least 1.1× Hono (Bun). (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_read/)
 - In Save only, Hono (Bun) handles 27,750 a second, 7% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_write/)
 - In No database, Actix Web, Hono (Bun), Drogon, http.zig, Express (Bun) and gorilla/mux tie at our testing tool's limit (115,000+, 111,800+, 111,700+, 107,050+, 101,400+ and 101,200+ a second), so we can't tell them apart, at least 1.1× Express (Node). (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/no_db/)
@@ -232,6 +232,9 @@ JSON written by bench/report/report.py. index.json lists every run; <run>/summar
 - https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-13_m2pro-10c-32g_43cacb5a_9e01/javascript-nestjs.json
 - https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-13_m2pro-10c-32g_43cacb5a_9e01/kotlin-ktor.json
 - https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-13_m2pro-10c-32g_43cacb5a_9e01/python-litestar.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-13_m2pro-10c-32g_0a93e741_48f2/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-13_m2pro-10c-32g_0a93e741_48f2/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-13_m2pro-10c-32g_0a93e741_48f2/java-foam3-embedded-gzip.json
 - https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_f5936732_232d/summary.json
 - https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_f5936732_232d/java-foam3-postgres.json
 - https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_21b28e5d_3ceb/summary.json
