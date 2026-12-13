@@ -25,10 +25,7 @@ jobs:
       run: python bench/report/report.py
 
     - name: Refresh contribution states and stars
-      run: |
-        python bench/report/contributions.py --live
-        # The HTML site reads the same refreshed file.
-        cp benchmark-app/assets/results/contributions.json site/public/data/contributions.json
+      run: python bench/report/contributions.py --live
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

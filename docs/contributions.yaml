@@ -1,7 +1,7 @@
 # Work in other projects that came out of this benchmark: problems it found
 # and the fixes it led to. The dashboard's Contributions page lists them,
 # newest first. bench/report/contributions.py turns this file into
-# benchmark-app/assets/results/contributions.json; with --live (the deploy
+# site/public/data/contributions.json; with --live (the deploy
 # job) it also reads each link's state and each repository's stars from
 # GitHub and Gerrit, so the states and stars below are only the fallback.
 #

@@ -11,7 +11,7 @@ results/
   index.json        # every run, consumed by the dashboard
   runs/<run_id>/    # one folder per run, never overwritten
   legacy/           # v1 (Locust) results, kept for history
-benchmark-app/      # Flutter web dashboard
+site/               # the dashboard, a static HTML site (Astro)
 ```
 
 ## Adding a backend
@@ -162,4 +162,4 @@ dashboard groups them by machine.
 
 Each run writes to a new `results/runs/<date>_<machine>_<sha>_<rand>/` folder.
 Nothing under `results/` is edited after it is written. The dashboard data
-(`benchmark-app/assets/results/`) is generated from these folders by CI.
+(`site/public/data/`) is generated from these folders by CI.

@@ -20,7 +20,8 @@ are append-only history, shown by the dashboard (GitHub Pages).
 - `results/runs/<date>_<machine>_<sha>_<rand>/`: one folder per run, never edited
 - `results/legacy/`: v1 Locust results, kept for history
 - `site/`: the dashboard, a static HTML site (Astro) published to GitHub Pages
-- `benchmark-app/`: the old Flutter dashboard, no longer published
+  (comments there that cite `benchmark-app/...` mean the Flutter dashboard it
+  replaced, removed on 2026-12-13; it is in git history)
 
 ## API contract (every backend)
 
@@ -47,7 +48,7 @@ cd site && npm run dev               # the dashboard, after report.py
 
 - **Never edit or delete anything under `results/runs/` or `results/legacy/`.**
   A new run writes a new folder; commit only that folder.
-- **Do not commit generated files:** `site/public/data/`, `benchmark-app/assets/results/`, build output.
+- **Do not commit generated files:** `site/public/data/`, build output.
 - **Load tests need an idle machine.** Do not run builds, other benchmarks or
   heavy tools while `bench/run.sh` is measuring; results read 10-40% low.
 - **Keep the API contract.** A backend that answers differently is not comparable.

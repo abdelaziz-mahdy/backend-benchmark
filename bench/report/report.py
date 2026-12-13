@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
 """Builds the dashboard data from raw results.
 
-Reads results/runs/*/ (and results/legacy/summary_v1.json) and writes, by
-default into benchmark-app/assets/results/:
-
-  index.json          every run: id, date, machine, methodology, file
-  runs/<run_id>.json  per-run summary consumed by the dashboard
-  contributions.json  the Contributions page, from docs/contributions.yaml
-
-and the static site's copy, split per run and backend, into
-site/public/data/ (see write_site_data).
+Reads results/runs/*/ (and results/legacy/summary_v1.json) and writes the
+dashboard's data, split per run and backend, into site/public/data/ (see
+write_site_data), with the Contributions page from docs/contributions.yaml.
 
 These files are generated (CI does it before deploying) and are not committed,
 so result PRs only ever add a new results/runs/<run_id>/ folder.
@@ -36,8 +30,7 @@ import contributions  # noqa: E402
 
 RESULTS = ROOT / "results"
 BACKENDS = ROOT / "backends"
-DEFAULT_OUT = ROOT / "benchmark-app" / "assets" / "results"
-# The static site's copy, split per run and backend (write_site_data).
+# The static site's data, split per run and backend (write_site_data).
 DEFAULT_SITE_OUT = ROOT / "site" / "public" / "data"
 RELEASE = re.compile(r"\d+(\.\d+)+")
 IMPLEMENTATION_KEYS = ["server", "concurrency", "db_access", "pool"]
@@ -749,7 +742,6 @@ def build_all(results_dir, problems, backends_dir=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--site-out", type=Path, default=DEFAULT_SITE_OUT, help="static site data")
     ap.add_argument("--results", type=Path, default=RESULTS)
     ap.add_argument("--check", action="store_true", help="validate only")
@@ -767,26 +759,20 @@ def main():
         print(f"{len(summaries)} runs, {len(problems)} problems")
         sys.exit(1 if problems else 0)
 
-    (args.out / "runs").mkdir(parents=True, exist_ok=True)
     index = []
     every = summaries + latest_views(summaries, current_keys(args.backends))
     for s in every:
         if s.get("kind") != "legacy":
             add_overall_scores(s)
-        file = f"runs/{s['id']}.json"
-        (args.out / file).write_text(json.dumps(clean(s), separators=(",", ":"), allow_nan=False, default=str))
-        index.append(index_entry(s, file))
+        index.append(index_entry(s, f"runs/{s['id']}.json"))
     kind_order = {"latest": 0, "run": 1, "legacy": 2}
     index.sort(key=lambda e: (e["date"] or "", e["id"]), reverse=True)
     index.sort(key=lambda e: kind_order.get(e["kind"], 9))
-    (args.out / "index.json").write_text(json.dumps({"runs": index}, indent=1))
     contrib_ok = not contributions.problems(contrib)
-    if contrib_ok:
-        contributions.write(args.out, contrib)
     write_site_data(args.site_out, every, index, contrib if contrib_ok else None)
     for p in problems:
         print("warning:", p)
-    print(f"wrote {len(index)} runs to {args.out} and {args.site_out}")
+    print(f"wrote {len(index)} runs to {args.site_out}")
 
 
 if __name__ == "__main__":

@@ -1,13 +1,13 @@
 """Checks that every language logo stands out from its tile (WCAG 1.4.11).
 
-Usage: python3 tool/logo_contrast.py            (from benchmark-app/)
+Usage: python3 site/scripts/logo_contrast.py
 Needs rsvg-convert (brew install librsvg), Pillow and numpy.
 
-Each logo in assets/logos is drawn at 128 px. For every opaque pixel,
+Each logo in site/public/logos is drawn at 128 px. For every opaque pixel,
 composited over a background, it computes the contrast ratio against that
 background, and prints the share of the logo's ink at 3:1 or better: on
 the page and card colours of both themes, and on the tile the dashboard
-gives it (LanguageLogo in lib/widgets/calm.dart). Exits 1 when a logo's
+gives it (LOGO_DARK_TILE in site/src/lib/colors.ts). Exits 1 when a logo's
 tile share is under MIN_SHARE.
 """
 import pathlib
@@ -18,7 +18,7 @@ import tempfile
 import numpy as np
 from PIL import Image
 
-LOGOS = pathlib.Path(__file__).resolve().parent.parent / 'assets' / 'logos'
+LOGOS = pathlib.Path(__file__).resolve().parent.parent / 'public' / 'logos'
 MIN_SHARE = 0.6
 
 BACKGROUNDS = {
