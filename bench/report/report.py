@@ -387,6 +387,12 @@ def build_run(run_dir, problems, backends_dir=None):
             "variant": item.get("variant"),
             "db": item.get("db"),
             "pgbouncer": item.get("pgbouncer", False),
+            # Storage tab: an app with its store inside gets the database's
+            # cores too; group "storage" keeps it out of the main ranking.
+            "embedded_store": item.get("embedded_store", False),
+            "app_cores": item.get("app_cores"),
+            "group": item.get("group"),
+            "durability": item.get("durability"),
             "notes": item.get("notes"),
             "status": item.get("status", "unknown"),
             **describe_backend(backends_dir, key, item),

@@ -54,7 +54,7 @@ struct Claims {
 }
 
 /// A checked token's user id; taking it as an argument makes a route need one.
-struct UserId(i32);
+pub(crate) struct UserId(pub(crate) i32);
 
 fn unauthorized() -> Response {
     (StatusCode::UNAUTHORIZED, Json(json!({ "error": "invalid token" }))).into_response()
@@ -75,48 +75,65 @@ impl<S: Send + Sync> FromRequestParts<S> for UserId {
 }
 
 #[derive(Serialize)]
-struct AppUser {
-    id: i32,
-    name: String,
-    bio: String,
+pub(crate) struct AppUser {
+    pub(crate) id: i32,
+    pub(crate) name: String,
+    pub(crate) bio: String,
 }
 
 #[derive(Serialize)]
-struct FeedPost {
-    id: i64,
-    title: String,
-    body: String,
-    created_at: DateTime<Utc>,
+pub(crate) struct FeedPost {
+    pub(crate) id: i64,
+    pub(crate) title: String,
+    pub(crate) body: String,
+    pub(crate) created_at: DateTime<Utc>,
 }
 
 #[derive(Serialize)]
-struct Feed {
-    user: AppUser,
-    posts: Vec<FeedPost>,
-    count: usize,
+pub(crate) struct Feed {
+    pub(crate) user: AppUser,
+    pub(crate) posts: Vec<FeedPost>,
+    pub(crate) count: usize,
 }
 
 #[derive(Serialize)]
-struct Post {
-    id: i64,
-    user_id: i32,
-    title: String,
-    body: String,
-    created_at: DateTime<Utc>,
+pub(crate) struct Post {
+    pub(crate) id: i64,
+    pub(crate) user_id: i32,
+    pub(crate) title: String,
+    pub(crate) body: String,
+    pub(crate) created_at: DateTime<Utc>,
 }
 
 #[derive(Deserialize)]
-struct FeedQuery {
-    limit: Option<i64>,
+pub(crate) struct FeedQuery {
+    pub(crate) limit: Option<i64>,
 }
 
 #[derive(Deserialize)]
-struct PostIn {
-    title: String,
-    body: String,
+pub(crate) struct PostIn {
+    pub(crate) title: String,
+    pub(crate) body: String,
 }
 
-fn bad_request(msg: &str) -> Response {
+/// The same checks as the Postgres routes: feed limit 1..=50, title 1..=200
+/// characters, body 1..=5000.
+pub(crate) fn feed_limit(q: &FeedQuery) -> Result<i64, Response> {
+    let limit = q.limit.unwrap_or(20);
+    if (1..=50).contains(&limit) { Ok(limit) } else { Err(bad_request("limit must be an integer from 1 to 50")) }
+}
+
+pub(crate) fn check_post(input: &PostIn) -> Result<(), Response> {
+    if !(1..=200).contains(&input.title.chars().count()) {
+        return Err(bad_request("title must be 1 to 200 characters"));
+    }
+    if !(1..=5000).contains(&input.body.chars().count()) {
+        return Err(bad_request("body must be 1 to 5000 characters"));
+    }
+    Ok(())
+}
+
+pub(crate) fn bad_request(msg: &str) -> Response {
     (StatusCode::BAD_REQUEST, Json(json!({ "error": msg }))).into_response()
 }
 

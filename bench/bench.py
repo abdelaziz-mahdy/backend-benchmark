@@ -15,7 +15,7 @@ from pathlib import Path
 from benchlib import appcheck, calibrate, deep, foam_rpc, machine, manifest, power, quick, recovery, slo
 # Re-exported: tests and older scripts reach these through bench.
 from benchlib.deep import climb, run_rep, try_twice  # noqa: F401
-from benchlib.stack import BENCH, PORT, Stack, log, vacuum_db, wait_healthy  # noqa: F401
+from benchlib.stack import BENCH, PORT, Stack, app_resources, log, vacuum_db, wait_healthy  # noqa: F401
 
 ROOT = BENCH.parent
 RESULTS = Path(os.environ.get("BENCH_RESULTS", ROOT / "results"))
@@ -346,9 +346,14 @@ def main():
             variant=item.variant.id,
             db=item.variant.db,
             pgbouncer=item.variant.pgbouncer,
+            embedded_store=item.variant.embedded_store,
+            app_cores=app_resources(cpus, item.variant.embedded_store)[1],
+            group=item.variant.group,
+            durability=item.variant.durability,
             api_style=item.api_style,
             notes=item.variant.notes or item.manifest.get("notes"),
-            implementation=item.manifest.get("implementation"),
+            # A variant's own lines (its store, its pool) over the backend's.
+            implementation={**(item.manifest.get("implementation") or {}), **(item.variant.implementation or {})} or None,
         )
         stack = Stack(item, cpus)
         log(f"== {item.key}: build")

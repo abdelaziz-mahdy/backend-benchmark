@@ -26,7 +26,7 @@ def role_of(name, project="bench"):
         return None
     if "-benchmark-" in name:
         return "app"
-    if "-db-" in name:
+    if "-db-" in name or "-pgrust-" in name:
         return "db"
     if "-pgbouncer-" in name:
         return "pgbouncer"

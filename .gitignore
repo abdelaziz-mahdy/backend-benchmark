@@ -14,3 +14,6 @@ bench/.tmp/
 site/dist/
 site/.astro/
 site/public/data/
+
+# Local cargo builds of the Rust backends
+backends/rust/*/app/target/

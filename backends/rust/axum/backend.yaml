@@ -10,6 +10,36 @@ extra_scenarios: [app_mix]
 variants:
   - id: postgres
     db: postgres
+    # Keeps the plain key (rust-axum) and its history now that the storage
+    # variants below exist.
+    suffix: false
+  # Storage tab: the same app on other stores (docs/superpowers/specs/2026-12-13-storage-tab-design.md).
+  - id: pgbouncer
+    label: PgBouncer
+    db: postgres
+    pgbouncer: true
+    group: storage
+    durability: synced
+    notes: "The same app and Postgres, with PgBouncer (transaction pooling) between them."
+    implementation:
+      pool: "20 (deadpool-postgres) to PgBouncer, which keeps 50 to Postgres"
+  - id: pgrust
+    label: pgrust
+    db: pgrust
+    group: storage
+    durability: synced
+    notes: "The same app on pgrust 0.4-beta, Postgres rewritten in Rust, with Postgres's settings."
+  - id: sqlite
+    label: SQLite
+    db: none
+    app_data: own
+    embedded_store: true
+    group: storage
+    durability: synced
+    notes: "The same routes on SQLite inside the app's process (WAL, synchronous=FULL), with the database's 3 cores and 2 GB added to the app's."
+    implementation:
+      db_access: "rusqlite with prepared statements, hand-written SQL"
+      pool: "1 writer and 20 readers (deadpool-sqlite, on tokio's blocking threads)"
 notes: "Same DB stack, pool and SQL as rust actix-web; only the HTTP layer differs."
 # How this backend is run and talks to the database; shown on the dashboard.
 implementation:

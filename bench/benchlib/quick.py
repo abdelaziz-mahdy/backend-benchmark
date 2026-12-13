@@ -189,10 +189,10 @@ def headline(phases, ceiling_rps=None):
     }
 
 
-def loadgen_cores(cpus, scenario):
+def loadgen_cores(cpus, scenario, embedded_store=False):
     """The load tool's cpuset and core count for a scenario: no_db adds the
-    idle database cores to its own."""
-    if scenario != "no_db" or "db" not in cpus:
+    idle database cores to its own, unless the app runs on them."""
+    if scenario != "no_db" or "db" not in cpus or embedded_store:
         return cpus["k6"], cpus["k6_cores"]
     first = int(cpus["db"].split("-")[0])
     last = int(cpus["k6"].split("-")[-1])
@@ -218,7 +218,7 @@ def run_variant(stack, item, scenarios, run_dir, digest, cpus, ceilings=None,
     try:
         for i, scenario in enumerate(scenarios):
             rep_dir = run_dir / item.key / scenario / "rep-1"
-            cpuset, cores = loadgen_cores(cpus, scenario)
+            cpuset, cores = loadgen_cores(cpus, scenario, item.variant.embedded_store)
             ceiling = (ceilings or {}).get(scenario)
             results[scenario] = measured_on_ac(
                 lambda: run_scenario(stack, scenario, rep_dir, digest, cores, sampler,

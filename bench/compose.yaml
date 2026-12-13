@@ -26,6 +26,29 @@ services:
       timeout: 5s
       retries: 30
 
+  # pgrust (Postgres rewritten in Rust) as a drop-in for db: same settings,
+  # init script and limits. Reachable as "db", so backends need no change.
+  pgrust:
+    image: malisper/pgrust:v0.4-beta
+    profiles: [pgrust]
+    cpuset: "${DB_CPUSET:-2-3}"
+    mem_limit: 2g
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    command: postgres -c max_connections=500 -c shared_buffers=512MB -c synchronous_commit=on
+    volumes:
+      - ./sql/app_schema.sql:/docker-entrypoint-initdb.d/10-app.sql:ro
+    networks:
+      default:
+        aliases: [db]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
   pgbouncer:
     image: edoburu/pgbouncer:v1.26.1-p0
     profiles: [pgbouncer]
@@ -54,14 +77,16 @@ services:
         BENCH_VARIANT: ${BENCH_VARIANT:-postgres}
     image: bench-app-${BACKEND_SLUG:?BACKEND_SLUG is required}
     cpuset: "${APP_CPUSET:-0-1}"
-    mem_limit: 2g
+    # An app with its store inside (SQLite, FOAM's journal) gets the
+    # database's cores and memory too; see embedded_store in manifest.py.
+    mem_limit: ${APP_MEM:-2g}
     environment:
       DATABASE_HOST: ${DATABASE_HOST-db}
       DATABASE_PORT: "5432"
       DATABASE_NAME: postgres
       DATABASE_USER: postgres
       DATABASE_PASSWORD: postgres
-      BENCH_CPUS: "2"
+      BENCH_CPUS: "${APP_CORES:-2}"
       BENCH_VARIANT: ${BENCH_VARIANT:-postgres}
       # Signs app_mix's login tokens; a fixed test value, also in
       # benchlib/appdata.py and scenarios/lib.js.
@@ -70,6 +95,9 @@ services:
       - "127.0.0.1:${BENCH_PORT:-18000}:8000"
     depends_on:
       db:
+        condition: service_healthy
+        required: false
+      pgrust:
         condition: service_healthy
         required: false
       pgbouncer:

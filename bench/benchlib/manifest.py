@@ -73,10 +73,14 @@ def feature_problems(raw):
     return problems
 
 
+# Stores the bench starts as a container, with bench/sql's data loaded.
+SQL_DBS = ("postgres", "pgrust")
+
+
 @dataclass
 class Variant:
     id: str
-    db: str = "postgres"  # "postgres" or "none"
+    db: str = "postgres"  # "postgres", "pgrust" (Postgres rewritten in Rust, same protocol) or "none"
     pgbouncer: bool = False
     notes: str | None = None  # this variant's own note, over the shared one
     # Plain name on the dashboard ("relic native"), over the variant id; the
@@ -96,10 +100,24 @@ class Variant:
     # (the rows bench/sql/app_schema.sql loads) into its own store, so it
     # runs the APP_SCENARIOS too. FOAM's embedded variants do.
     app_data: str | None = None
+    # True when the app keeps its data in its own process (SQLite, FOAM's
+    # journal): it then gets the database's cores and memory too, the same
+    # total as an app plus its database, and the load tool stays off them.
+    embedded_store: bool = False
+    # "storage": measured for the Storage tab (the same app on different
+    # stores), not for the main ranking, where every app has 2 cores and the
+    # same Postgres.
+    group: str | None = None
+    # How a save reaches disk, shown on the Storage tab: "synced" (on disk
+    # before the reply) or "written" (handed to the OS, not synced).
+    durability: str | None = None
+    # Lines of `implementation:` that differ in this variant (its store, its
+    # pool), over the backend's own.
+    implementation: dict | None = None
 
     @property
     def has_app_data(self):
-        return self.db == "postgres" or self.app_data == "own"
+        return self.db in SQL_DBS or self.app_data == "own"
 
 
 @dataclass
@@ -136,11 +154,18 @@ class Item:
             profiles.append("postgres")
             if self.variant.pgbouncer:
                 profiles.append("pgbouncer")
+        elif self.variant.db == "pgrust":
+            profiles.append("pgrust")
         return profiles
 
     @property
+    def db_service(self):
+        """The compose service that holds the data, or None."""
+        return {"postgres": "db", "pgrust": "pgrust"}.get(self.variant.db)
+
+    @property
     def database_host(self):
-        if self.variant.db != "postgres":
+        if self.variant.db not in SQL_DBS:
             return ""
         return "pgbouncer" if self.variant.pgbouncer else "db"
 
