@@ -64,8 +64,13 @@ export function onPicks(l: Listener): void {
   l(current());
 }
 
+/** How long "Cleared ... Undo" stays up before the bar closes on its own. */
+export const UNDO_MS = 10_000;
+
 /** The bar at the bottom: "Compare A and B" · Clear · Compare (n). Clear
- * acts at once and offers Undo. [runQuery] keeps an older run. */
+ * acts at once and offers Undo for [UNDO_MS]; the time stops while the
+ * pointer is over the bar or the keyboard focus is in it. [runQuery]
+ * keeps an older run. */
 export function mountTray(runQuery: () => string): void {
   const tray = document.createElement('div');
   tray.className = 'tray';
@@ -74,6 +79,42 @@ export function mountTray(runQuery: () => string): void {
   tray.hidden = true;
   document.body.append(tray);
   let undo: Pick[] | null = null;
+  let timer: number | undefined;
+  let hovered = false;
+  const stopTimer = () => window.clearTimeout(timer);
+  // Keyboard focus only: a mouse click on Clear also moves focus to Undo,
+  // and that must not keep the bar up for good.
+  const keyboardInside = () => {
+    const a = document.activeElement;
+    return !!a && tray.contains(a) && a.matches(':focus-visible');
+  };
+  const startTimer = () => {
+    stopTimer();
+    if (!undo || hovered || keyboardInside()) return;
+    timer = window.setTimeout(() => {
+      const hadFocus = tray.contains(document.activeElement);
+      undo = null;
+      draw(current());
+      // Undo is gone: keep keyboard users on the page, not on <body>.
+      const main = document.querySelector<HTMLElement>('main');
+      if (hadFocus && main) {
+        if (!main.hasAttribute('tabindex')) main.tabIndex = -1;
+        main.focus({ preventScroll: true });
+      }
+    }, UNDO_MS);
+  };
+  tray.addEventListener('pointerenter', () => {
+    hovered = true;
+    stopTimer();
+  });
+  tray.addEventListener('pointerleave', () => {
+    hovered = false;
+    startTimer();
+  });
+  tray.addEventListener('focusin', () => {
+    if (keyboardInside()) stopTimer();
+  });
+  tray.addEventListener('focusout', () => window.setTimeout(startTimer));
 
   const draw = (picks: Pick[]) => {
     if (!picks.length && !undo) {
@@ -104,15 +145,20 @@ export function mountTray(runQuery: () => string): void {
       undo = current();
       setPicks([]);
       tray.querySelector<HTMLButtonElement>('[data-undo]')?.focus();
+      startTimer();
     } else if (t.hasAttribute('data-undo') && undo) {
       const back = undo;
       undo = null;
+      stopTimer();
       setPicks(back);
     }
   });
-  // Undo stays until the next pick.
+  // A new pick also ends the Undo offer.
   listeners.add((picks) => {
-    if (picks.length) undo = null;
+    if (picks.length) {
+      undo = null;
+      stopTimer();
+    }
   });
   onPicks(draw);
   // An older run drawn after load (?run=): its link keeps the run.
