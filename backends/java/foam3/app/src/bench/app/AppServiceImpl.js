@@ -3,7 +3,7 @@ foam.CLASS({
   name: 'AppServiceImpl',
 
   documentation: `Server side of AppService, on appUserDAO and postDAO
-    (PostgresDAOs). Bad input throws foam.lang.ValidationException, which
+    (PostgresDAOs, or journalled MDAOs in the embedded variants). Bad input throws foam.lang.ValidationException, which
     reaches the client as an RPCErrorMessage; a missing post is null.`,
 
   implements: [

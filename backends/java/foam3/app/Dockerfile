@@ -28,6 +28,11 @@ COPY deployment ./deployment
 # off for every path (deployment/bench/services.jrl). Other variants keep it
 # off, like every other backend.
 ARG BENCH_VARIANT=embedded
+# The embedded variants' Everyday use data (app_mix): FOAM's build turns
+# journals/appUsers.jrl and posts.jrl into the repository journals the two
+# DAOs start from. The postgres variant reads the same rows from PostgreSQL.
+COPY tools ./tools
+RUN case "$BENCH_VARIANT" in embedded*) node tools/seed-app-journals.js journals ;; esac
 RUN if [ "$BENCH_VARIANT" = embedded-gzip ]; then \
       sed -i '/"excludedGzipPaths"/d' deployment/bench/services.jrl && \
       ! grep -q excludedGzipPaths deployment/bench/services.jrl; \

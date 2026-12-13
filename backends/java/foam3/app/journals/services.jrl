@@ -99,20 +99,28 @@ p({
   "serviceClass": "bench.notes.NoteHealthWebAgent"
 })
 
-// The real-app test (postgres variant only). appUserDAO and postDAO read the
-// app_user and post tables that bench/sql/app_schema.sql creates and fills;
+// The Everyday use test (app_mix). BENCH_VARIANT picks the storage, as for
+// noteDAO:
+//   postgres: PostgresDAOs on the app_user and post tables that
+//     bench/sql/app_schema.sql creates and fills
+//   embedded: MDAOs with SINGLE_JOURNALs "appUsers" and "posts", whose
+//     repository journals (appUsers.0, posts.0) hold the same rows; the
+//     Dockerfile writes them with tools/seed-app-journals.js
 // postDAO's SequenceNumberDAO continues after the seeded ids. No cache.
 p({
   "class": "foam.core.boot.CSpec",
   "name": "appUserDAO",
   "serve": false,
   "serviceScript": """
-    return new foam.dao.EasyDAO.Builder(x)
+    builder = new foam.dao.EasyDAO.Builder(x)
       .setOf(bench.app.App_user.getOwnClassInfo())
-      .setInnerDAO(new foam.dao.jdbc.PostgresDAO(x, bench.app.App_user.getOwnClassInfo()))
       .setAuthorize(false)
-      .setRuler(false)
-      .build();
+      .setRuler(false);
+    if ( "postgres".equals(System.getenv("BENCH_VARIANT")) )
+      builder.setInnerDAO(new foam.dao.jdbc.PostgresDAO(x, bench.app.App_user.getOwnClassInfo()));
+    else
+      builder.setJournalType(foam.dao.JournalType.SINGLE_JOURNAL).setJournalName("appUsers");
+    return builder.build();
   """
 })
 
@@ -121,13 +129,22 @@ p({
   "name": "postDAO",
   "serve": false,
   "serviceScript": """
-    return new foam.dao.EasyDAO.Builder(x)
+    builder = new foam.dao.EasyDAO.Builder(x)
       .setOf(bench.app.Post.getOwnClassInfo())
-      .setInnerDAO(new foam.dao.jdbc.PostgresDAO(x, bench.app.Post.getOwnClassInfo()))
       .setSeqNo(true)
       .setAuthorize(false)
-      .setRuler(false)
-      .build();
+      .setRuler(false);
+    if ( "postgres".equals(System.getenv("BENCH_VARIANT")) ) {
+      builder.setInnerDAO(new foam.dao.jdbc.PostgresDAO(x, bench.app.Post.getOwnClassInfo()));
+    } else {
+      // The feed reads one user's posts, newest first: index user_id, as
+      // Postgres's post_user_newest index does. About 50 posts a user, so
+      // the sort by time after the index lookup is small.
+      builder.setJournalType(foam.dao.JournalType.SINGLE_JOURNAL).setJournalName("posts");
+      return builder.build()
+        .addPropertyIndex(new foam.lang.PropertyInfo[] { bench.app.Post.USER_ID });
+    }
+    return builder.build();
   """
 })
 

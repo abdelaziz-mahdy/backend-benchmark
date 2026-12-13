@@ -8,7 +8,9 @@ ALL_SCENARIOS = ["no_db", "db_read", "db_write", "db_mixed", "app_mix"]
 DB_SCENARIOS = {"db_read", "db_write", "db_mixed", "app_mix"}
 # Need the backend to implement more than the notes contract, so a backend runs
 # them only when its backend.yaml lists them under `extra_scenarios:`, and only
-# in its Postgres variants. Their data comes from bench/sql, not seed.js.
+# in variants that have their data: Postgres variants (bench/sql loads it,
+# not seed.js) and variants marked `app_data: own`, which load the same rows
+# into their own store.
 APP_SCENARIOS = {"app_mix"}
 # What every backend runs unless its backend.yaml lists `scenarios:`.
 BASE_SCENARIOS = [s for s in ALL_SCENARIOS if s not in APP_SCENARIOS]
@@ -90,6 +92,14 @@ class Variant:
     # browser does. k6 does not by default, so a server that gzips only when
     # asked (FOAM) sends plain replies otherwise.
     accept_gzip: bool = False
+    # "own": a variant without Postgres that loads the Everyday use data
+    # (the rows bench/sql/app_schema.sql loads) into its own store, so it
+    # runs the APP_SCENARIOS too. FOAM's embedded variants do.
+    app_data: str | None = None
+
+    @property
+    def has_app_data(self):
+        return self.db == "postgres" or self.app_data == "own"
 
 
 @dataclass
@@ -160,7 +170,7 @@ def load_items(root: Path):
                         app_dir=backend_dir / "app",
                         manifest=manifest,
                         variant=variant,
-                        scenarios=list(scenarios) + (extra if variant.db == "postgres" else []),
+                        scenarios=list(scenarios) + (extra if variant.has_app_data else []),
                         history_version=version,
                     )
                 )
