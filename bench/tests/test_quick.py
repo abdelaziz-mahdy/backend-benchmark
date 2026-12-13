@@ -252,3 +252,62 @@ def test_calibrate_app_targets(tmp_path):
         assert (t["method"], t["url"]) == ("GET", "http://benchmark:8000/app_reply/")
         assert t["header"]["Authorization"][0].startswith("Bearer ey")
         assert "body" not in t
+
+
+def test_next_confirm_steps_down_or_under_what_it_answered():
+    # Missed 12,400 answering 10,332: just under what it answered wins.
+    assert quick.next_confirm_rate(12_400, {"target_rps": 12_400, "ok_rps": 10_332.0}) == 9_800
+    # Missed while answering it all (slow replies): 5% of the best rate lower.
+    assert quick.next_confirm_rate(24_350, {"target_rps": 24_350, "ok_rps": 24_350.0}) == 23_150
+    # Never under half the best search rate.
+    assert quick.next_confirm_rate(10_000, {"target_rps": 5_200, "ok_rps": 5_200.0}) is None
+
+
+def test_confirm_keeps_stepping_down_until_a_hold_passes(tmp_path, monkeypatch):
+    fake(monkeypatch)
+
+    class Tiring(FakeStack):
+        # Holds 9,000 for 15 s, but only 7,200 for 30 s, answering 7,500.
+        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
+            if duration_s == quick.CONFIRM_S:
+                self.limit, self.capacity = 7_200, 7_500
+            r = super().load(scenario, rate, duration_s, out_name, workers, cpuset)
+            self.limit, self.capacity = 9_000, 10_000
+            return r
+
+    stack = Tiring(tmp_path)
+    result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
+    # 8.9k misses answering 7.5k, so the next hold is 95% of that.
+    assert rates(stack)[-3:] == [8_900, 7_100, 20_000]
+    assert result["quick"]["sustained_rps"] == 7_100 and result["quick"]["confirmed"]
+
+
+def test_a_miss_before_anything_passed_is_tried_again(tmp_path, monkeypatch):
+    fake(monkeypatch)
+
+    class Cold(FakeStack):
+        # The first fixed-rate step runs cold and misses whatever the rate.
+        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
+            self.cold = getattr(self, "cold", 1)
+            if rate and self.cold:
+                self.cold -= 1
+                self.limit = 0
+            r = super().load(scenario, rate, duration_s, out_name, workers, cpuset)
+            self.limit = 9_000
+            return r
+
+    stack = Cold(tmp_path)
+    result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
+    # 8k misses cold; 6.4k ... 7.85k pass and the search closes in under 8k;
+    # 8k is tried again, passes, and the search goes on above it.
+    search = [r for r, d, _ in stack.calls if d == quick.SEARCH_STEP_S]
+    assert search[0] == 8_000 and search.count(8_000) == 2
+    assert result["quick"]["sustained_rps"] > 8_000
+
+
+def test_a_miss_after_a_pass_is_not_tried_again(tmp_path, monkeypatch):
+    fake(monkeypatch)
+    stack = FakeStack(tmp_path)
+    quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
+    search = [r for r, d, _ in stack.calls if d == quick.SEARCH_STEP_S]
+    assert search == [8_000, 9_200, 8_600, 8_900]
