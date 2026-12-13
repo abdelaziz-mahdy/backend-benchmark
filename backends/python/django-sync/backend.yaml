@@ -2,8 +2,8 @@ name: Django (sync)
 language: python
 framework: django
 kind: framework
-version: "6.1.1"
-runtime: python 3.14
+version: "6.1.4"
+runtime: python 3.15
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]
 variants:

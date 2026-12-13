@@ -1,4 +1,4 @@
-django==6.1.1
-psycopg[binary]==3.3.6
-uvicorn[standard]==0.54.0
+django==6.1.4
+psycopg[binary]==3.3.10
+uvicorn[standard]==0.56.0
 pyjwt==2.15.1

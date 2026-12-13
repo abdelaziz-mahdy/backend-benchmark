@@ -3,7 +3,7 @@ language: python
 framework: litestar
 kind: framework
 version: "2.25.0"
-runtime: python 3.14
+runtime: python 3.15
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]
 variants:
