@@ -1,0 +1,17 @@
+---
+// Storage (/storage/): the same app on different data stores, from the
+// newest run's storage variants.
+import Frame from '../layouts/Frame.astro';
+import '../styles/storage.css';
+import { latestContext } from '../lib/build';
+import { storageMeta, storagePage } from '../lib/render/storage';
+
+const ctx = await latestContext();
+const meta = storageMeta(ctx);
+---
+
+<Frame title={meta.title} description={meta.description} path="storage/" current="storage">
+  <div id="page" data-page="storage">
+    <Fragment set:html={storagePage(ctx)} />
+  </div>
+</Frame>

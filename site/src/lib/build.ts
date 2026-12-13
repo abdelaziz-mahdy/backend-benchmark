@@ -1,7 +1,7 @@
 // What the pages need at build time: the run index, the newest run and the
 // history, each read once per build and shared by every page.
 
-import { loadBackend, loadHistory, loadIndex, loadSummary, withDetail } from './data';
+import { findBackend, loadBackend, loadHistory, loadIndex, loadSummary, withDetail } from './data';
 import { buildSource } from './data-fs';
 import { QUESTION, aboutLine, ordinal, rankingDescription, sustainedText, testInfo } from './copy';
 import { headlineValue, rankRows, testsOf } from './metrics';
@@ -55,7 +55,7 @@ export async function everyFramework(): Promise<{ key: string; name: string }[]>
  * null when the newest run did not measure it. */
 export async function frameworkContext(key: string): Promise<FrameworkContext | null> {
   const ctx = await latestContext();
-  const b = ctx.run.backends.find((x) => x.key === key);
+  const b = findBackend(ctx.run, key);
   if (!b) return null;
   historyP ??= loadHistory(buildSource());
   const detail = await loadBackend(ctx.run.id, key, buildSource());
@@ -71,7 +71,8 @@ export function frameworkMeta(f: FrameworkContext): { title: string; description
     .map((t) => {
       const all = rankRows(f.run, t).filter((r) => r.result);
       const i = all.findIndex((r) => r.backend.key === b.key);
-      return `${testInfo(t).short}: ${sustainedText(headlineValue(b.scenarios[t]), b.scenarios[t].loadgenBound)} a second, ${ordinal(i + 1)} of ${all.length}`;
+      const place = i < 0 ? '' : `, ${ordinal(i + 1)} of ${all.length}`;
+      return `${testInfo(t).short}: ${sustainedText(headlineValue(b.scenarios[t]), b.scenarios[t].loadgenBound)} a second${place}`;
     });
   return {
     title: `${b.name}: how much traffic it handles · Backend Bench`,

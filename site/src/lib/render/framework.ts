@@ -127,7 +127,7 @@ function rankTable(f: FrameworkContext): string {
           return `<td class="num m-${m}" data-label="${esc(rankLabel(m, run))}"><span class="v">${esc(text)}</span>${failed}</td>`;
         })
         .join('');
-      return `<tr><th scope="row">${icon(testIcon(t), 18)}${esc(testInfo(t).short)}</th><td class="num place">${esc(`${ordinal(i + 1)} of ${all.length}`)}</td>${cells}</tr>`;
+      return `<tr><th scope="row">${icon(testIcon(t), 18)}${esc(testInfo(t).short)}</th><td class="num place">${esc(i < 0 ? 'Storage test' : `${ordinal(i + 1)} of ${all.length}`)}</td>${cells}</tr>`;
     })
     .join('');
   const heads = measures.map((m) => `<th scope="col" class="num">${esc(rankLabel(m, run))}${tip(`fw-${m}`, rankHelp(m, run), rankLabel(m, run))}</th>`).join('');

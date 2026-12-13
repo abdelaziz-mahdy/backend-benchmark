@@ -27,6 +27,7 @@ export function sitePages(ctx: RunContext, frameworks: { key: string }[]): [stri
     ['compare/', 'Compare up to four frameworks side by side (?k=key1,key2)'],
     ['history/', 'How the results changed from run to run'],
     ['method/', "How it's measured: the method, the limits, the computer"],
+    ['storage/', 'The same app on different data stores (Postgres, PgBouncer, pgrust, SQLite, FOAM journal)'],
     ['contributions/', 'Fixes this benchmark led to in other projects'],
     ...frameworks.map((f): [string, string] => [`backend/${f.key}/`, f.key]),
   ];
