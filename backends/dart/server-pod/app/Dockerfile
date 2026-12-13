@@ -1,4 +1,4 @@
-FROM dart:3.14.0 AS build
+FROM dart:3.14.3 AS build
 # An older Serverpod release to build for the version history (see `history`
 # in backend.yaml); empty builds the version pinned in pubspec.lock.
 ARG FRAMEWORK_VERSION=

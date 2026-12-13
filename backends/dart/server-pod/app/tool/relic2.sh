@@ -1,7 +1,9 @@
 #!/bin/sh
 # Builds the Relic 2.0.1 variants of the Serverpod benchmark (see
 # backend.yaml). Serverpod 4.1.2 pins relic 2.0.0-rc.4 and serves through
-# relic_io; these variants move it to the Relic 2.0.1 release:
+# relic_io; these variants move it to the Relic 2.0.1 release (the native
+# one stays on Serverpod 4.1.2 for comparison, though the app is on a newer
+# Serverpod that serves through relic_native by default):
 #   relic-2.0.1         relic, relic_core and relic_io overridden to 2.0.1
 #   relic-native-2.0.1  the same, plus Serverpod patched to start Relic's
 #                       native adapter (app.serveNative) instead of
@@ -24,6 +26,8 @@ dependency_overrides:
 YAML
 if [ "$variant" != relic-2.0.1 ]; then
   # Vendor the pinned Serverpod and patch its server start.
+  sed -i 's/^  serverpod: .*/  serverpod: 4.1.2/' pubspec.yaml
+  rm -f pubspec.lock
   dart pub get
   src="${PUB_CACHE:-$HOME/.pub-cache}/hosted/pub.dev/serverpod-4.1.2"
   mkdir -p vendor && cp -R "$src" vendor/serverpod

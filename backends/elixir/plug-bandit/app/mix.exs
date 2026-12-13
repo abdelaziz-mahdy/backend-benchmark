@@ -18,8 +18,8 @@ defmodule Notes.MixProject do
 
   defp deps do
     [
-      {:bandit, "1.15.0"},
-      {:plug, "1.20.5"},
+      {:bandit, "1.16.0"},
+      {:plug, "1.20.6"},
       {:postgrex, "0.23.0"},
       {:jason, "1.4.5"},
       {:joken, "2.8.0"}
