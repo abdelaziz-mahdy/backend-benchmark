@@ -9,6 +9,8 @@ variants:
   - id: embedded
     label: ''
     db: none
+    # Ships the Everyday use rows as FOAM journals (tools/seed-app-journals.js).
+    app_data: own
     notes: "Keeps its notes in memory and writes every change to a file on disk; it uses no database."
   - id: postgres
     label: ''
@@ -18,10 +20,11 @@ variants:
     label: gzip
     db: none
     accept_gzip: true
+    app_data: own
     notes: "Like embedded, with FOAM's default gzip left on: replies are compressed when the client asks for it."
 # NoteService is called with FOAM's box RPC (POST /service/noteService).
 api_style: foam_rpc
-# Real-app test (postgres variant only): AppService box RPC at
+# Everyday use test (every variant): AppService box RPC at
 # /service/appService (feed, getPost, createPost) behind a JWT check.
 extra_scenarios: [app_mix]
 health_path: /service/health

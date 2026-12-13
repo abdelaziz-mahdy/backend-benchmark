@@ -120,7 +120,7 @@ served `noteService`, `SessionServerBox` then accepts calls without a
 `AuthorizationDAO`) and `setRuler(false)`, and is not served itself
 (`"serve": false`): clients reach it only through `noteService`.
 
-### Real-app test (`app_mix`, postgres variant)
+### Everyday use test (`app_mix`, every variant)
 
 `AppService` (`feed(limit)`, `getPost(id)`, `createPost(post)`) is called with
 box RPC like `noteService`, at `POST /service/appService`. The `appService`
@@ -130,12 +130,23 @@ ships), answers `401` when it is missing or bad, and otherwise serves the RPC
 exactly as NanoRouter serves a `serve: true` CSpec, with the user id from
 `sub` in the context as `benchUserId`.
 
-`appUserDAO` and `postDAO` are EasyDAOs over PostgresDAOs on the `app_user`
-and `post` tables that `bench/sql/app_schema.sql` creates (PostgresDAO names
-the table after the class, hence `App_user`). The feed is two queries: the
-user by id, then `where user_id = ? order by created_at desc, id desc limit
-20`. `postDAO`'s `SequenceNumberDAO` continues after the seeded ids. There is
-no cache.
+In the postgres variant, `appUserDAO` and `postDAO` are EasyDAOs over
+PostgresDAOs on the `app_user` and `post` tables that `bench/sql/app_schema.sql`
+creates (PostgresDAO names the table after the class, hence `App_user`). The
+feed is two queries: the user by id, then `where user_id = ? order by
+created_at desc, id desc limit 20`.
+
+In the embedded variants they are EasyDAOs over MDAOs with `SINGLE_JOURNAL`s
+`appUsers` and `posts`, like `noteDAO`. Their starting data is the same 1,000
+users and 50,000 posts: the Dockerfile runs `tools/seed-app-journals.js`, which
+writes `journals/appUsers.jrl` and `journals/posts.jrl`, and FOAM's build turns
+them into the repository journals `appUsers.0` and `posts.0` that the DAOs
+replay at startup. Posts written under load go to the runtime journals.
+`postDAO` has an index on `user_id`, as Postgres has `post_user_newest`; the
+feed's sort by time then covers about 50 posts.
+
+Either way `postDAO`'s `SequenceNumberDAO` continues after the seeded ids, and
+there is no cache.
 
 FOAM has no HTTP status codes in box RPC, so the harness maps its replies
 (`bench/benchlib/foam_rpc.py`, `unwrap_app`): a `null` return is 404 (no such

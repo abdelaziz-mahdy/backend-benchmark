@@ -100,6 +100,18 @@ def test_app_mix_only_for_postgres_opt_in(tmp_path):
     assert items["none"].scenarios == ["no_db", "db_read", "db_write", "db_mixed"]
 
 
+def test_app_mix_for_a_variant_with_its_own_data(tmp_path):
+    write_manifest(tmp_path, {
+        "name": "x",
+        "extra_scenarios": ["app_mix"],
+        "variants": [{"id": "none", "db": "none"}, {"id": "own", "db": "none", "app_data": "own"}],
+    })
+    items = {i.variant.id: i for i in manifest.load_items(tmp_path)}
+    assert "app_mix" not in items["none"].scenarios
+    assert items["own"].scenarios[-1] == "app_mix"
+    assert items["own"].profiles == []
+
+
 def test_without_extra_scenarios_the_four(tmp_path):
     write_manifest(tmp_path, {"name": "x"})
     (item,) = manifest.load_items(tmp_path)
