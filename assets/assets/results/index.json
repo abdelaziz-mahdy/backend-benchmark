@@ -141,6 +141,7 @@
     "2026-12-12_m2pro-10c-32g_01b54459_5f70",
     "2026-12-12_m2pro-10c-32g_57a0f29c_087e",
     "2026-12-12_m2pro-10c-32g_a0b5ae65_0384",
+    "2026-12-12_m2pro-10c-32g_198199c0_2110",
     "2026-12-12_m2pro-10c-32g_f5936732_232d"
    ],
    "headline": {
@@ -2073,60 +2074,60 @@
     },
     "rust-loco": {
      "db_mixed": {
-      "sustainable_rps": 16700.0,
-      "peak_rps": 17522.98816337942,
-      "p50_ms": 1.062583,
-      "p99_ms": 56.883167,
+      "sustainable_rps": 16150.0,
+      "peak_rps": 17585.581124110053,
+      "p50_ms": 0.597125,
+      "p99_ms": 24.445583,
       "error_rate": 0.0,
-      "app_cpu": 191.12799999999996,
-      "app_mem_mb": 447.1999999999999,
-      "bytes_in": 778.0526365164211,
-      "bytes_out": 158.81643985453152
+      "app_cpu": 186.7112,
+      "app_mem_mb": 447.9680000000001,
+      "bytes_in": 777.7882324774047,
+      "bytes_out": 158.81758420484496
      },
      "db_read": {
-      "sustainable_rps": 17350.0,
-      "peak_rps": 20209.747707593888,
-      "p50_ms": 10.769083,
-      "p99_ms": 22.852291,
+      "sustainable_rps": 17750.0,
+      "peak_rps": 20645.25863296916,
+      "p50_ms": 1.582209,
+      "p99_ms": 11.48625,
       "error_rate": 0.0,
-      "app_cpu": 191.738,
-      "app_mem_mb": 256.97600000000006,
-      "bytes_in": 653.4805228738079,
-      "bytes_out": 138.60000000056257
+      "app_cpu": 190.30039999999997,
+      "app_mem_mb": 440.028,
+      "bytes_in": 902.5500734518865,
+      "bytes_out": 138.6000000006811
      },
      "db_write": {
-      "sustainable_rps": 17200.0,
-      "peak_rps": 18074.81130298282,
-      "p50_ms": 1.183541,
-      "p99_ms": 26.040708,
+      "sustainable_rps": 17150.0,
+      "peak_rps": 18654.972682737254,
+      "p50_ms": 0.93575,
+      "p99_ms": 29.571625,
       "error_rate": 0.0,
-      "app_cpu": 179.922,
-      "app_mem_mb": 494.50000000000006,
+      "app_cpu": 171.53159999999997,
+      "app_mem_mb": 451.744,
       "bytes_in": 260.0,
       "bytes_out": 239.0
      },
      "no_db": {
-      "sustainable_rps": 103350.0,
-      "peak_rps": 124526.20256348784,
-      "p50_ms": 3.378125,
-      "p99_ms": 32.164041,
+      "sustainable_rps": 99400.0,
+      "peak_rps": 124228.97131524039,
+      "p50_ms": 2.448042,
+      "p99_ms": 24.690125,
       "error_rate": 0.0,
-      "app_cpu": 189.368,
-      "app_mem_mb": 202.084,
+      "app_cpu": 184.896,
+      "app_mem_mb": 46.18120000000001,
       "bytes_in": 211.0,
       "bytes_out": 136.0,
       "loadgen_bound": 1.0
      },
      "app_mix": {
-      "sustainable_rps": 12500.0,
-      "peak_rps": 13537.715668157614,
-      "p50_ms": 0.691833,
-      "p99_ms": 29.878208,
+      "sustainable_rps": 11900.0,
+      "peak_rps": 12508.519271017814,
+      "p50_ms": 0.944541,
+      "p99_ms": 27.006583,
       "error_rate": 0.0,
-      "app_cpu": 187.56208333333336,
-      "app_mem_mb": 36.80708333333333,
-      "bytes_in": 1533.3871333333334,
-      "bytes_out": 356.7303466645613
+      "app_cpu": 187.31600000000003,
+      "app_mem_mb": 450.9839999999999,
+      "bytes_in": 4951.0297364447915,
+      "bytes_out": 356.76564174325
      }
     },
     "swift-hummingbird": {
@@ -6491,6 +6492,99 @@
     }
    },
    "file": "runs/2026-12-12_m2pro-10c-32g_f5936732_232d.json"
+  },
+  {
+   "id": "2026-12-12_m2pro-10c-32g_198199c0_2110",
+   "kind": "run",
+   "date": "2026-12-13",
+   "machine": {
+    "cores": 10,
+    "cpu": "Apple M2 Pro",
+    "os": "Darwin 27.2.0",
+    "ram_gb": 32,
+    "slug": "m2pro-10c-32g"
+   },
+   "methodology": "v5-quick",
+   "dirty": false,
+   "contributor": null,
+   "backends": [
+    "rust-loco"
+   ],
+   "names": {
+    "rust-loco": "Loco"
+   },
+   "versions": {
+    "rust-loco": "1.4.0"
+   },
+   "scenarios": [
+    "app_mix",
+    "db_mixed",
+    "db_read",
+    "db_write",
+    "no_db"
+   ],
+   "runs": null,
+   "headline": {
+    "rust-loco": {
+     "app_mix": {
+      "sustainable_rps": 11900.0,
+      "peak_rps": 12508.519271017814,
+      "p50_ms": 0.944541,
+      "p99_ms": 27.006583,
+      "error_rate": 0.0,
+      "app_cpu": 187.31600000000003,
+      "app_mem_mb": 450.9839999999999,
+      "bytes_in": 4951.0297364447915,
+      "bytes_out": 356.76564174325
+     },
+     "db_mixed": {
+      "sustainable_rps": 16150.0,
+      "peak_rps": 17585.581124110053,
+      "p50_ms": 0.597125,
+      "p99_ms": 24.445583,
+      "error_rate": 0.0,
+      "app_cpu": 186.7112,
+      "app_mem_mb": 447.9680000000001,
+      "bytes_in": 777.7882324774047,
+      "bytes_out": 158.81758420484496
+     },
+     "db_read": {
+      "sustainable_rps": 17750.0,
+      "peak_rps": 20645.25863296916,
+      "p50_ms": 1.582209,
+      "p99_ms": 11.48625,
+      "error_rate": 0.0,
+      "app_cpu": 190.30039999999997,
+      "app_mem_mb": 440.028,
+      "bytes_in": 902.5500734518865,
+      "bytes_out": 138.6000000006811
+     },
+     "db_write": {
+      "sustainable_rps": 17150.0,
+      "peak_rps": 18654.972682737254,
+      "p50_ms": 0.93575,
+      "p99_ms": 29.571625,
+      "error_rate": 0.0,
+      "app_cpu": 171.53159999999997,
+      "app_mem_mb": 451.744,
+      "bytes_in": 260.0,
+      "bytes_out": 239.0
+     },
+     "no_db": {
+      "sustainable_rps": 99400.0,
+      "peak_rps": 124228.97131524039,
+      "p50_ms": 2.448042,
+      "p99_ms": 24.690125,
+      "error_rate": 0.0,
+      "app_cpu": 184.896,
+      "app_mem_mb": 46.18120000000001,
+      "bytes_in": 211.0,
+      "bytes_out": 136.0,
+      "loadgen_bound": 1.0
+     }
+    }
+   },
+   "file": "runs/2026-12-12_m2pro-10c-32g_198199c0_2110.json"
   },
   {
    "id": "2026-12-12_m2pro-10c-32g_a0b5ae65_0384",
