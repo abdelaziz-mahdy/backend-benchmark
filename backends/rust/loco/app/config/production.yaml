@@ -23,7 +23,11 @@ workers:
 database:
   uri: postgres://<%= get_env(name="DATABASE_USER", default="postgres") %>:<%= get_env(name="DATABASE_PASSWORD", default="postgres") %>@<%= get_env(name="DATABASE_HOST", default="db") %>:<%= get_env(name="DATABASE_PORT", default="5432") %>/<%= get_env(name="DATABASE_NAME", default="postgres") %>
   enable_logging: false
-  connect_timeout: <%= get_env(name="DB_CONNECT_TIMEOUT", default="500") %>
+  # SeaORM also uses connect_timeout as the pool's acquire timeout: how long a
+  # request waits for a free connection. Loco's generated 500 ms fails
+  # requests as soon as the pool is busy for half a second; 30 s is sqlx's
+  # and HikariCP's default, what the other backends wait.
+  connect_timeout: <%= get_env(name="DB_CONNECT_TIMEOUT", default="30000") %>
   idle_timeout: <%= get_env(name="DB_IDLE_TIMEOUT", default="500") %>
   min_connections: <%= get_env(name="DB_MIN_CONNECTIONS", default="1") %>
   max_connections: <%= get_env(name="DB_MAX_CONNECTIONS", default="20") %>

@@ -15,7 +15,7 @@ implementation:
   server: "Loco 1.4 `start` on axum 0.8 (release build, LTO, production environment)"
   concurrency: "one process, tokio multi-thread runtime, one worker thread per core (2)"
   db_access: "SeaORM 2.0 entities over sqlx-postgres, Loco migrations"
-  pool: "20 (database.max_connections)"
+  pool: "20 (database.max_connections), waits up to 30 s for a free connection (connect_timeout)"
 # What the framework gives you, so its numbers can be weighed fairly.
 # used: built in and on the measured request path; built_in: available but
 # not used here; none: needs your own code or another library.
