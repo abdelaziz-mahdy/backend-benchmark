@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-13T17:10:22+00:00",
+  "framework_version": "3.6.2",
+  "image_digest": "sha256:dc63007359d1be70f6043464e1ed8585582cb7c982ba8f1f195d200010b07207",
+  "quick": {
+    "burst_achieved_rps": 23848.9,
+    "burst_error_rate": 0.0,
+    "burst_p99_ms": 877.652251,
+    "burst_rps": 53600,
+    "confirmed": true,
+    "loadgen_bound": false,
+    "loadgen_ceiling_rps": 65652.1,
+    "peak_rps": 26806.92100878336,
+    "precision_share": 0.08206835836458667,
+    "probe_p99_ms": 22.014959,
+    "probe_workers": 256,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "search_steps": 5,
+    "sustained_p99_ms": 54.690625,
+    "sustained_rps": 23400,
+    "sustained_share": 0.8729089026051491
+  },
+  "runtime": "kotlin 2.5 on java 25",
+  "status": "ok"
+}

@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-13T14:24:34+00:00",
+  "framework_version": "0e7d521",
+  "image_digest": "sha256:ea76763f163ffbe2a6ad7dbef9e86428266264be5239c39456b46a8d533cd105",
+  "quick": {
+    "burst_achieved_rps": 24664.4,
+    "burst_error_rate": 0.0,
+    "burst_p99_ms": 576.516625,
+    "burst_rps": 49650,
+    "confirmed": true,
+    "loadgen_bound": false,
+    "loadgen_ceiling_rps": 132099.4,
+    "peak_rps": 24826.19238763181,
+    "precision_share": 0.03625203518717482,
+    "probe_p99_ms": 18.677958,
+    "probe_workers": 256,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "search_steps": 5,
+    "sustained_p99_ms": 57.480625,
+    "sustained_rps": 23700,
+    "sustained_share": 0.9546369265956035
+  },
+  "runtime": "zig 0.17.1",
+  "status": "ok"
+}

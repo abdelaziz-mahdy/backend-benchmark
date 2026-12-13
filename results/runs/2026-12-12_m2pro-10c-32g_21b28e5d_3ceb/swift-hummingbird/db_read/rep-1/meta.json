@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-13T13:41:19+00:00",
+  "framework_version": "2.29.0",
+  "image_digest": "sha256:d77266ae6ade70f373f44db441cb61fe2d3971523452b4cdce176f420d62c4e5",
+  "quick": {
+    "burst_achieved_rps": 18428.2,
+    "burst_error_rate": 0.0,
+    "burst_p99_ms": 1589.408293,
+    "burst_rps": 43650,
+    "confirmed": true,
+    "loadgen_bound": false,
+    "loadgen_ceiling_rps": 132099.4,
+    "peak_rps": 21817.078620534037,
+    "precision_share": 0.0343767381987663,
+    "probe_p99_ms": 15.046167,
+    "probe_workers": 256,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "search_steps": 5,
+    "sustained_p99_ms": 29.815292,
+    "sustained_rps": 20050,
+    "sustained_share": 0.9190048011803524
+  },
+  "runtime": "swift 6.4.3",
+  "status": "ok"
+}
