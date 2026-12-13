@@ -5,8 +5,8 @@
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .httpz = .{
-            .url = "git+https://github.com/karlseguin/http.zig#78059fc006466ece6580154da49df42f6aa8c118",
-            .hash = "httpz-0.0.0-PNVzrGZyCQBImiP3q-Wahx2Mw75JAFaet-5ckmRLsMBg",
+            .url = "git+https://github.com/karlseguin/http.zig#0e7d52126def9a59882f7d12d44b2d535ded2162",
+            .hash = "httpz-0.0.0-PNVzrLXgCQABoupbCrW98PvV9xV0oOTNZ_wyIODIh_k6",
         },
         .pg = .{
             .url = "git+https://github.com/karlseguin/pg.zig#59e71ce87238b29a67b897e553d2b97db2cea75c",

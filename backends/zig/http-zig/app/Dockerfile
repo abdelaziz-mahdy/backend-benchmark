@@ -1,4 +1,4 @@
-FROM alpine:3.22 AS build
+FROM alpine:3.25.0 AS build
 
 # Official Zig release tarball for the build machine's arch, checksum from
 # https://ziglang.org/download/index.json
@@ -29,7 +29,7 @@ COPY src ./src
 # Static binary (no libc), baseline CPU like the other compiled backends.
 RUN zig build -Doptimize=ReleaseFast -Dcpu=baseline --prefix /out
 
-FROM alpine:3.22
+FROM alpine:3.25.0
 # curl, as in the Go image, for poking the health path from inside.
 RUN apk add --no-cache curl
 WORKDIR /app
