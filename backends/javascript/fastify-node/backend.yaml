@@ -3,7 +3,7 @@ language: javascript
 framework: fastify
 kind: web_server
 version: "5.12.9"
-runtime: node 24.21 (LTS)
+runtime: node 26.15 (LTS)
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]
 variants:

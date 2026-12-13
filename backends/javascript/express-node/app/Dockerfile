@@ -1,4 +1,4 @@
-FROM node:24.21-slim
+FROM node:26.15.0-slim
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package*.json ./

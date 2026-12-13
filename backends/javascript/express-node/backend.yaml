@@ -2,8 +2,8 @@ name: Express (Node)
 language: javascript
 framework: express
 kind: web_server
-version: "5.2.1"
-runtime: node 24.21 (LTS)
+version: "5.3.0"
+runtime: node 26.15 (LTS)
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]
 variants:
