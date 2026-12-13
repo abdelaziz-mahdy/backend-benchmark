@@ -2,7 +2,7 @@
 """Writes site/test/fixtures/data: small v5, v4, deep and v1 runs in the
 site's data layout, cut from real runs, for the site's unit tests.
 
-Run after `python3 bench/report/report.py` (it reads that output):
+Builds the runs from results/ with bench/report/report.py:
 
   python3 site/test/fixtures/make_fixtures.py
 """
@@ -16,28 +16,27 @@ _spec = importlib.util.spec_from_file_location("report", ROOT / "bench" / "repor
 report = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(report)
 
-RUNS = ROOT / "benchmark-app" / "assets" / "results" / "runs"
 OUT = Path(__file__).resolve().parent / "data"
 
-# (file, backends kept, tests to drop per backend)
+# (run id, backends kept, tests to drop per backend)
 PICKS = [
     (
-        "2026-12-12_m2pro-10c-32g_01b54459_5f70.json",
+        "2026-12-12_m2pro-10c-32g_01b54459_5f70",
         ["go-gin", "java-foam3-embedded", "java-foam3-postgres", "dart-server-pod", "python-django-sync"],
         {},
     ),
     (
-        "2026-12-11_m2pro-10c-32g_66386c96_65a9.json",
+        "2026-12-11_m2pro-10c-32g_66386c96_65a9",
         ["go-gin", "rust-axum", "python-fast-api", "ruby-rails"],
         # A backend missing a test: its rows must say "not tested".
         {"ruby-rails": ["db_mixed"]},
     ),
     (
-        "2026-11-30_m2pro-10c-32g_7e328bcb_cfda.json",
+        "2026-11-30_m2pro-10c-32g_7e328bcb_cfda",
         ["dart-server-pod", "dart-server-pod-v4.1.1", "java-foam3-embedded", "zig-http-zig"],
         {},
     ),
-    ("legacy-v1.json", ["go-mux", "rust-actix-web", "python-fast-api"], {}),
+    ("legacy-v1", ["go-mux", "rust-actix-web", "python-fast-api"], {}),
 ]
 
 
@@ -52,10 +51,13 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     summaries, index = [], []
-    # The dashboard's own fixture, as it is.
-    smoke = json.loads((ROOT / "benchmark-app" / "test" / "fixtures" / "v5_quick_run.json").read_text())
-    for name, keep, drop in PICKS:
-        s = json.loads((RUNS / name).read_text())
+    built = {s["id"]: s for s in report.build_all(report.RESULTS, report.Problems(), report.BACKENDS)}
+    # A smoke run's summary, kept as it is.
+    smoke = json.loads((Path(__file__).resolve().parent / "v5_quick_run.json").read_text())
+    for run_id, keep, drop in PICKS:
+        s = built[run_id]
+        if s.get("kind") != "legacy":
+            report.add_overall_scores(s)
         s["backends"] = [b for b in s["backends"] if b["key"] in keep]
         for b in s["backends"]:
             for t in drop.get(b["key"], []):

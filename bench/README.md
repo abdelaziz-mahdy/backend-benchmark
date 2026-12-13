@@ -122,8 +122,9 @@ Nothing is overwritten. If a newer run on the same machine and methodology
 finds results for the same image digest, it records `"status": "cached"` and
 points at that run instead of measuring again.
 
-`report/report.py` turns `results/` into `benchmark-app/assets/results/`
-(`index.json` + one JSON per run). Those files are generated, not committed.
+`report/report.py` turns `results/` into `site/public/data/` (`index.json`,
+`history.json`, and per run a `summary.json` plus one JSON per backend). Those
+files are generated, not committed.
 
 ## Backend API styles
 

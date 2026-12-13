@@ -68,7 +68,7 @@ export function luminance(color: string): number {
 }
 
 /** Languages with a logo in public/logos, and whether its tile is dark
- * (the tone is fixed per logo, measured with tool/logo_contrast.py). */
+ * (the tone is fixed per logo, measured with site/scripts/logo_contrast.py). */
 export const LOGO_DARK_TILE: Record<string, boolean> = {
   cpp: true,
   dart: true,

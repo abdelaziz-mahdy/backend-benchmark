@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the Contributions page data from docs/contributions.yaml.
 
-Writes benchmark-app/assets/results/contributions.json: every entry, newest
+Writes site/public/data/contributions.json: every entry, newest
 first, with its repository's name and stars and each link's number.
 
   python3 bench/report/contributions.py            # from the file as it is
@@ -25,7 +25,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "docs" / "contributions.yaml"
-DEFAULT_OUT = ROOT / "benchmark-app" / "assets" / "results"
+DEFAULT_OUT = ROOT / "site" / "public" / "data"
 
 KINDS = {"issue", "pr", "change"}
 STATES = {"open", "merged", "closed"}
