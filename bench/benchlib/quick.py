@@ -1,4 +1,4 @@
-"""Quick mode (methodology v5-quick), the default run: about three minutes per
+"""Quick mode (methodology v6-quick), the default run: about three minutes per
 scenario, one container per variant. Design:
 docs/superpowers/specs/2026-12-12-adaptive-quick-mode-design.md
 
@@ -12,10 +12,19 @@ Per scenario:
      first miss, halving the gap between the best rate that passed and the
      lowest that failed, until they are within SEARCH_PRECISION of the peak
      or SEARCH_MAX_STEPS ran. A passing step raises the peak (a JVM still
-     warming up answers fewer in the closed loops than it can later).
+     warming up answers fewer in the closed loops than it can later). If the
+     lowest rate that missed was tried before any rate held, it is tried once
+     more, and if it passes, every miss from before then is dropped and the
+     search resumes above it: early steps can cost more per request than later ones
+     (FOAM3 on 2026-12-13: about 290 us of processor per request in its first
+     steps, 200 us later), so an early miss may only mean "not warm yet".
   4. confirm: after COOLDOWN_S idle, CONFIRM_S at the best search rate; on a
-     miss, at each of CONFIRM_BACKOFFS of it until one holds; the highest
-     confirmed hold is the headline
+     miss, again CONFIRM_STEP lower (as a share of that rate), or just under
+     what the miss answered if that is lower, until one holds or the rate
+     falls under CONFIRM_FLOOR of it. The confirmed hold is the headline; a
+     15 s step can pass at a rate the app cannot keep up for 30 s (Express,
+     Everyday use, 2026-12-12: 12,400 held for 15 s, then about 10,500 was
+     all it answered in every 30 s hold, with the app idle between them).
   5. burst: fixed rate at BURST_FACTOR x peak for BURST_S, then recovery:
      seconds until the health path answers fast again. A burst that got its
      whole rate through means the peak was low, so one more confirm runs at
@@ -33,7 +42,7 @@ from .stack import (PROJECT, health_probe, log, needs_seed, read_summary, start,
                     wait_healthy, write_csv, write_timeseries)
 from .stats import Sampler
 
-METHODOLOGY = "v5-quick"
+METHODOLOGY = "v6-quick"
 # Writes last, so the read scenarios see exactly the seeded table. app_mix
 # writes only to its own post table, so it can run before db_write.
 ORDER = ["no_db", "db_read", "db_mixed", "app_mix", "db_write"]
@@ -47,8 +56,11 @@ SEARCH_DROP = 0.6  # before any pass, a miss drops to this share of the missed r
 SEARCH_STEP_S = 15
 SEARCH_MAX_STEPS = 7
 SEARCH_PRECISION = 0.04  # stop when pass and fail are this close, as a share of peak
+RETEST_EXTRA_STEPS = 4  # steps the early-miss retest may add: itself and the search above it
 CONFIRM_S = 30
-CONFIRM_BACKOFFS = (0.95, 0.9, 0.85)  # shares of the best search rate, tried in turn after a miss
+CONFIRM_STEP = 0.05  # after a missed hold, the next is this share of the best search rate lower...
+CONFIRM_UNDER = 0.95  # ...or this share of what the miss answered, if that is lower
+CONFIRM_FLOOR = 0.5  # no hold under this share of the best search rate
 COOLDOWN_S = 5  # idle before a confirm, so a missed step's backlog can't spill into it
 SUSTAIN_SHARE = 0.8  # of what a burst got through, for its recheck
 BURST_FACTOR = 2
@@ -67,7 +79,10 @@ PARAMS = {
     "search_max_steps": SEARCH_MAX_STEPS,
     "search_precision_share": SEARCH_PRECISION,
     "confirm_seconds": CONFIRM_S,
-    "confirm_backoffs": list(CONFIRM_BACKOFFS),
+    "confirm_step_share": CONFIRM_STEP,
+    "confirm_under_share": CONFIRM_UNDER,
+    "confirm_floor_share": CONFIRM_FLOOR,
+    "retest_early_miss": True,
     "cooldown_seconds": COOLDOWN_S,
     "burst_factor": BURST_FACTOR,
     "burst_seconds": BURST_S,
@@ -124,6 +139,13 @@ def next_search_rate(peak, best_pass, lowest_fail, tested):
     if rate in tested or (best_pass is None and lowest_fail is not None and rate >= lowest_fail):
         return None
     return rate
+
+
+def next_confirm_rate(best_pass, missed):
+    """The hold after a missed one (a phase row), or None below the floor."""
+    rate = round_rate(min(missed["target_rps"] - CONFIRM_STEP * best_pass,
+                          CONFIRM_UNDER * (missed.get("ok_rps") or 0)))
+    return rate if rate >= CONFIRM_FLOOR * best_pass else None
 
 
 def headline(phases, ceiling_rps=None):
@@ -284,24 +306,40 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s,
     peak = max(p["ok_rps"] for p in probes)
     alive = True
     if peak > 0:
-        best_pass, lowest_fail, tested = None, None, set()
-        for _ in range(SEARCH_MAX_STEPS):
+        best_pass, tested, fails = None, set(), {}  # fails: rate -> missed before anything passed
+        retested = False
+        steps = 0
+        while alive and steps < SEARCH_MAX_STEPS + (RETEST_EXTRA_STEPS if retested else 0):
+            lowest_fail = min(fails) if fails else None
             rate = next_search_rate(peak, best_pass, lowest_fail, tested)
-            if rate is None or not alive:
-                break
+            if rate is None:
+                # A miss before anything passed may only mean "not warm
+                # yet": try it once more, then resume above it.
+                if retested or lowest_fail is None or not best_pass or not fails[lowest_fail]:
+                    break
+                retested = True
+                rate = lowest_fail
+                del fails[lowest_fail]
             tested.add(rate)
+            steps += 1
             row, alive = hold("search", rate, SEARCH_STEP_S)
             if row["pass"]:
                 best_pass = max(best_pass or 0, rate)
                 peak = max(peak, row["ok_rps"])
+                if retested and rate == lowest_fail:
+                    # Warm now: the other misses from before anything passed are suspect too.
+                    tested -= {r for r, cold in fails.items() if cold}
+                    fails = {r: cold for r, cold in fails.items() if not cold}
             else:
-                lowest_fail = rate if lowest_fail is None else min(lowest_fail, rate)
+                fails[rate] = best_pass is None
         if alive and best_pass:
-            for share in (1.0,) + CONFIRM_BACKOFFS:
+            rate = best_pass
+            while rate:
                 time.sleep(COOLDOWN_S)
-                row, alive = hold("confirm", round_rate(share * best_pass), CONFIRM_S)
+                row, alive = hold("confirm", rate, CONFIRM_S)
                 if row["pass"] or not alive:
                     break
+                rate = next_confirm_rate(best_pass, row)
         if alive:
             burst = run("burst", round_rate(BURST_FACTOR * peak), BURST_S)
             alive = settle(burst)

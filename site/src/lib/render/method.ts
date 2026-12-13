@@ -311,6 +311,10 @@ function growText(run: RunSummary): string {
 
 function confirmText(run: RunSummary): string {
   const seconds = num(run, 'confirm_seconds', 30);
+  const step = run.params.confirm_step_share;
+  if (typeof step === 'number') {
+    return `after a short pause, ${seconds} seconds at the best rate. If it does not hold, again ${pct(step)} lower, or just under what it answered if that is lower, until one holds. The rate that holds is the result.`;
+  }
   const backoffs = (Array.isArray(run.params.confirm_backoffs) ? run.params.confirm_backoffs : []).filter((x): x is number => typeof x === 'number').map(pct);
   if (!backoffs.length) return `${seconds} seconds at the best rate. That rate is the result.`;
   return `after a short pause, ${seconds} seconds at the best rate. If it does not hold, again at ${joinAnd(backoffs)} of it until one does. The highest that holds is the result.`;
@@ -332,7 +336,11 @@ function searchLoad(run: RunSummary): string {
       ],
       [
         'Narrow it down:',
-        `each next step goes halfway between the best rate that held and the lowest that did not, until the two are within ${pct(num(run, 'search_precision_share', 0.04))} of the peak.`,
+        `each next step goes halfway between the best rate that held and the lowest that did not, until the two are within ${pct(num(run, 'search_precision_share', 0.04))} of the peak.${
+          run.params.retest_early_miss === true
+            ? ' A rate that failed before any step held gets one more try at the end: an app that is still warming up can fail a rate it handles later.'
+            : ''
+        }`,
       ],
       ['Confirm it:', confirmText(run)],
       ['Burst:', `${whole(burst)} times the peak for ${num(run, 'burst_seconds', 10)} seconds, like a sudden rush of visitors. Then we time how long until replies are fast again.`],
