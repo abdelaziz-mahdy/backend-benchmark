@@ -1,6 +1,7 @@
 name: Fastify (Node)
 language: javascript
 framework: fastify
+homepage: https://fastify.dev
 kind: web_server
 version: "5.12.9"
 runtime: node 26.15 (LTS)

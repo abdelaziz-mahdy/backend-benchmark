@@ -1,6 +1,7 @@
 name: Javalin
 language: java
 framework: javalin
+homepage: https://javalin.io
 kind: web_server
 version: "7.3.0"
 runtime: java 25

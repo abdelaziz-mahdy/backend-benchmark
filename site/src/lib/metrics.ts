@@ -18,7 +18,7 @@ export function searchesLimit(run: RunSummary): boolean {
   return Number.isFinite(v) && v >= 5;
 }
 
-/** Display order: the closest to a real app first. */
+/** Display order: the closest to everyday use first. */
 export const TEST_ORDER = ['db_mixed', 'app_mix', 'db_read', 'db_write', 'no_db', 'db_test', 'no_db_test'];
 
 /** [ids] in display order; unknown ones after, by name. */
@@ -238,7 +238,7 @@ export const REQUEST_EXTRAS = [
 ];
 
 /** Whether feature [f] runs on the requests of [test] (undefined: of every
- * test). A scoped feature (the real-app test's login check) runs only in the
+ * test). A scoped feature (the Everyday use test's login check) runs only in the
  * tests it names. */
 export function runsIn(f: Feature | undefined, test?: string): boolean {
   if (f?.status !== 'used') return false;

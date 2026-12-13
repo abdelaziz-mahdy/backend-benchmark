@@ -1,6 +1,7 @@
 name: FastAPI
 language: python
 framework: fastapi
+homepage: https://fastapi.tiangolo.com
 kind: web_server
 version: "0.168.0"
 runtime: python 3.15

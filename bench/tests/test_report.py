@@ -206,7 +206,7 @@ def test_without_pyyaml_the_fallback_is_skipped(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "_load_yaml", lambda path: None)
     report._manifests.clear()
     assert report.describe_backend(backends, "go-mux", {}) == {
-        "path": "go/mux", "api_style": "rest", "kind": None, "features": None, "implementation": None, "implementation_from": None,
+        "path": "go/mux", "homepage": None, "api_style": "rest", "kind": None, "features": None, "implementation": None, "implementation_from": None,
         "notes": None,
     }
     report._manifests.clear()

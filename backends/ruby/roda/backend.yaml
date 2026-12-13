@@ -1,6 +1,7 @@
 name: Roda
 language: ruby
 framework: roda
+homepage: https://roda.jeremyevans.net
 kind: web_server
 version: "3.111.0"
 runtime: ruby 4.0.10 (YJIT)

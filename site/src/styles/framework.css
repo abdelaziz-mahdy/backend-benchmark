@@ -739,3 +739,73 @@ section h3 {
   min-height: 44px;
   font-weight: 600;
 }
+
+/* Phase steps: one sentence per phase under the chart. Without script every
+   sentence shows as a list; with it, one at a time with Back/Pause and Next,
+   and the chart points at that phase. */
+.phase-list {
+  margin: 12px 0 0;
+  padding-left: 22px;
+  max-width: var(--read);
+}
+.phase-list li + li {
+  margin-top: 6px;
+}
+.js .phase[data-steps] .phase-list {
+  list-style: none;
+  padding: 0;
+  min-height: 4.8em;
+}
+.js .phase[data-steps] .phase-list li:not(.now) {
+  display: none;
+}
+.js .phase[data-steps] .phase-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.phase-count {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  margin-right: auto;
+}
+.phase[data-steps] [data-phase-i] {
+  cursor: pointer;
+}
+.phase[data-steps] .phase-col,
+.phase[data-steps] rect.phase-bar {
+  transition: opacity 0.35s ease;
+}
+/* Phases after the one shown stay faint until the walk-through reaches them;
+   the one shown is full strength, the ones before it a little quieter. */
+.phase.stepping .phase-col.later,
+.phase.stepping rect.phase-bar.later {
+  opacity: 0.12;
+}
+.phase.stepping .phase-col.before,
+.phase.stepping rect.phase-bar.before {
+  opacity: 0.55;
+}
+/* The phase being explained: its bar outlined. */
+.phase[data-steps] .phase-col.now .phase-bar,
+.phase[data-steps] rect.phase-bar.now {
+  stroke: var(--text);
+  stroke-width: 2.5px;
+}
+.phase.stepping .phase-col .phase-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform 0.5s ease;
+}
+.phase.stepping .phase-col.later .phase-bar {
+  transform: scaleY(0.04);
+}
+@media (prefers-reduced-motion: reduce) {
+  .phase[data-steps] .phase-col,
+  .phase[data-steps] rect.phase-bar,
+  .phase.stepping .phase-col .phase-bar {
+    transition: none;
+  }
+}

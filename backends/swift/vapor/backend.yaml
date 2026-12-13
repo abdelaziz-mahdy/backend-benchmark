@@ -1,6 +1,7 @@
 name: Vapor
 language: swift
 framework: vapor
+homepage: https://vapor.codes
 kind: framework
 version: "4.122.4"
 runtime: swift 6.4.3

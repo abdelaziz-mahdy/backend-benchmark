@@ -1,6 +1,7 @@
 name: Hono (Bun)
 language: javascript
 framework: hono
+homepage: https://hono.dev
 kind: web_server
 version: "5.0.2"
 runtime: bun 1.4.5

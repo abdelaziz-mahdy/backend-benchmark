@@ -3,6 +3,7 @@
 // picks gather in a bar at the bottom (everywhere but Compare itself).
 
 import { mountTray } from './picks';
+import './phase-steps';
 
 const page = document.getElementById('page');
 if (page && page.dataset.page !== 'compare') {

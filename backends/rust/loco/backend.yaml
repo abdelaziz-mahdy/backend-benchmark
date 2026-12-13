@@ -1,6 +1,7 @@
 name: Loco
 language: rust
 framework: loco
+homepage: https://loco.rs
 kind: framework
 version: "1.4.0"
 runtime: rust 1.100

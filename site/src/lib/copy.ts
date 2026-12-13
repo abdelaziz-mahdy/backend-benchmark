@@ -47,9 +47,9 @@ const TESTS: Record<string, Omit<TestInfo, 'id'>> = {
     what: '8 in 10 requests read from the database and 2 in 10 save new data to it, like a typical app.',
   },
   app_mix: {
-    title: 'Real app: logged-in users',
-    short: 'Real app',
-    what: 'Logged-in users load a feed, open posts and write new ones. Every request checks a login token, and a feed reads the database twice and sends back about 8 KB.',
+    title: 'Everyday use: signed-in people using an app',
+    short: 'Everyday use',
+    what: 'Signed-in people scroll a feed, open posts and sometimes write one. Every request checks a login token, and a feed reads the database twice and sends back about 8 KB.',
   },
   db_read: {
     title: 'Only reading from the database',
@@ -435,6 +435,14 @@ export function aboutLine(b: BackendResult): string {
   return [languageLabel(b.language), b.kind === 'web_server' && 'web server', b.kind === 'framework' && 'framework']
     .filter(Boolean)
     .join(' · ');
+}
+
+/** "github.com/tokio-rs/axum", "rubyonrails.org": where a homepage link
+ * goes, written so the reader sees it before clicking. */
+export function linkHost(url: string): string {
+  const u = new URL(url);
+  const path = u.pathname.replace(/\/+$/, '');
+  return `${u.hostname.replace(/^www\./, '')}${path}`;
 }
 
 /** "serverpod 4.0.3 on dart 3.13": the one way versions are written. */

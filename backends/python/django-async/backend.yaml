@@ -1,6 +1,7 @@
 name: Django (async)
 language: python
 framework: django
+homepage: https://www.djangoproject.com
 kind: framework
 version: "6.1.4"
 runtime: python 3.15

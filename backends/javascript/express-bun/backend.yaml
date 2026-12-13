@@ -1,6 +1,7 @@
 name: Express (Bun)
 language: javascript
 framework: express
+homepage: https://expressjs.com
 kind: web_server
 version: "5.3.0"
 runtime: bun 1.4.5

@@ -1,6 +1,7 @@
 name: Rails
 language: ruby
 framework: rails
+homepage: https://rubyonrails.org
 kind: framework
 version: "8.1.4.1"
 runtime: ruby 4.0.10 (YJIT)

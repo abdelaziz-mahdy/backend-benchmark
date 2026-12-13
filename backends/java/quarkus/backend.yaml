@@ -1,6 +1,7 @@
 name: Quarkus
 language: java
 framework: quarkus
+homepage: https://quarkus.io
 kind: framework
 version: "4.0.2"
 runtime: java 25

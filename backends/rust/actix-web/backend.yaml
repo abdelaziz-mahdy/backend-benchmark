@@ -1,6 +1,7 @@
 name: Actix Web
 language: rust
 framework: actix-web
+homepage: https://actix.rs
 kind: web_server
 version: "4.23.0"
 runtime: rust 1.100

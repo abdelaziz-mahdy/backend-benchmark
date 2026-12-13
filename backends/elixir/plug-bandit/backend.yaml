@@ -1,6 +1,7 @@
 name: "Plug + Bandit"
 language: elixir
 framework: plug-bandit
+homepage: https://github.com/mtrudel/bandit
 kind: web_server
 version: "1.16.0"
 runtime: elixir 1.20.5 (OTP 29.2)

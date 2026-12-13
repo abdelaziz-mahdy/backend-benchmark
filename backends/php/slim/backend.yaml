@@ -1,6 +1,7 @@
 name: Slim
 language: php
 framework: slim
+homepage: https://www.slimframework.com
 kind: web_server
 version: "4.16.1"
 runtime: php 8.6 (FrankenPHP 1.14)

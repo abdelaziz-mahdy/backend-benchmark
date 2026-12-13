@@ -252,6 +252,7 @@ export function exampleHtml(run: RunSummary, b: BackendResult, test: string): st
     return `<section class="m-example" aria-labelledby="m-example-h"><h2 id="m-example-h">One real test, phase by phase</h2><p class="small">${esc(`${capFirst(b.name)}, ${inSentence(info)}.`)}</p>${phaseChart(run, r, {
       id: 'm-example',
       subject: `${b.name}, ${info.short}`,
+      steps: 'auto',
     })}</section>`;
   }
   if (r.steps.length < 2) return '';
@@ -651,31 +652,60 @@ function glossary(run: RunSummary): string {
   return `${lead('Every number on this site, in plain words.')}${points(items)}`;
 }
 
+/** One caution: the takeaway, one short line of why, and where to look. */
+interface Takeaway {
+  head: string;
+  why: string;
+  look?: string;
+}
+
+/** Cautions to skim: the bold line is the whole point, the rest backs it up. */
+function takeaways(items: Takeaway[]): string {
+  return `<ul class="m-takeaways">${items
+    .map(
+      (t) =>
+        `<li><strong>${esc(t.head)}</strong><span>${esc(t.why)}</span>${t.look ? `<span class="m-look">Look for: ${esc(t.look)}</span>` : ''}</li>`,
+    )
+    .join('')}</ul>`;
+}
+
 function limits(run: RunSummary): string {
   const limit = toolLimit(run);
   const around = limit === null ? '48,000' : whole(limit < 1000 ? limit : Math.round(limit / 1000) * 1000);
-  const items: [string, string][] = [];
+  const items: Takeaway[] = [];
   if (!isLegacy(run) && limit !== null)
-    items.push([
-      "Our testing tool's limit:",
-      `results stop at about ${around} requests a second on this computer in No database (it cannot send more than that steadily), and lower in the tests that use the database, where it has more work per request. Frameworks that hit it get a striped bar end; they may be faster than their number.`,
-    ]);
-  items.push(['One computer:', 'the numbers belong to this computer and how it was set up. Only runs on the same computer with the same method can be compared, which is why History never mixes them.']);
+    items.push({
+      head: 'The fastest may be faster than shown',
+      why: `Our testing tool tops out near ${around} requests a second on this computer, and lower in the database tests.`,
+      look: 'a striped bar end.',
+    });
+  items.push({
+    head: 'Compare runs from the same computer only',
+    why: 'The numbers belong to this computer and how it was set up.',
+    look: 'History, which never mixes computers or methods.',
+  });
   if (run.backends.some((b) => b.db === 'none'))
-    items.push([
-      'Storage options',
-      'of one framework (such as foam3 with its own built-in store, or with PostgreSQL) only differ where storage is what slows things down. Where handling requests is the limit, they show similar numbers.',
-    ]);
-  items.push(
-    [
-      'Reply times',
-      isLegacy(run)
-        ? 'are averages over the whole old test, which sent the same traffic to every framework.'
-        : "are measured at each framework's own result. A slower framework can show quicker reply times simply because it served less traffic.",
-    ],
-    ['Older runs:', "how-it-is-built details for runs made before we recorded them come from today's code, not from the run. The site says so where it applies."],
-  );
-  return `${lead('Read the numbers with these limits in mind.')}${points(items)}`;
+    items.push({
+      head: 'Storage choice only shows where storage is the limit',
+      why: "foam3 with its own store or with PostgreSQL: similar numbers where handling requests is what slows it down.",
+    });
+  items.push({
+    head: 'Slower frameworks can show quicker replies',
+    why: isLegacy(run)
+      ? 'Reply times are averages over the whole old test, which sent every framework the same traffic.'
+      : "Reply times are taken at each framework's own top rate, so less traffic can mean quicker replies.",
+  });
+  if (!isLegacy(run) && run.backends.some((b) => b.scenarios.db_write))
+    items.push({
+      head: 'Save only swings between runs',
+      why: 'The same app and setup measured from 11,000 to 22,000 a second across repeat runs. Treat a save-only gap under 2× as noise.',
+    });
+  items.push({
+    head: "Older runs use today's build notes",
+    why: 'How-it-is-built details for runs made before we recorded them come from today\'s code.',
+    look: 'the note on those pages.',
+  });
+  return takeaways(items);
 }
 
 /** Every section for [ctx]'s run, in order. */

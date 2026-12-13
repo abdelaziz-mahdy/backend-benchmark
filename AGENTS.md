@@ -27,7 +27,7 @@ are append-only history, shown by the dashboard (GitHub Pages).
 
 `GET /health`, `GET /no_db_endpoint/`, `POST /notes/`,
 `GET /notes/?limit=&offset=`, `GET /notes/{id}`. Backends that opt in to the
-real-app test (`extra_scenarios: [app_mix]`) also serve `GET /feed/`,
+Everyday use test (`extra_scenarios: [app_mix]`) also serve `GET /feed/`,
 `GET /posts/{id}` and `POST /posts/` behind a JWT check. Details in
 [Contribution.md](Contribution.md). DB settings from
 `DATABASE_HOST/PORT/NAME/USER/PASSWORD` (defaults db/5432/postgres/postgres/postgres).
@@ -61,7 +61,7 @@ cd site && npm run dev               # the dashboard, after report.py
 - **`features`:** `used` only when it runs on the measured request path;
   `built_in` when the framework or its own first-party package provides it;
   `none` for your own code or third-party libraries. Give a docs link for
-  anything that is not obvious. A used feature that only the real-app routes
+  anything that is not obvious. A used feature that only the Everyday use routes
   run (the JWT check) gets `scope: [app_mix]`. `bench/tests` checks every
   name is present.
 - Before opening a PR: `bench/run.sh --smoke --only <backend>` for backend
