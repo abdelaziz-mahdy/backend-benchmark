@@ -1,5 +1,5 @@
 # Use the official Golang image as the base image
-FROM golang:1.27 AS builder
+FROM golang:1.27.5 AS builder
 
 # Set the working directory inside the container
 WORKDIR /app
@@ -18,7 +18,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o server .
 
 # Use a Docker multi-stage build to create a lean production image
 # Start with a smaller image that does not include build tools
-FROM alpine:latest  
+FROM alpine:3.25.0
 
 # Set the working directory inside the container
 WORKDIR /root/

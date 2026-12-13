@@ -2,8 +2,8 @@ name: Actix Web
 language: rust
 framework: actix-web
 kind: web_server
-version: "4.15.0"
-runtime: rust 1.99
+version: "4.23.0"
+runtime: rust 1.100
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]
 variants:

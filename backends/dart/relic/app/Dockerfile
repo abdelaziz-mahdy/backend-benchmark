@@ -1,4 +1,4 @@
-FROM dart:3.14.0 AS build
+FROM dart:3.14.3 AS build
 # An older Relic release to build for the version history (see `history` in
 # backend.yaml); empty builds the version pinned in pubspec.lock. Relic 1.x
 # has no native adapter, so its build drops relic_native and serves through

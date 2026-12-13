@@ -2,7 +2,7 @@ name: Hono (Bun)
 language: javascript
 framework: hono
 kind: web_server
-version: "5.0.1"
+version: "5.0.2"
 runtime: bun 1.4.5
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]

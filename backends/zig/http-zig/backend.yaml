@@ -3,7 +3,7 @@ language: zig
 framework: http.zig
 kind: web_server
 # http.zig has no releases; this is the pinned master commit (build.zig.zon).
-version: "78059fc"
+version: "0e7d521"
 runtime: zig 0.17.1
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]

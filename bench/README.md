@@ -68,7 +68,7 @@ compared: the report groups runs by machine and methodology.
 
 For each backend × variant × scenario × rep:
 
-1. Start the shared stack (`compose.yaml`): `db` (Postgres 18), optional
+1. Start the shared stack (`compose.yaml`): `db` (Postgres 19), optional
    `pgbouncer`, and the backend, each pinned to its own CPU set.
 2. Wait for the health path, then for DB scenarios insert 10,000 notes through
    the API (`scenarios/seed.js`), so every backend is seeded the same way.

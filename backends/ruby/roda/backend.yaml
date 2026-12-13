@@ -2,7 +2,7 @@ name: Roda
 language: ruby
 framework: roda
 kind: web_server
-version: "3.110.0"
+version: "3.111.0"
 runtime: ruby 4.0.10 (YJIT)
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]

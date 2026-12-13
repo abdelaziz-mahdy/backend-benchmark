@@ -1,11 +1,11 @@
 package bench;
 
-import com.fasterxml.jackson.databind.SerializationFeature;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
-import io.javalin.json.JavalinJackson;
+import io.javalin.json.JavalinJackson3;
+import tools.jackson.databind.cfg.DateTimeFeature;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -51,9 +51,9 @@ public final class App {
             config.jetty.port = 8000;
             config.startup.showJavalinBanner = false;
             config.startup.showOldJavalinVersionWarning = false;
-            // ISO 8601 strings for app_mix's created_at (Instant, via jackson-datatype-jsr310).
-            config.jsonMapper(new JavalinJackson().updateMapper(
-                    m -> m.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)));
+            // ISO 8601 strings for app_mix's created_at (Instant; Jackson 3's default, kept explicit).
+            config.jsonMapper(new JavalinJackson3().updateMapper(
+                    b -> b.disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)));
 
             config.routes.get("/health", ctx -> health(ds, ctx));
             config.routes.get("/no_db_endpoint/", ctx -> ctx.json(NO_DB));

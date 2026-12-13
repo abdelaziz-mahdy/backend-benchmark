@@ -5,4 +5,4 @@ environment:
   sdk: '^3.13.0'
 
 dependencies:
-  serverpod_client: 4.0.3
+  serverpod_client: 4.2.0

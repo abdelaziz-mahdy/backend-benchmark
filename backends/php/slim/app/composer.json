@@ -18,6 +18,6 @@
         "optimize-autoloader": true,
         "classmap-authoritative": true,
         "sort-packages": true,
-        "platform": {"php": "8.5.13"}
+        "platform": {"php": "8.6.0"}
     }
 }

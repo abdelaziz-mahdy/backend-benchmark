@@ -7,6 +7,6 @@ environment:
 
 dependencies:
   dart_jsonwebtoken: 3.4.1
-  postgres: ^3.5.0
+  postgres: ^3.7.1
   relic: 2.0.1
   relic_native: 2.0.1

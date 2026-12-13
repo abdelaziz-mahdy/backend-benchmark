@@ -5,10 +5,10 @@ packages:
     dependency: transitive
     description:
       name: archive
-      sha256: de5ac590b8155e4e676088d714bd41ea620449a6adc0f7950c5073874b287ddb
+      sha256: "2fda90592c0afd219c5e285618a98da835cd10df38372666093d25dfe457a2d0"
       url: "https://pub.dev"
     source: hosted
-    version: "4.6.0"
+    version: "4.7.1"
   args:
     dependency: transitive
     description:
@@ -149,18 +149,18 @@ packages:
     dependency: transitive
     description:
       name: http
-      sha256: "87721a4a50b19c7f1d49001e51409bddc46303966ce89a65af4f4e6004896412"
+      sha256: "79f17b885a65319586e991fd2a5adaf1cb5d42e2a5c284ed9eb214fb7fa0346c"
       url: "https://pub.dev"
     source: hosted
-    version: "1.6.0"
+    version: "1.7.0"
   http_parser:
     dependency: transitive
     description:
       name: http_parser
-      sha256: "178d74305e7866013777bab2c3d8726205dc5a4dd935297175b19a23a2e66571"
+      sha256: "4cd9cbf928bc9317e66a752acb5a2bc04b35a69d3297526d6e754eca29b672be"
       url: "https://pub.dev"
     source: hosted
-    version: "4.1.2"
+    version: "4.1.3"
   isolated_object:
     dependency: transitive
     description:
@@ -253,10 +253,10 @@ packages:
     dependency: transitive
     description:
       name: postgres
-      sha256: "45a7ea2d064526500a44b1a62680e21406d5b3f3f3b1c21feb8b3053c2bad95e"
+      sha256: cdc4cb9c3dccf830780ac5c46672a33d842ca11087ca73e28d2ed7cb6a35e177
       url: "https://pub.dev"
     source: hosted
-    version: "3.6.0"
+    version: "3.7.1"
   process:
     dependency: transitive
     description:
@@ -293,34 +293,42 @@ packages:
     dependency: transitive
     description:
       name: relic
-      sha256: e0e296037aca90e34cebf0f76dd2bd9f177a966893f06c562b3034e568097761
+      sha256: "4e5fda3ea4d7ee73c1111cd51281b9a0a01a94f1dea9a35312596716a7634963"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.0-rc.4"
+    version: "2.0.0"
   relic_core:
     dependency: transitive
     description:
       name: relic_core
-      sha256: c4cd3d32585683b17ada175a32e83986e4c7f3e93d98dabd8c2097cc922fc4b5
+      sha256: de206d8eed714ada4c7e6471fe312cd5162af51e712203df68e59d9b0983d0ba
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.0-rc.7"
+    version: "2.0.1"
   relic_headers:
     dependency: transitive
     description:
       name: relic_headers
-      sha256: ad98682450eefe7aca4dbe908d6e05f9858ff0a78cd0b9f73406e325dbf0d4ec
+      sha256: "797ae5aa914b117e78a6e76ed515df81e6df137a7abba8879b6486e2a5b5bcb5"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.0-rc.7"
+    version: "2.0.1"
   relic_io:
     dependency: transitive
     description:
       name: relic_io
-      sha256: "3f8199da78f146f79f4a69a6e0c7519a4568f843fa2b423f183e395b6becd09f"
+      sha256: "6010128f05c03376e74de7e071564a3d35215c09eaea7dd9bc4cc966b39948cb"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.0-rc.7"
+    version: "2.0.1"
+  relic_native:
+    dependency: transitive
+    description:
+      name: relic_native
+      sha256: "22a109337f811e73828997300d5ccf8d059a38d6acbbdbfe74548b98aa4de340"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.0"
   rfc_6901:
     dependency: transitive
     description:
@@ -333,26 +341,26 @@ packages:
     dependency: "direct main"
     description:
       name: serverpod
-      sha256: "01b3083863d75317992e501411c3bc9567709b1a43ce8b3e4821285dae9ba0de"
+      sha256: f2835916a9f316b931ab29d7260bc6996bba3282c8bb81d8d1084dfb1f792daf
       url: "https://pub.dev"
     source: hosted
-    version: "4.1.2"
+    version: "4.2.0"
   serverpod_database:
     dependency: transitive
     description:
       name: serverpod_database
-      sha256: b1909fc8492f6d34d521541a2518882b872885d3a004e4a67879b247d70e3ce8
+      sha256: f89b7393b862c4608c2e5427b3b1ae5aafbe5cc10c64bd019da31a7a69ac7392
       url: "https://pub.dev"
     source: hosted
-    version: "4.1.2"
+    version: "4.2.0"
   serverpod_embedded_postgres:
     dependency: transitive
     description:
       name: serverpod_embedded_postgres
-      sha256: "25bf07868dea8cbc26a463bcc59cd42711d4c24ce9e4376701b44778032a011b"
+      sha256: "7cbb0045ca119d6140ec0f0094e5fe77a1bc35f5afad7220f8a948c780b3cf86"
       url: "https://pub.dev"
     source: hosted
-    version: "4.1.2"
+    version: "4.2.0"
   serverpod_logging:
     dependency: transitive
     description:
@@ -365,18 +373,18 @@ packages:
     dependency: transitive
     description:
       name: serverpod_serialization
-      sha256: "80962ee80a7f316b4a4d85e41be222f769862997e5ccdf870d408c015526462f"
+      sha256: de812e8dae9824056e4cc8d7bd2906022546776c47eeb32d15b19570423201c5
       url: "https://pub.dev"
     source: hosted
-    version: "4.1.2"
+    version: "4.2.0"
   serverpod_shared:
     dependency: transitive
     description:
       name: serverpod_shared
-      sha256: "80a44cd13f89278fd989d8c138fcde51fddb0e3b99a66e82884d7515e29caf7e"
+      sha256: f3c52d5dcf27ecff08b8ae6c3ca616a7a05dd295f142c5f16804f078722a1207
       url: "https://pub.dev"
     source: hosted
-    version: "4.1.2"
+    version: "4.2.0"
   source_span:
     dependency: transitive
     description:
@@ -389,18 +397,18 @@ packages:
     dependency: transitive
     description:
       name: sqlite3
-      sha256: "8765980411f9b6733534efe9d014fad0750fa649590598772c04692deb34886b"
+      sha256: "8efa54b108f59226dbbadde218c7949e87ebccbe29eb9fa69d3dede486cb1e7d"
       url: "https://pub.dev"
     source: hosted
-    version: "3.9.1"
+    version: "3.9.3"
   sqlite3_connection_pool:
     dependency: transitive
     description:
       name: sqlite3_connection_pool
-      sha256: "0813880ccff75e3d1a91ff4b15be09b3d29f937acc29fae0a62cd1b3591dc97c"
+      sha256: "05a9a80898595b37915cde3f360b825b54e8d538fa32ab7949b754e58ca65fe1"
       url: "https://pub.dev"
     source: hosted
-    version: "0.2.17"
+    version: "0.2.18"
   sqlite3_web:
     dependency: transitive
     description:
@@ -453,10 +461,10 @@ packages:
     dependency: transitive
     description:
       name: synchronized
-      sha256: a77637ebe1460f3b48cac89a790d2eb634f0a8593cab0d3f340c6db174ba9b94
+      sha256: "3a36b5dba31187941b52b68e13311f0d8c1b638b2864af50eaf2f91d249d072a"
       url: "https://pub.dev"
     source: hosted
-    version: "3.6.1+1"
+    version: "3.6.1+3"
   system_resources_2:
     dependency: transitive
     description:
@@ -485,10 +493,10 @@ packages:
     dependency: transitive
     description:
       name: uuid
-      sha256: "9b129329f58692f6e6578329498a8fe9fbe98f090beb764ffbb8ee2eadd01dcd"
+      sha256: "83dbef912bd344d484f1fabbde8e38e83c81b1a78d77f15d22017325e12ba013"
       url: "https://pub.dev"
     source: hosted
-    version: "4.6.0"
+    version: "4.7.0"
   vm_service:
     dependency: transitive
     description:

@@ -1,4 +1,4 @@
-FROM node:24.21.0-slim AS build
+FROM node:26.15.0-slim AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -6,7 +6,7 @@ COPY nest-cli.json tsconfig.json ./
 COPY src ./src
 RUN npx nest build
 
-FROM node:24.21.0-slim
+FROM node:26.15.0-slim
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package*.json ./

@@ -3,7 +3,7 @@ language: rust
 framework: axum
 kind: web_server
 version: "0.8.9"
-runtime: rust 1.99
+runtime: rust 1.100
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]
 variants:
