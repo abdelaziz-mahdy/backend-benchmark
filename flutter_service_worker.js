@@ -1,31 +1,19 @@
+// The Flutter dashboard that used to live here registered a service worker
+// at this path. Browsers that still have it fetch this file on their next
+// visit; this version deletes its caches, removes itself and reloads open
+// tabs, so they get the HTML site instead of a cached Flutter app.
 'use strict';
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
-});
+self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      try {
-        await self.registration.unregister();
-      } catch (e) {
-        console.warn('Failed to unregister the service worker:', e);
-      }
-
-      try {
-        const clients = await self.clients.matchAll({
-          type: 'window',
-        });
-        // Reload clients to ensure they are not using the old service worker.
-        clients.forEach((client) => {
-          if (client.url && 'navigate' in client) {
-            client.navigate(client.url);
-          }
-        });
-      } catch (e) {
-        console.warn('Failed to navigate some service worker clients:', e);
-      }
-    })()
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+      await self.registration.unregister();
+      const tabs = await self.clients.matchAll({ type: 'window' });
+      for (const tab of tabs) tab.navigate(tab.url);
+    })(),
   );
 });

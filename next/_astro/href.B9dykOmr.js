@@ -1,1 +1,0 @@
-function e(e=``){return`/backend-benchmark/next/`+e.replace(/^\/+/,``)}export{e as t};

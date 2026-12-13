@@ -17,455 +17,455 @@ Tests:
 
 ## Fastest in each test
 
-- In Read + save, Drogon handles 50,950 a second, 9% more than axum. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/next/)
-- In Real app, axum handles 32,250 a second, 1.1× Actix Web. (36 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/app_mix/)
-- In Read only, axum handles 59,400+ a second, at least 1.1× Drogon. It hit our testing tool's limit, so it may be faster than this. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/db_read/)
-- In Save only, Drogon handles 28,850 a second, 4% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/db_write/)
-- In No database, Hono (Bun), axum, Actix Web, Relic · native, Drogon, Gin and gorilla/mux tie at our testing tool's limit (118,200+, 112,800+, 106,200+, 105,900+, 104,900+, 102,100+ and 101,600+ a second), so we can't tell them apart, at least 1.2× Ktor. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/no_db/)
+- In Read + save, Drogon handles 50,950 a second, 9% more than axum. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/)
+- In Real app, axum handles 32,250 a second, 1.1× Actix Web. (36 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/app_mix/)
+- In Read only, axum handles 59,400+ a second, at least 1.1× Drogon. It hit our testing tool's limit, so it may be faster than this. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_read/)
+- In Save only, Drogon handles 28,850 a second, 4% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_write/)
+- In No database, Hono (Bun), axum, Actix Web, Relic · native, Drogon, Gin and gorilla/mux tie at our testing tool's limit (118,200+, 112,800+, 106,200+, 105,900+, 104,900+, 102,100+ and 101,600+ a second), so we can't tell them apart, at least 1.2× Ktor. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/no_db/)
 
 ## Pages
 
-- [Who's fastest: the ranking in Read + save](https://abdelaziz-mahdy.github.io/backend-benchmark/next/)
-- [The ranking in Read + save](https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/db_mixed/)
-- [The ranking in Real app](https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/app_mix/)
-- [The ranking in Read only](https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/db_read/)
-- [The ranking in Save only](https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/db_write/)
-- [The ranking in No database](https://abdelaziz-mahdy.github.io/backend-benchmark/next/test/no_db/)
-- [All results: every framework in every test, with the overall score](https://abdelaziz-mahdy.github.io/backend-benchmark/next/all/)
-- [Compare up to four frameworks side by side (?k=key1,key2)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/compare/)
-- [How the results changed from run to run](https://abdelaziz-mahdy.github.io/backend-benchmark/next/history/)
-- [How it's measured: the method, the limits, the computer](https://abdelaziz-mahdy.github.io/backend-benchmark/next/method/)
-- [Fixes this benchmark led to in other projects](https://abdelaziz-mahdy.github.io/backend-benchmark/next/contributions/)
+- [Who's fastest: the ranking in Read + save](https://abdelaziz-mahdy.github.io/backend-benchmark/)
+- [The ranking in Read + save](https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_mixed/)
+- [The ranking in Real app](https://abdelaziz-mahdy.github.io/backend-benchmark/test/app_mix/)
+- [The ranking in Read only](https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_read/)
+- [The ranking in Save only](https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_write/)
+- [The ranking in No database](https://abdelaziz-mahdy.github.io/backend-benchmark/test/no_db/)
+- [All results: every framework in every test, with the overall score](https://abdelaziz-mahdy.github.io/backend-benchmark/all/)
+- [Compare up to four frameworks side by side (?k=key1,key2)](https://abdelaziz-mahdy.github.io/backend-benchmark/compare/)
+- [How the results changed from run to run](https://abdelaziz-mahdy.github.io/backend-benchmark/history/)
+- [How it's measured: the method, the limits, the computer](https://abdelaziz-mahdy.github.io/backend-benchmark/method/)
+- [Fixes this benchmark led to in other projects](https://abdelaziz-mahdy.github.io/backend-benchmark/contributions/)
 
 ### Frameworks
 
-- [ASP.NET Core MVC (C#)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/c_sharp-aspnet-mvc/)
-- [ASP.NET Core (C#)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/c_sharp-dot-net/)
-- [Drogon (C++)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/cpp-drogon/)
-- [Dart Frog (Dart)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-dart-frog/)
-- [Relic · io (Dart)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-relic-io/)
-- [Relic 1.2.0](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-relic-io-v1.2.0/): not in the newest results
-- [Relic · native (Dart)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-relic-native/)
-- [relic](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-relic-native-fixed/): not in the newest results
-- [Serverpod (Dart)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-server-pod/)
-- [serverpod](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-server-pod-relic-2.0.0/): not in the newest results
-- [serverpod](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-server-pod-relic-2.0.1/): not in the newest results
-- [serverpod](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-server-pod-relic-native-2.0.0/): not in the newest results
-- [Serverpod · relic native (Dart)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-server-pod-relic-native-2.0.1/)
-- [serverpod](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-server-pod-relic-native-fixed-2.0.0/): not in the newest results
-- [Serverpod 4.0.3](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-server-pod-v4.0.3/): not in the newest results
-- [Serverpod 4.1.1](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/dart-server-pod-v4.1.1/): not in the newest results
-- [Phoenix (Elixir)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/elixir-phoenix/)
-- [Plug + Bandit (Elixir)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/elixir-plug-bandit/)
-- [Gin (Go)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/go-gin/)
-- [gorilla/mux (Go)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/go-mux/)
-- [FOAM3 · Embedded (Java)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/java-foam3-embedded/)
-- [FOAM3 · Embedded · gzip (Java)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/java-foam3-embedded-gzip/)
-- [FOAM3 · Postgres (Java)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/java-foam3-postgres/)
-- [Javalin (Java)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/java-javalin/)
-- [Quarkus (Java)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/java-quarkus/)
-- [Spring Boot (Java)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/java-spring-boot/)
-- [Express (Bun) (JavaScript)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/javascript-express-bun/)
-- [Express (Node) (JavaScript)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/javascript-express-node/)
-- [Fastify (Node) (JavaScript)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/javascript-fastify-node/)
-- [Hono (Bun) (JavaScript)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/javascript-hono-bun/)
-- [NestJS (JavaScript)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/javascript-nestjs/)
-- [Ktor (Kotlin)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/kotlin-ktor/)
-- [Laravel (PHP)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/php-laravel/)
-- [Slim (PHP)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/php-slim/)
-- [Django (async) (Python)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/python-django-async/)
-- [Django (sync) (Python)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/python-django-sync/)
-- [FastAPI (Python)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/python-fast-api/)
-- [Litestar (Python)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/python-litestar/)
-- [Rails (Ruby)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/ruby-rails/)
-- [Roda (Ruby)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/ruby-roda/)
-- [Actix Web (Rust)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/rust-actix-web/)
-- [axum (Rust)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/rust-axum/)
-- [Loco (Rust)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/rust-loco/)
-- [Hummingbird (Swift)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/swift-hummingbird/)
-- [Vapor (Swift)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/swift-vapor/)
-- [http.zig (Zig)](https://abdelaziz-mahdy.github.io/backend-benchmark/next/backend/zig-http-zig/)
+- [ASP.NET Core MVC (C#)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/c_sharp-aspnet-mvc/)
+- [ASP.NET Core (C#)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/c_sharp-dot-net/)
+- [Drogon (C++)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/cpp-drogon/)
+- [Dart Frog (Dart)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-dart-frog/)
+- [Relic · io (Dart)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-relic-io/)
+- [Relic 1.2.0](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-relic-io-v1.2.0/): not in the newest results
+- [Relic · native (Dart)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-relic-native/)
+- [relic](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-relic-native-fixed/): not in the newest results
+- [Serverpod (Dart)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-server-pod/)
+- [serverpod](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-server-pod-relic-2.0.0/): not in the newest results
+- [serverpod](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-server-pod-relic-2.0.1/): not in the newest results
+- [serverpod](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-server-pod-relic-native-2.0.0/): not in the newest results
+- [Serverpod · relic native (Dart)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-server-pod-relic-native-2.0.1/)
+- [serverpod](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-server-pod-relic-native-fixed-2.0.0/): not in the newest results
+- [Serverpod 4.0.3](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-server-pod-v4.0.3/): not in the newest results
+- [Serverpod 4.1.1](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/dart-server-pod-v4.1.1/): not in the newest results
+- [Phoenix (Elixir)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/elixir-phoenix/)
+- [Plug + Bandit (Elixir)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/elixir-plug-bandit/)
+- [Gin (Go)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/go-gin/)
+- [gorilla/mux (Go)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/go-mux/)
+- [FOAM3 · Embedded (Java)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/java-foam3-embedded/)
+- [FOAM3 · Embedded · gzip (Java)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/java-foam3-embedded-gzip/)
+- [FOAM3 · Postgres (Java)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/java-foam3-postgres/)
+- [Javalin (Java)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/java-javalin/)
+- [Quarkus (Java)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/java-quarkus/)
+- [Spring Boot (Java)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/java-spring-boot/)
+- [Express (Bun) (JavaScript)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/javascript-express-bun/)
+- [Express (Node) (JavaScript)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/javascript-express-node/)
+- [Fastify (Node) (JavaScript)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/javascript-fastify-node/)
+- [Hono (Bun) (JavaScript)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/javascript-hono-bun/)
+- [NestJS (JavaScript)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/javascript-nestjs/)
+- [Ktor (Kotlin)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/kotlin-ktor/)
+- [Laravel (PHP)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/php-laravel/)
+- [Slim (PHP)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/php-slim/)
+- [Django (async) (Python)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/python-django-async/)
+- [Django (sync) (Python)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/python-django-sync/)
+- [FastAPI (Python)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/python-fast-api/)
+- [Litestar (Python)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/python-litestar/)
+- [Rails (Ruby)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/ruby-rails/)
+- [Roda (Ruby)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/ruby-roda/)
+- [Actix Web (Rust)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/rust-actix-web/)
+- [axum (Rust)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/rust-axum/)
+- [Loco (Rust)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/rust-loco/)
+- [Hummingbird (Swift)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/swift-hummingbird/)
+- [Vapor (Swift)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/swift-vapor/)
+- [http.zig (Zig)](https://abdelaziz-mahdy.github.io/backend-benchmark/backend/zig-http-zig/)
 
 ## Data
 
 JSON written by bench/report/report.py. index.json lists every run; <run>/summary.json has every framework's numbers in that run; <run>/<framework>.json adds the steps, phases and time series; history.json has each run's main numbers; contributions.json lists the fixes. Older runs are also shown on every page with ?run=<run id>.
 
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/index.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/history.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/contributions.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/c_sharp-aspnet-mvc.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/cpp-drogon.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/dart-dart-frog.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/dart-relic-io.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/dart-relic-native.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/dart-server-pod-relic-native-2.0.1.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/elixir-phoenix.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/elixir-plug-bandit.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/go-gin.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/java-foam3-embedded-gzip.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/java-javalin.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/java-quarkus.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/javascript-fastify-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/javascript-hono-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/javascript-nestjs.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/kotlin-ktor.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/php-laravel.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/php-slim.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/python-litestar.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/ruby-rails.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/ruby-roda.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/rust-axum.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/rust-loco.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/swift-hummingbird.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/swift-vapor.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v5-quick/zig-http-zig.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/c_sharp-aspnet-mvc.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/cpp-drogon.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/dart-dart-frog.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/dart-relic-io.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/dart-relic-native.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/dart-server-pod-relic-native-2.0.1.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/elixir-phoenix.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/elixir-plug-bandit.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/go-gin.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/java-foam3-embedded-gzip.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/java-javalin.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/java-quarkus.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/javascript-fastify-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/javascript-hono-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/javascript-nestjs.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/kotlin-ktor.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/php-laravel.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/php-slim.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/python-litestar.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/ruby-rails.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/ruby-roda.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/rust-axum.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/rust-loco.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/swift-hummingbird.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/swift-vapor.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v4-quick/zig-http-zig.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/dart-relic-io.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/dart-relic-native.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/dart-server-pod-relic-native-2.0.1.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/java-foam3-embedded-gzip.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v3/zig-http-zig.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/dart-relic-io.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/dart-relic-native.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2.1/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/latest_m2pro-10c-32g_v2/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_f5936732_232d/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_f5936732_232d/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_198199c0_2110/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_198199c0_2110/rust-loco.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/c_sharp-aspnet-mvc.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/cpp-drogon.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-dart-frog.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-relic-io.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-relic-native.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-server-pod-relic-native-2.0.1.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/elixir-phoenix.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/elixir-plug-bandit.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/go-gin.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-foam3-embedded-gzip.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-javalin.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-quarkus.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-fastify-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-hono-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-nestjs.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/kotlin-ktor.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/php-laravel.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/php-slim.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/python-litestar.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/ruby-rails.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/ruby-roda.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/rust-axum.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/rust-loco.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/swift-hummingbird.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/swift-vapor.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/zig-http-zig.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_57a0f29c_087e/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_57a0f29c_087e/cpp-drogon.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/c_sharp-aspnet-mvc.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/cpp-drogon.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/dart-dart-frog.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/dart-relic-io.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/dart-relic-native.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/dart-server-pod-relic-native-2.0.1.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/elixir-phoenix.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/elixir-plug-bandit.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/go-gin.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/java-foam3-embedded-gzip.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/java-javalin.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/java-quarkus.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/javascript-fastify-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/javascript-hono-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/javascript-nestjs.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/kotlin-ktor.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/php-laravel.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/php-slim.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/python-litestar.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/ruby-rails.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/ruby-roda.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/rust-axum.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/rust-loco.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/swift-hummingbird.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/swift-vapor.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/zig-http-zig.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/c_sharp-aspnet-mvc.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/cpp-drogon.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/dart-dart-frog.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/dart-relic-io.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/dart-relic-native.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/dart-server-pod-relic-native-2.0.1.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/elixir-phoenix.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/elixir-plug-bandit.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/go-gin.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/java-foam3-embedded-gzip.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/java-javalin.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/java-quarkus.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/javascript-fastify-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/javascript-hono-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/javascript-nestjs.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/kotlin-ktor.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/php-laravel.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/php-slim.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/python-litestar.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/ruby-rails.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/ruby-roda.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/rust-axum.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/rust-loco.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/swift-hummingbird.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/swift-vapor.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/zig-http-zig.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-01_m2pro-10c-32g_fca98171_c0fa/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-01_m2pro-10c-32g_fca98171_c0fa/dart-relic-io.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-12-01_m2pro-10c-32g_fca98171_c0fa/dart-relic-native.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/dart-server-pod-relic-2.0.1.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/dart-server-pod-relic-native-2.0.1.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/dart-server-pod-v4.0.3.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/dart-server-pod-v4.1.1.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/java-foam3-embedded-gzip.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/zig-http-zig.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-relic-io.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-relic-io-v1.2.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-relic-native.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-relic-native-fixed.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-server-pod-relic-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-server-pod-relic-native-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-server-pod-relic-native-fixed-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-server-pod-v4.0.3.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/java-foam3-embedded-gzip.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/dart-relic-io-v1.2.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/dart-relic-native-fixed.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/java-foam3-embedded-gzip.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_efcd4fa_0bb0/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_efcd4fa_0bb0/dart-relic-native.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_efcd4fa_0bb0/dart-relic-native-fixed.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_efcd4fa_0bb0/dart-server-pod-relic-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_efcd4fa_0bb0/dart-server-pod-relic-native-fixed-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_82ec170_566a/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_82ec170_566a/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-relic-io.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-relic-io-v1.2.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-relic-native.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-relic-native-fixed.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-server-pod-relic-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-server-pod-relic-native-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-server-pod-relic-native-fixed-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-server-pod-v4.0.3.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/java-foam3-embedded-gzip.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_e331769_febb/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_e331769_febb/dart-server-pod-relic-native-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_e331769_febb/dart-server-pod-relic-native-fixed-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_b85c912_ce85/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_b85c912_ce85/dart-relic-native-fixed.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_b85c912_ce85/dart-server-pod-relic-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_b85c912_ce85/dart-server-pod-relic-native-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_b85c912_ce85/dart-server-pod-relic-native-fixed-2.0.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_b85c912_9927/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_b85c912_9927/dart-relic-native.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_b85c912_4938/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_b85c912_4938/dart-relic-io.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_b85c912_4938/dart-relic-io-v1.2.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_186ad7a_7ef5/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-11-17_m2pro-10c-32g_186ad7a_7ef5/dart-relic-io-v1.2.0.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-05_m2pro-10c-32g_f48fe6b_636d/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-05_m2pro-10c-32g_f48fe6b_636d/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-05_m2pro-10c-32g_f48fe6b_636d/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_bff6922_0461/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_bff6922_0461/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_bff6922_0461/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_bff6922_0461/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_bff6922_0461/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_bff6922_0461/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_bff6922_0461/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_bff6922_0461/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_bff6922_0461/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_bff6922_0461/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_bff6922_0461/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/rust-actix-web.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_0646fd4_6716/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_0646fd4_6716/java-foam3-embedded.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/2026-10-04_m2pro-10c-32g_0646fd4_6716/java-foam3-postgres.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/legacy-v1/summary.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/legacy-v1/c_sharp-dot-net.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/legacy-v1/dart-server-pod.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/legacy-v1/go-mux.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/legacy-v1/java-spring-boot.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/legacy-v1/javascript-express-bun.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/legacy-v1/javascript-express-node.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/legacy-v1/python-django-async.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/legacy-v1/python-django-sync.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/legacy-v1/python-fast-api.json
-- https://abdelaziz-mahdy.github.io/backend-benchmark/next/data/legacy-v1/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/index.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/history.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/contributions.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/c_sharp-aspnet-mvc.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/cpp-drogon.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/dart-dart-frog.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/dart-relic-io.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/dart-server-pod-relic-native-2.0.1.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/elixir-phoenix.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/elixir-plug-bandit.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/go-gin.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/java-foam3-embedded-gzip.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/java-javalin.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/java-quarkus.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/javascript-fastify-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/javascript-hono-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/javascript-nestjs.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/kotlin-ktor.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/php-laravel.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/php-slim.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/python-litestar.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/ruby-rails.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/ruby-roda.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/rust-axum.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/rust-loco.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/swift-hummingbird.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/swift-vapor.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v5-quick/zig-http-zig.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/c_sharp-aspnet-mvc.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/cpp-drogon.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/dart-dart-frog.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/dart-relic-io.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/dart-server-pod-relic-native-2.0.1.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/elixir-phoenix.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/elixir-plug-bandit.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/go-gin.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/java-foam3-embedded-gzip.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/java-javalin.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/java-quarkus.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/javascript-fastify-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/javascript-hono-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/javascript-nestjs.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/kotlin-ktor.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/php-laravel.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/php-slim.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/python-litestar.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/ruby-rails.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/ruby-roda.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/rust-axum.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/rust-loco.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/swift-hummingbird.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/swift-vapor.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v4-quick/zig-http-zig.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/dart-relic-io.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/dart-server-pod-relic-native-2.0.1.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/java-foam3-embedded-gzip.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v3/zig-http-zig.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/dart-relic-io.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2.1/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/latest_m2pro-10c-32g_v2/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_f5936732_232d/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_f5936732_232d/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_198199c0_2110/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_198199c0_2110/rust-loco.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/c_sharp-aspnet-mvc.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/cpp-drogon.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-dart-frog.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-relic-io.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/dart-server-pod-relic-native-2.0.1.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/elixir-phoenix.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/elixir-plug-bandit.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/go-gin.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-foam3-embedded-gzip.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-javalin.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-quarkus.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-fastify-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-hono-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/javascript-nestjs.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/kotlin-ktor.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/php-laravel.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/php-slim.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/python-litestar.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/ruby-rails.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/ruby-roda.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/rust-axum.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/rust-loco.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/swift-hummingbird.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/swift-vapor.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_a0b5ae65_0384/zig-http-zig.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_57a0f29c_087e/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_57a0f29c_087e/cpp-drogon.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/c_sharp-aspnet-mvc.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/cpp-drogon.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/dart-dart-frog.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/dart-relic-io.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/dart-server-pod-relic-native-2.0.1.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/elixir-phoenix.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/elixir-plug-bandit.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/go-gin.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/java-foam3-embedded-gzip.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/java-javalin.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/java-quarkus.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/javascript-fastify-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/javascript-hono-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/javascript-nestjs.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/kotlin-ktor.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/php-laravel.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/php-slim.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/python-litestar.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/ruby-rails.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/ruby-roda.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/rust-axum.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/rust-loco.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/swift-hummingbird.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/swift-vapor.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-12_m2pro-10c-32g_01b54459_5f70/zig-http-zig.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/c_sharp-aspnet-mvc.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/cpp-drogon.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/dart-dart-frog.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/dart-relic-io.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/dart-server-pod-relic-native-2.0.1.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/elixir-phoenix.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/elixir-plug-bandit.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/go-gin.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/java-foam3-embedded-gzip.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/java-javalin.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/java-quarkus.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/javascript-fastify-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/javascript-hono-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/javascript-nestjs.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/kotlin-ktor.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/php-laravel.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/php-slim.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/python-litestar.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/ruby-rails.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/ruby-roda.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/rust-axum.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/rust-loco.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/swift-hummingbird.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/swift-vapor.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-11_m2pro-10c-32g_66386c96_65a9/zig-http-zig.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-01_m2pro-10c-32g_fca98171_c0fa/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-01_m2pro-10c-32g_fca98171_c0fa/dart-relic-io.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-12-01_m2pro-10c-32g_fca98171_c0fa/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/dart-server-pod-relic-2.0.1.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/dart-server-pod-relic-native-2.0.1.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/dart-server-pod-v4.0.3.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/dart-server-pod-v4.1.1.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/java-foam3-embedded-gzip.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-30_m2pro-10c-32g_7e328bcb_cfda/zig-http-zig.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-relic-io.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-relic-io-v1.2.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-relic-native-fixed.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-server-pod-relic-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-server-pod-relic-native-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-server-pod-relic-native-fixed-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/dart-server-pod-v4.0.3.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/java-foam3-embedded-gzip.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-20_m2pro-10c-32g_e8e0c48_r3a1/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/dart-relic-io-v1.2.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/dart-relic-native-fixed.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/java-foam3-embedded-gzip.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-19_m2pro-10c-32g_e8e0c48_f1x5/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_efcd4fa_0bb0/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_efcd4fa_0bb0/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_efcd4fa_0bb0/dart-relic-native-fixed.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_efcd4fa_0bb0/dart-server-pod-relic-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_efcd4fa_0bb0/dart-server-pod-relic-native-fixed-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_82ec170_566a/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_82ec170_566a/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-relic-io.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-relic-io-v1.2.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-relic-native-fixed.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-server-pod-relic-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-server-pod-relic-native-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-server-pod-relic-native-fixed-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/dart-server-pod-v4.0.3.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/java-foam3-embedded-gzip.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-18_m2pro-10c-32g_2ab8fd2_2d5e/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_e331769_febb/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_e331769_febb/dart-server-pod-relic-native-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_e331769_febb/dart-server-pod-relic-native-fixed-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_b85c912_ce85/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_b85c912_ce85/dart-relic-native-fixed.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_b85c912_ce85/dart-server-pod-relic-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_b85c912_ce85/dart-server-pod-relic-native-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_b85c912_ce85/dart-server-pod-relic-native-fixed-2.0.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_b85c912_9927/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_b85c912_9927/dart-relic-native.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_b85c912_4938/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_b85c912_4938/dart-relic-io.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_b85c912_4938/dart-relic-io-v1.2.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_186ad7a_7ef5/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-11-17_m2pro-10c-32g_186ad7a_7ef5/dart-relic-io-v1.2.0.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-05_m2pro-10c-32g_f48fe6b_636d/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-05_m2pro-10c-32g_f48fe6b_636d/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-05_m2pro-10c-32g_f48fe6b_636d/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_bff6922_0461/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_bff6922_0461/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_bff6922_0461/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_bff6922_0461/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_bff6922_0461/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_bff6922_0461/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_bff6922_0461/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_bff6922_0461/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_bff6922_0461/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_bff6922_0461/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_bff6922_0461/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_3ae75a8_cea6/rust-actix-web.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_0646fd4_6716/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_0646fd4_6716/java-foam3-embedded.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/2026-10-04_m2pro-10c-32g_0646fd4_6716/java-foam3-postgres.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/legacy-v1/summary.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/legacy-v1/c_sharp-dot-net.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/legacy-v1/dart-server-pod.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/legacy-v1/go-mux.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/legacy-v1/java-spring-boot.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/legacy-v1/javascript-express-bun.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/legacy-v1/javascript-express-node.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/legacy-v1/python-django-async.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/legacy-v1/python-django-sync.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/legacy-v1/python-fast-api.json
+- https://abdelaziz-mahdy.github.io/backend-benchmark/data/legacy-v1/rust-actix-web.json
