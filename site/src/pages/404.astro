@@ -1,0 +1,17 @@
+---
+// GitHub Pages serves this for any path it has no file for. Until the
+// cutover the site lived under /backend-benchmark/next/; links to those
+// pages land here and are sent to the same page at the root.
+import Frame from '../layouts/Frame.astro';
+import { BASE, href } from '../lib/href';
+---
+
+<Frame title="Page not found · Backend Bench" description="This page does not exist.">
+  <h1>Page not found</h1>
+  <p>There is no page at this address. <a href={href()}>See the ranking</a>.</p>
+  <script is:inline define:vars={{ old: `${BASE}next/`, base: BASE }}>
+    if (location.pathname.startsWith(old)) {
+      location.replace(base + location.pathname.slice(old.length) + location.search + location.hash);
+    }
+  </script>
+</Frame>

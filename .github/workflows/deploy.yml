@@ -32,21 +32,7 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Set up Flutter
-      uses: subosito/flutter-action@v2
-      with:
-        channel: stable
-
-    - name: Install dependencies
-      working-directory: ./benchmark-app
-      run: flutter pub get
-
-    - name: Build Flutter web app
-      working-directory: ./benchmark-app
-      run: flutter build web --base-href /backend-benchmark/
-
-    # The static HTML rebuild of the dashboard, published next to the
-    # Flutter app under /backend-benchmark/next/ until the cutover.
+    # The dashboard: a static HTML site (site/), every number in the HTML.
     - name: Set up Node
       uses: actions/setup-node@v4
       with:
@@ -61,13 +47,16 @@ jobs:
         npm run build
         node scripts/check-static.mjs
 
-    - name: Put the HTML site under next/
+    # The site was under next/ before it replaced the Flutter dashboard.
+    # Old page links reach 404.html, which sends them to the same page at
+    # the root; llms.txt is a text file, so it keeps a copy there.
+    - name: Keep old next/ links working
       run: |
-        rm -rf benchmark-app/build/web/next
-        cp -R site/dist benchmark-app/build/web/next
+        mkdir -p site/dist/next
+        cp site/dist/llms.txt site/dist/next/llms.txt
 
     - name: Deploy to GitHub Pages
       uses: peaceiris/actions-gh-pages@v3
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./benchmark-app/build/web
+        publish_dir: ./site/dist

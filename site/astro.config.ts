@@ -1,9 +1,7 @@
 import { defineConfig } from 'astro/config';
 import { BASE } from './src/lib/href';
 
-// The site is published next to the Flutter dashboard under /next/ until
-// the user has reviewed it; BASE in src/lib/href.ts is the one place to
-// change at cutover.
+// The site's path is BASE in src/lib/href.ts.
 export default defineConfig({
   site: 'https://abdelaziz-mahdy.github.io',
   base: BASE,
