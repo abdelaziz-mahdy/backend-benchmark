@@ -17,6 +17,23 @@ p({
   """
 })
 
+// The Postgres connection pool ("PoolA") of the postgres variant, shared by
+// noteDAO and the real-app test's DAOs. Read by every PostgresDAO.
+p({
+  "class": "foam.core.boot.CSpec",
+  "name": "JDBCDataSource",
+  "serve": false,
+  "serviceScript": """
+    ds = new foam.dao.jdbc.JDBCPooledDataSource(x, "PoolA");
+    // FOAM's JDBCPooledDataSource keeps commons-pool2 defaults (8
+    // connections); the benchmark contract asks for about 20 in all.
+    pool = ((org.apache.commons.dbcp2.PoolingDriver) java.sql.DriverManager.getDriver("jdbc:apache:commons:dbcp:")).getConnectionPool("PoolA");
+    ((org.apache.commons.pool2.impl.GenericObjectPool) pool).setMaxTotal(20);
+    ((org.apache.commons.pool2.impl.GenericObjectPool) pool).setMaxIdle(20);
+    return ds;
+  """
+})
+
 // The Note DAO. BENCH_VARIANT picks the storage:
 //   embedded: MDAO (in memory) + SINGLE_JOURNAL file "notes" under JOURNAL_HOME
 //   postgres: foam.dao.jdbc.PostgresDAO on table "note"
@@ -37,25 +54,15 @@ p({
 
     if ( postgres ) {
       // Since foam3 10611b8 EasyDAO has no postgres flag; wire the PostgresDAO
-      // in by hand as foam3's deployment/postgres/README.txt describes. This
-      // is what EasyDAO.getPostgresDAO did before: a JDBCPooledDataSource
-      // named "PoolA" in the context, then a PostgresDAO as the inner DAO.
-      px = x.put("JDBCDataSource", new foam.dao.jdbc.JDBCPooledDataSource(x, "PoolA"));
-      builder.setInnerDAO(new foam.dao.jdbc.PostgresDAO(px, bench.notes.Note.getOwnClassInfo()));
+      // in by hand as foam3's deployment/postgres/README.txt describes: a
+      // JDBCPooledDataSource in the context (the JDBCDataSource service
+      // above), then a PostgresDAO as the inner DAO.
+      builder.setInnerDAO(new foam.dao.jdbc.PostgresDAO(x, bench.notes.Note.getOwnClassInfo()));
     } else {
       builder.setJournalType(foam.dao.JournalType.SINGLE_JOURNAL).setJournalName("notes");
     }
 
     dao = builder.build();
-
-    if ( postgres ) {
-      // The JDBC pool ("PoolA") exists now; size it. FOAM's
-      // JDBCPooledDataSource keeps commons-pool2 defaults (8 connections);
-      // the benchmark contract asks for about 20.
-      pool = ((org.apache.commons.dbcp2.PoolingDriver) java.sql.DriverManager.getDriver("jdbc:apache:commons:dbcp:")).getConnectionPool("PoolA");
-      ((org.apache.commons.pool2.impl.GenericObjectPool) pool).setMaxTotal(20);
-      ((org.apache.commons.pool2.impl.GenericObjectPool) pool).setMaxIdle(20);
-    }
 
     return dao;
   """
@@ -90,4 +97,54 @@ p({
   "authenticate": false,
   "pm": false,
   "serviceClass": "bench.notes.NoteHealthWebAgent"
+})
+
+// The real-app test (postgres variant only). appUserDAO and postDAO read the
+// app_user and post tables that bench/sql/app_schema.sql creates and fills;
+// postDAO's SequenceNumberDAO continues after the seeded ids. No cache.
+p({
+  "class": "foam.core.boot.CSpec",
+  "name": "appUserDAO",
+  "serve": false,
+  "serviceScript": """
+    return new foam.dao.EasyDAO.Builder(x)
+      .setOf(bench.app.App_user.getOwnClassInfo())
+      .setInnerDAO(new foam.dao.jdbc.PostgresDAO(x, bench.app.App_user.getOwnClassInfo()))
+      .setAuthorize(false)
+      .setRuler(false)
+      .build();
+  """
+})
+
+p({
+  "class": "foam.core.boot.CSpec",
+  "name": "postDAO",
+  "serve": false,
+  "serviceScript": """
+    return new foam.dao.EasyDAO.Builder(x)
+      .setOf(bench.app.Post.getOwnClassInfo())
+      .setInnerDAO(new foam.dao.jdbc.PostgresDAO(x, bench.app.Post.getOwnClassInfo()))
+      .setSeqNo(true)
+      .setAuthorize(false)
+      .setRuler(false)
+      .build();
+  """
+})
+
+p({
+  "class": "foam.core.boot.CSpec",
+  "name": "appServiceImpl",
+  "serve": false,
+  "serviceClass": "bench.app.AppServiceImpl"
+})
+
+// AppService at /service/appService: AppWebAgent checks the login token, then
+// serves the RPC as a "serve: true" CSpec would (see AppWebAgent).
+p({
+  "class": "foam.core.boot.CSpec",
+  "name": "appService",
+  "serve": false,
+  "authenticate": false,
+  "pm": false,
+  "serviceClass": "bench.app.AppWebAgent"
 })

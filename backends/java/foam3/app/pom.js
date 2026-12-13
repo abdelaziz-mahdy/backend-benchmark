@@ -8,6 +8,7 @@ foam.POM({
     // and their drivers are outside foam-full, in foam3's postgres deployment.
     { name: 'foam3/deployment/postgres/pom' },
     { name: 'src/bench/notes/pom' },
+    { name: 'src/bench/app/pom' },
     { name: 'journals/pom' }
   ],
   envs: {

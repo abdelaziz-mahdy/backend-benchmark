@@ -35,3 +35,24 @@ def test_unwrap_error_reply_is_a_failure():
     assert foam_rpc.unwrap(200, ERROR)[0] == 0
     assert foam_rpc.unwrap(200, "not json")[0] == 0
     assert foam_rpc.unwrap(400, "Expected instance of foam.box.Envelope") == (400, "Expected instance of foam.box.Envelope")
+
+
+def test_app_request_bodies():
+    method, body = foam_rpc.app_request("create", {"title": "t", "body": "b"})
+    assert method == "createPost"
+    assert body["message"]["message"]["args"] == [None, {"class": "bench.app.Post", "title": "t", "body": "b"}]
+    assert foam_rpc.app_request("feed", 20)[1]["message"]["message"] == {
+        "class": "foam.box.RPCMessage", "name": "feed", "args": [None, 20]}
+    assert foam_rpc.app_request("get", 7)[0] == "getPost"
+
+
+def test_unwrap_app_maps_foam_replies_to_statuses():
+    status, data = foam_rpc.unwrap_app(200, RETURN_NOTE, ok=201)
+    assert status == 201 and json.loads(data)["id"] == 1
+    assert foam_rpc.unwrap_app(200, RETURN_NULL) == (404, "null")
+    bad = ('{"class":"foam.box.Envelope","message":{"class":"foam.box.RPCErrorMessage","data":{"class":'
+           '"foam.box.RemoteException","id":"foam.lang.ValidationException","message":"limit must be 1-50"}}}')
+    assert foam_rpc.unwrap_app(200, bad)[0] == 400
+    # Any other error reply is a failure, not a bad request.
+    assert foam_rpc.unwrap_app(200, ERROR)[0] == 0
+    assert foam_rpc.unwrap_app(401, "") == (401, "")

@@ -154,3 +154,22 @@ def test_app_mix_rpc_bodies(tmp_path):
             assert method == "createPost"
             assert body == {"post": {"title": appdata.POST_TITLE, "body": appdata.POST_BODY}}
     assert seen == {"feed", "getPost", "createPost"}
+
+
+def test_app_mix_foam_bodies(tmp_path):
+    seen = set()
+    for t in load(tmp_path, "app_mix", "foam_rpc", count=2000):
+        assert t["url"].endswith("/service/appService")
+        assert t["header"]["Authorization"][0].startswith("Bearer ")
+        body = json.loads(base64.b64decode(t["body"]))
+        assert body["message"]["sessionId"] == targets.FOAM_SESSION
+        rpc = body["message"]["message"]
+        seen.add(rpc["name"])
+        if rpc["name"] == "feed":
+            assert rpc["args"] == [None, appdata.FEED_LIMIT]
+        elif rpc["name"] == "getPost":
+            assert 1 <= rpc["args"][1] <= appdata.POSTS
+        else:
+            assert rpc == {"class": "foam.box.RPCMessage", "name": "createPost", "args": [
+                None, {"class": "bench.app.Post", "title": appdata.POST_TITLE, "body": appdata.POST_BODY}]}
+    assert seen == {"feed", "getPost", "createPost"}
