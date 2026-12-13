@@ -1,6 +1,7 @@
 name: Serverpod
 language: dart
 framework: serverpod
+homepage: https://serverpod.dev
 kind: framework
 version: "4.2.0"
 runtime: dart 3.14

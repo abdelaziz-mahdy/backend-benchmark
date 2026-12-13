@@ -1,6 +1,7 @@
 name: Hummingbird
 language: swift
 framework: hummingbird
+homepage: https://github.com/hummingbird-project/hummingbird
 kind: framework
 version: "2.29.0"
 runtime: swift 6.4.3

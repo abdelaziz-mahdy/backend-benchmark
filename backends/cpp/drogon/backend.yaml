@@ -1,6 +1,7 @@
 name: Drogon
 language: cpp
 framework: drogon
+homepage: https://github.com/drogonframework/drogon
 kind: web_server
 version: "1.9.14"
 runtime: g++ 14 (C++17, Release)

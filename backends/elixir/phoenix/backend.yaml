@@ -1,6 +1,7 @@
 name: Phoenix
 language: elixir
 framework: phoenix
+homepage: https://www.phoenixframework.org
 kind: framework
 version: "1.8.18"
 runtime: elixir 1.20.5 (OTP 29.2)

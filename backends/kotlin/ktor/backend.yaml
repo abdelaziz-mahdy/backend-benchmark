@@ -1,6 +1,7 @@
 name: Ktor
 language: kotlin
 framework: ktor
+homepage: https://ktor.io
 kind: web_server
 version: "3.6.2"
 runtime: kotlin 2.5 on java 25

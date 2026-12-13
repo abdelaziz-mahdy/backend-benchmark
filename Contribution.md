@@ -24,6 +24,7 @@ site/               # the dashboard, a static HTML site (Astro)
    name: go mux             # display name
    language: go
    framework: gorilla/mux
+   homepage: https://github.com/gorilla/mux   # the framework's site or repo (https)
    kind: web_server         # framework: the project ships its own data
                             # layer, an ORM/model layer AND schema
                             # migrations, as part of the framework or as
@@ -44,7 +45,7 @@ site/               # the dashboard, a static HTML site (Astro)
    # below must be present. used: built in and on the measured request
    # path; built_in: available but not used here; none: needs your own code
    # or another library. A mapping adds a note and a docs link. Add
-   # `scope: [app_mix]` to a used feature that only the real-app routes run
+   # `scope: [app_mix]` to a used feature that only the Everyday use routes run
    # (their login check), so other tests don't list it.
    features:
      routing: used
@@ -111,7 +112,7 @@ Create the table however the framework normally does (migrations, ORM). The
 runner seeds data through `POST /notes/`, so table and column names are up to you;
 ids must start at 1 on a fresh database.
 
-### The real-app test (`app_mix`, opt in)
+### The Everyday use test (`app_mix`, opt in)
 
 A backend runs this test once its `backend.yaml` has
 `extra_scenarios: [app_mix]` (Postgres variants only). The tables `app_user`

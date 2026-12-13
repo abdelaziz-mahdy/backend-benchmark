@@ -52,11 +52,18 @@ export function compareHref(keys: string[], ctx: RunContext): string {
 export const backendHref = (key: string, ctx: RunContext) => href(`backend/${key}/`) + runQuery(ctx);
 
 /** The line under the heading: the method, date and cores, then Change
- * run (every run, as links that keep this page) and How we test. */
-export function runLineHtml(ctx: RunContext, pageFor: (e: RunIndexEntry) => string): string {
+ * run (as links that keep this page) and How we test. Change run lists every
+ * run, or with [listed] only the runs it keeps (a framework's page: the runs
+ * that measured it), and always the run shown. */
+export function runLineHtml(
+  ctx: RunContext,
+  pageFor: (e: RunIndexEntry) => string,
+  listed: (e: RunIndexEntry) => boolean = () => true,
+): string {
   const entry = entryOf(ctx);
   const newest = newestOf(ctx);
   const items = ctx.index
+    .filter((e) => e.id === ctx.run.id || listed(e))
     .map((e) => {
       const on = e.id === ctx.run.id;
       return `<li><a href="${esc(pageFor(e))}"${on ? ' aria-current="true"' : ''}><span class="run-name">${esc(runLabel(e, newest))}</span><span class="run-detail">${esc(runDetail(e))}${e.dirty ? '<br>Made from code with changes not yet saved' : ''}</span>${on ? icon('check', 18, 'icon run-on') : ''}</a></li>`;

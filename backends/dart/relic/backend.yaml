@@ -1,6 +1,7 @@
 name: Relic
 language: dart
 framework: relic
+homepage: https://github.com/serverpod/relic
 kind: web_server
 version: "2.0.1"
 runtime: dart 3.14

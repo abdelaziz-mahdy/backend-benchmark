@@ -1,6 +1,7 @@
 name: ASP.NET Core
 language: c_sharp
 framework: aspnetcore
+homepage: https://learn.microsoft.com/aspnet/core/
 kind: framework
 version: "10.0 (EF Core 10.0.16)"
 runtime: .NET 10

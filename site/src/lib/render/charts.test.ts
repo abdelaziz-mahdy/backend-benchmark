@@ -4,7 +4,7 @@ import { testsOf } from '../metrics';
 import { DEEP, LEGACY, V4, V5, fixtures } from '../../../test/fixtures';
 import { frameworkPage, historyRuns, notInRunPage, runDates } from './framework';
 import { historyChart } from './history';
-import { phaseBars, phaseChart, phaseMarks } from './phase';
+import { phaseBars, phaseChart, phaseDetails, phaseMarks } from './phase';
 import { stepChart } from './steps';
 import { niceInterval } from './svg';
 import { timeSeriesChart } from './timeseries';
@@ -62,6 +62,28 @@ describe('phase chart', () => {
     expect(html).not.toMatch(/>\d+ tries</);
     expect(html).not.toMatch(BAD);
     expect(words(html)).toMatchSnapshot();
+  });
+
+  it('explains each phase in a sentence, with what comes next', async () => {
+    const f = await page(V5, 'go-gin');
+    const bars = phaseBars(f.run, f.backend.scenarios.db_mixed);
+    const said = phaseDetails(f.run, bars);
+    expect(said).toHaveLength(bars.length);
+    expect(said[0]).toMatch(/^We sent requests as fast as it answered them/);
+    bars.forEach((b, i) => {
+      if (b.kind !== 'tryStep') return;
+      const next = bars[i + 1];
+      if (next?.kind === 'tryStep') expect(said[i]).toMatch(b.pass ? /next try asks for more\.$/ : /next try asks for less\.$/);
+      else expect(said[i]).toMatch(/The search ends here/);
+      if (b.pass === false) expect(said[i]).toMatch(/, but /);
+    });
+    const html = phaseChart(f.run, f.backend.scenarios.db_mixed, { id: 'p', subject: 'Gin', steps: 'tap' });
+    expect(html).toContain('data-steps="tap"');
+    expect(html.match(/<li data-phase-i=/g)).toHaveLength(bars.length);
+    expect(html).toContain('data-phase-act="back"');
+    expect(phaseChart(f.run, f.backend.scenarios.db_mixed, { id: 'p', subject: 'Gin', steps: 'auto' })).toContain('data-phase-act="play"');
+    // Compare's charts have no walk-through.
+    expect(phaseChart(f.run, f.backend.scenarios.db_mixed, { id: 'p', subject: 'Gin' })).not.toContain('phase-steps');
   });
 
   it('marks phases on the time axis, one mark for the search', async () => {

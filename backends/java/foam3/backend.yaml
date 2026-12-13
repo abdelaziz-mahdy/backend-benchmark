@@ -1,6 +1,7 @@
 name: FOAM3
 language: java
 framework: foam3
+homepage: https://github.com/foam-foundation/foam3
 kind: framework
 version: "7d0a22c"
 runtime: java 25

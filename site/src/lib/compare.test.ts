@@ -54,9 +54,9 @@ describe('leaderSentence', () => {
 
   it('says who was not measured and who held nothing', () => {
     expect(leaderSentence([r('Gin', 5_000), r('Rails', 0)], 'app_mix', { missing: ['FastAPI'] })).toBe(
-      'In Real app, Gin handles 5,000 a second. Rails held no rate within the limits. FastAPI was not measured here.',
+      'In Everyday use, Gin handles 5,000 a second. Rails held no rate within the limits. FastAPI was not measured here.',
     );
-    expect(leaderSentence([], 'app_mix', { missing: ['Gin', 'Rails'] })).toBe('None of them was measured in Real app. Gin and Rails were not measured here.');
+    expect(leaderSentence([], 'app_mix', { missing: ['Gin', 'Rails'] })).toBe('None of them was measured in Everyday use. Gin and Rails were not measured here.');
   });
 
   it('formats gaps in plain words', () => {

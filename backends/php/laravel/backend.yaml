@@ -1,6 +1,7 @@
 name: Laravel
 language: php
 framework: laravel
+homepage: https://laravel.com
 kind: framework
 version: "13.46.0"
 runtime: php 8.6 (FrankenPHP 1.14)

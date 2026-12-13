@@ -5,9 +5,9 @@
 // screens, and one where the search tries share a "Search" column for
 // phones; CSS shows one.
 
-import { joinAnd, msText, recoverySentence, shortReason, whole } from '../copy';
+import { capFirst, joinAnd, msText, recoverySentence, shortReason, whole } from '../copy';
 import { esc } from '../html';
-import { param, searchesLimit } from '../metrics';
+import { param, searchesLimit, sloOf } from '../metrics';
 import type { Phase, RunSummary, ScenarioResult } from '../types';
 import { c, numbersTable, svgOpen } from './svg';
 
@@ -25,6 +25,8 @@ export interface PhaseBar {
   pass: boolean | null;
   /** "held 60 s", "too slow", "16% failed". */
   outcome: string;
+  /** Share of requests that failed, 0..1. */
+  errorRate: number;
 }
 
 const isProbe = (p: Phase) => p.name.startsWith('probe');
@@ -52,6 +54,7 @@ export function phaseBars(run: RunSummary, r: ScenarioResult): PhaseBar[] {
     p99Ms: p.p99Ms,
     pass: p.pass,
     outcome: outcome(p, s),
+    errorRate: p.errorRate,
   });
 
   if (r.phases.length) {
@@ -63,12 +66,12 @@ export function phaseBars(run: RunSummary, r: ScenarioResult): PhaseBar[] {
     for (const p of r.phases) {
       if (isProbe(p)) {
         if (p === best)
-          out.push({ kind: 'peak', label: 'Peak', achieved: p.achievedRps, asked: null, p99Ms: p.p99Ms, pass: null, outcome: 'the most it answered' });
+          out.push({ kind: 'peak', label: 'Peak', achieved: p.achievedRps, asked: null, p99Ms: p.p99Ms, pass: null, outcome: 'the most it answered', errorRate: p.errorRate });
       } else if (isHold(p)) out.push(fixed('hold', share(p.targetRps), p, p.name === 'sustained' ? holdS : fallbackS));
       else if (p.name === 'search') out.push(fixed('tryStep', `Try ${++tries}`, p, null));
       else if (p.name === 'confirm') out.push(fixed('confirm', ++confirms === 1 ? 'Confirm' : 'Confirm again', p, confirmS));
       else if (p.name === 'burst')
-        out.push({ kind: 'burst', label: burstLabel, achieved: p.achievedRps, asked: p.targetRps, p99Ms: p.p99Ms, pass: null, outcome: burstOutcome(p.errorRate) });
+        out.push({ kind: 'burst', label: burstLabel, achieved: p.achievedRps, asked: p.targetRps, p99Ms: p.p99Ms, pass: null, outcome: burstOutcome(p.errorRate), errorRate: p.errorRate });
     }
     return out;
   }
@@ -76,7 +79,7 @@ export function phaseBars(run: RunSummary, r: ScenarioResult): PhaseBar[] {
   const holds = [...r.steps].sort((a, b) => b.targetRps - a.targetRps);
   const out: PhaseBar[] = [];
   if (q.peakRps !== null)
-    out.push({ kind: 'peak', label: 'Peak', achieved: q.peakRps, asked: null, p99Ms: q.probeP99Ms ?? 0, pass: null, outcome: 'the most it answered' });
+    out.push({ kind: 'peak', label: 'Peak', achieved: q.peakRps, asked: null, p99Ms: q.probeP99Ms ?? 0, pass: null, outcome: 'the most it answered', errorRate: 0 });
   for (const s of holds)
     out.push({
       kind: 'hold',
@@ -86,13 +89,63 @@ export function phaseBars(run: RunSummary, r: ScenarioResult): PhaseBar[] {
       p99Ms: s.p99,
       pass: s.pass,
       outcome: outcome({ pass: s.pass, achievedRps: s.achievedRps, targetRps: s.targetRps, p99Ms: s.p99, errorRate: s.errorRate }, null),
+      errorRate: s.errorRate,
     });
   if (q.burstRps !== null && q.burstAchievedRps !== null) {
     const ok = q.burstAchievedRps * (1 - (q.burstErrorRate ?? 0));
-    out.push({ kind: 'burst', label: burstLabel, achieved: ok, asked: q.burstRps, p99Ms: q.burstP99Ms ?? 0, pass: null, outcome: burstOutcome(q.burstErrorRate ?? 0) });
+    out.push({ kind: 'burst', label: burstLabel, achieved: ok, asked: q.burstRps, p99Ms: q.burstP99Ms ?? 0, pass: null, outcome: burstOutcome(q.burstErrorRate ?? 0), errorRate: q.burstErrorRate ?? 0 });
   }
   return out;
 }
+
+/** Why a step missed, as the rest of a sentence: "99 in 100 replies took
+ * 2.2 s, over the 100 ms limit". */
+function missText(run: RunSummary, b: PhaseBar): string {
+  const slo = sloOf(run);
+  if (b.p99Ms >= slo.p99Ms) return `99 in 100 replies took ${msText(b.p99Ms)}, over the ${msText(slo.p99Ms)} limit`;
+  if (b.errorRate >= slo.errorRate) return `${percent(b.errorRate)} of requests failed`;
+  if (b.asked !== null && b.asked > 0 && b.achieved < b.asked * slo.servedRatio)
+    return `it answered only ${Math.floor((b.achieved / b.asked) * 100)}% of what was asked`;
+  return 'it missed a limit';
+}
+
+const percent = (x: number) => `${x < 0.01 ? (x * 100).toFixed(1) : Math.round(x * 100)}%`;
+
+/** One plain sentence or two per phase: what it asked for, what it got,
+ * and what that meant for the next phase. */
+export function phaseDetails(run: RunSummary, bars: PhaseBar[]): string[] {
+  const n = (k: string, d: number) => param(run, k) ?? d;
+  const workers = run.params.probe_workers;
+  const inFlight = Array.isArray(workers) && workers.length ? joinAnd(workers.map(String)) : '256';
+  const best = bars.filter((b) => (b.kind === 'tryStep' || b.kind === 'hold') && b.pass).reduce((m, b) => Math.max(m, b.achieved), 0);
+  return bars.map((b, i) => {
+    const next = bars[i + 1];
+    const asked = b.asked === null ? '' : `asked for ${whole(b.asked)} a second`;
+    const within = `99 in 100 replies came back within ${msText(b.p99Ms)}`;
+    switch (b.kind) {
+      case 'peak':
+        return `We sent requests as fast as it answered them, ${inFlight} at once. The most it answered was ${whole(b.achieved)} a second. The search starts from here.`;
+      case 'tryStep': {
+        const said = b.pass
+          ? `${capFirst(asked)} for ${whole(n('search_step_seconds', 15))} s and got ${whole(b.achieved)}; ${within}. It held.`
+          : `${capFirst(asked)} and got ${whole(b.achieved)}, but ${missText(run, b)}.`;
+        if (next?.kind === 'tryStep') return `${said} ${b.pass ? 'So the next try asks for more.' : 'So the next try asks for less.'}`;
+        return `${said} The search ends here${best > 0 ? `: the best rate that held was ${whole(best)} a second` : ''}.`;
+      }
+      case 'hold':
+        return b.pass
+          ? `${capFirst(asked)} and got ${whole(b.achieved)}; ${within}. It held, so this is the result.`
+          : `${capFirst(asked)} and got ${whole(b.achieved)}, but ${missText(run, b)}. ${next?.kind === 'hold' ? 'So the next hold asks for less.' : ''}`.trim();
+      case 'confirm':
+        return b.pass
+          ? `The best rate the search found, held for ${whole(n('confirm_seconds', 30))} s: ${whole(b.achieved)} a second; ${within}. This is the result.`
+          : `${capFirst(asked)} and got ${whole(b.achieved)}, but ${missText(run, b)}. ${next?.kind === 'confirm' ? 'So it confirms a lower rate next.' : 'Nothing held for the whole confirm.'}`;
+      case 'burst':
+        return `${capFirst(asked)}, ${n('burst_factor', 2)}× the peak, for ${whole(n('burst_seconds', 10))} s, to see what gets through. It answered ${whole(b.achieved)} a second and ${b.errorRate >= 0.005 ? `${percent(b.errorRate)} failed` : 'none failed'}.`;
+    }
+  });
+}
+
 
 const fillClass = (pass: boolean | null) => (pass === true ? 'ok' : pass === false ? 'bad' : 'none');
 
@@ -109,7 +162,7 @@ export function phaseSentence(bars: PhaseBar[]): string {
 const H = 150; // bar area
 const TOP = 26; // room for the value over the tallest bar
 
-type Column = { kind: 'bar'; bar: PhaseBar } | { kind: 'search'; label: string; tries: PhaseBar[] };
+type Column = { kind: 'bar'; bar: PhaseBar; i: number } | { kind: 'search'; label: string; tries: PhaseBar[]; first: number };
 
 /** Words broken into lines of at most [max] characters. */
 export function wrapWords(text: string, max: number): string[] {
@@ -160,6 +213,7 @@ function drawColumns(cols: Column[], colW: number, max: number, font: number): {
     const x0 = i * colW;
     const cx = x0 + colW / 2;
     if (col.kind === 'bar') {
+      out.push(`<g class="phase-col" data-phase-i="${col.i}">`);
       const b = col.bar;
       const w = colW * 0.66;
       const top = y(b.achieved);
@@ -178,6 +232,7 @@ function drawColumns(cols: Column[], colW: number, max: number, font: number): {
       }
       out.push(`<text class="phase-value" x="${c(cx)}" y="${c(Math.max(12, labelY))}">${whole(b.achieved)}</text>`);
     } else {
+      out.push(`<g class="phase-col">`);
       const n = col.tries.length;
       const inner = colW * 0.86;
       const gap = 2;
@@ -185,13 +240,16 @@ function drawColumns(cols: Column[], colW: number, max: number, font: number): {
       col.tries.forEach((t, j) => {
         const bx = x0 + (colW - inner) / 2 + j * (w + gap);
         const top = y(t.achieved);
-        out.push(`<rect class="phase-bar ${fillClass(t.pass)}" x="${c(bx)}" y="${c(top)}" width="${c(w)}" height="${c(base - top)}" rx="1.5"/>`);
+        out.push(
+          `<rect class="phase-bar ${fillClass(t.pass)}" data-phase-i="${col.first + j}" x="${c(bx)}" y="${c(top)}" width="${c(w)}" height="${c(base - top)}" rx="1.5"/>`,
+        );
       });
     }
     lines[i].forEach((l, k) => {
       const size = l.cls === 'phase-label' ? ` font-size="${font}"` : '';
       out.push(`<text class="${l.cls}" x="${c(cx)}" y="${c(base + 20 + k * LINE)}"${size}>${esc(l.text)}</text>`);
     });
+    out.push('</g>');
   });
   out.push(`<line class="phase-base" x1="0" x2="${cols.length * colW}" y1="${base + 0.5}" y2="${base + 0.5}"/>`);
   return { svg: out.join(''), height: Math.ceil(base + 20 + (most - 1) * LINE + 8) };
@@ -208,6 +266,11 @@ export interface PhaseChartOptions {
   compact?: boolean;
   /** The legend under the chart; Compare shows it once under them all. */
   legend?: boolean;
+  /** A sentence per phase with Back/Next under the chart: 'auto' also plays
+   * through them once the chart scrolls into view (How we test), 'tap'
+   * waits for a click (a framework's page). Without script every sentence
+   * shows as a list. */
+  steps?: 'auto' | 'tap';
 }
 
 /** The phase chart, its legend and its numbers. Two drawings: one column
@@ -219,7 +282,7 @@ export function phaseChart(run: RunSummary, r: ScenarioResult, opts: PhaseChartO
   const max = opts.top ?? Math.max(1, ...bars.map((b) => b.achieved));
   const title = `What happened in each phase: ${opts.subject}`;
   const desc = phaseSentence(bars);
-  const wideCols: Column[] = bars.map((bar) => ({ kind: 'bar', bar }));
+  const wideCols: Column[] = bars.map((bar, i) => ({ kind: 'bar', bar, i }));
   const colW = 112;
   const w = drawColumns(wideCols, colW, max, 14.5);
   const wide = `${svgOpen(`${opts.id}-w`, wideCols.length * colW, w.height, title, desc, 'chart phase-chart')}${w.svg}</svg>`;
@@ -228,15 +291,16 @@ export function phaseChart(run: RunSummary, r: ScenarioResult, opts: PhaseChartO
   const folds: [PhaseKind, string][] = opts.compact ? [['tryStep', 'Search'], ['confirm', 'Confirm']] : [['tryStep', 'Search']];
   const narrowCols: Column[] = [];
   const shown = new Set<PhaseKind>();
-  for (const bar of bars) {
+  bars.forEach((bar, i) => {
     const fold = folds.find(([k]) => k === bar.kind);
     const group = fold ? bars.filter((b) => b.kind === fold[0]) : [];
-    if (!fold || group.length < 2) narrowCols.push({ kind: 'bar', bar });
+    if (!fold || group.length < 2) narrowCols.push({ kind: 'bar', bar, i });
     else if (!shown.has(fold[0])) {
       shown.add(fold[0]);
-      narrowCols.push({ kind: 'search', label: fold[1], tries: group });
+      // Folded phases are back to back, so the first one's index is enough.
+      narrowCols.push({ kind: 'search', label: fold[1], tries: group, first: i });
     }
-  }
+  });
   const nW = opts.compact ? 64 : 84;
   const n = drawColumns(narrowCols, nW, max, 13.5);
   const narrow = `${svgOpen(`${opts.id}-n`, narrowCols.length * nW, n.height, title, desc, 'chart phase-chart')}${n.svg}</svg>`;
@@ -248,7 +312,22 @@ export function phaseChart(run: RunSummary, r: ScenarioResult, opts: PhaseChartO
     rows,
     [false, true, true, true, false],
   );
-  return `<figure class="phase">${svg}${opts.legend === false ? '' : phaseLegend(run, bars)}${table}</figure>`;
+  const steps = opts.steps ? phaseSteps(opts.id, bars, phaseDetails(run, bars), opts.steps) : '';
+  const attrs = opts.steps ? ` data-steps="${opts.steps}"` : '';
+  return `<figure class="phase"${attrs}>${svg}${steps}${opts.legend === false ? '' : phaseLegend(run, bars)}${table}</figure>`;
+}
+
+/** The sentence for each phase, then Back (or Pause) and Next. Without
+ * script the controls stay hidden and every sentence shows. */
+function phaseSteps(id: string, bars: PhaseBar[], details: string[], mode: 'auto' | 'tap'): string {
+  const items = bars
+    .map((b, i) => `<li data-phase-i="${i}"${i === 0 ? ' class="now"' : ''}><strong>${esc(b.label)}.</strong> ${esc(details[i])}</li>`)
+    .join('');
+  const left =
+    mode === 'auto'
+      ? `<button type="button" class="button" data-phase-act="play">Pause</button>`
+      : `<button type="button" class="button" data-phase-act="back">Back</button>`;
+  return `<div class="phase-steps"><ol class="phase-list" id="${id}-steps" aria-live="polite">${items}</ol><div class="phase-controls" hidden>${left}<span class="phase-count" aria-hidden="true">1 of ${bars.length}</span><button type="button" class="button primary" data-phase-act="next" aria-controls="${id}-steps">Next</button></div></div>`;
 }
 
 /** One plain line for each kind of phase shown, then the colours. */

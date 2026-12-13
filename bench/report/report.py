@@ -352,6 +352,8 @@ def describe_backend(backends_dir, key, item):
     features = bench_manifest.normalize_features(manifest.get("features")) or features or None
     return {
         "path": path,
+        # The framework's official site or repository, from today's backend.yaml.
+        "homepage": manifest.get("homepage"),
         "api_style": api_style or "rest",
         "kind": kind,
         "features": features,

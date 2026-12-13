@@ -120,7 +120,7 @@ export interface Feature {
   status: FeatureStatus;
   note: string | null;
   source: string | null;
-  /** Tests whose requests run it (the real-app test's login check);
+  /** Tests whose requests run it (the Everyday use test's login check);
    * absent means every test. */
   scope?: string[];
 }
@@ -164,6 +164,8 @@ export interface BackendResult {
   kind: BackendKind | null;
   implementation: Implementation | null;
   implementationFrom: string | null;
+  /** The framework's official site or repository (https), from today's backend.yaml. */
+  homepage: string | null;
   /** In the summary only the states; notes and docs come with the detail. */
   features: Record<string, Feature>;
   scenarios: Record<string, ScenarioResult>;

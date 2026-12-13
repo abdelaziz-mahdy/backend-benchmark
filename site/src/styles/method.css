@@ -87,6 +87,33 @@
 .m-points + .m-points {
   margin-top: 14px;
 }
+/* Cautions to skim: the bold line is the point; why and where to look sit
+   under it in smaller, quieter text. */
+.m-takeaways {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: var(--read);
+}
+.m-takeaways li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 0 12px 16px;
+  border-left: 3px solid var(--line);
+}
+.m-takeaways li + li {
+  margin-top: 8px;
+}
+.m-takeaways strong {
+  font-size: 17px;
+}
+.m-takeaways span {
+  color: var(--muted);
+}
+.m-takeaways .m-look {
+  font-size: 14px;
+}
 .m-checks,
 .m-tests {
   list-style: none;

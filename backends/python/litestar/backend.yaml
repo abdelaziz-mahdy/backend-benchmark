@@ -1,6 +1,7 @@
 name: Litestar
 language: python
 framework: litestar
+homepage: https://litestar.dev
 kind: framework
 version: "2.25.0"
 runtime: python 3.15

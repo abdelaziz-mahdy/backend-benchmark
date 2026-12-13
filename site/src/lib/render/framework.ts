@@ -7,6 +7,7 @@
 import {
   REPO_URL,
   aboutLine,
+  linkHost,
   builtFacts,
   capFirst,
   featureName,
@@ -69,8 +70,8 @@ export function frameworkPage(f: FrameworkContext): string {
   return `<p class="back"><a class="text-link" href="${esc(testHref(defaultTest(f.run), f))}">${icon('arrowBack', 18)}Who's fastest</a></p>${picker(f)}
 <header class="fw-head">
 <h1>${langBadge(b.key, b.language, 36)}<span class="fw-title">${nameTags(b)}</span></h1>
-<p class="about">${esc(about)}</p>
-${runLineHtml(f, (e) => backendHref(b.key, { ...f, run: { ...f.run, id: e.id } }))}
+<p class="about">${esc(about)}${b.homepage ? ` · <a class="text-link" href="${esc(b.homepage)}">${esc(linkHost(b.homepage))}</a>` : ''}</p>
+${runLineHtml(f, (e) => backendHref(b.key, { ...f, run: { ...f.run, id: e.id } }), (e) => e.backends.includes(b.key))}
 <p class="actions"><button type="button" class="button needs-js" data-copy-link>${icon('link', 19)}<span>Copy a link</span></button><a class="button primary" href="${esc(compareHref([b.key], f))}">${icon('compare', 19)}Compare with…</a></p>
 </header>
 <section aria-labelledby="ranks-head"><h2 id="ranks-head">How it ranks</h2>${rankTable(f)}</section>
@@ -145,7 +146,7 @@ function testDetails(f: FrameworkContext, test: string, open: boolean, nextId: (
   const subject = `${b.name}, ${info.short}`;
   const blocks: string[] = [];
   if (r.quick) {
-    blocks.push(block('What happened in each phase', 'Bars: requests a second it answered.', phaseChart(run, r, { id: nextId(), subject })));
+    blocks.push(block('What happened in each phase', 'Bars: requests a second it answered.', phaseChart(run, r, { id: nextId(), subject, steps: 'tap' })));
     const rec = recoveryLine(r);
     if (rec) blocks.push(`<p>${esc(rec)}</p>`);
   } else if (r.steps.length) {
@@ -342,7 +343,7 @@ function features(b: BackendResult): string {
           .join('')}</tbody></table>`
       : '';
   const none = keys('none');
-  return `${group('Used on every request here', keys('used'))}${group('Used in the real-app test only', scoped)}${group('Built in, left off in this app', keys('built_in'))}${
+  return `${group('Used on every request here', keys('used'))}${group('Used in the Everyday use test only', scoped)}${group('Built in, left off in this app', keys('built_in'))}${
     none.length ? `<h3>Not included</h3><p class="small">${esc(none.map(featureName).join(', '))}</p>` : ''
   }`;
 }

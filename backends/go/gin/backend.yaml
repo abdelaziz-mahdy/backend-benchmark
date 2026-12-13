@@ -1,6 +1,7 @@
 name: Gin
 language: go
 framework: gin
+homepage: https://gin-gonic.com
 kind: web_server
 version: "1.12.0"
 runtime: go 1.27

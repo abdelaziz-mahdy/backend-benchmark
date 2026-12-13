@@ -251,6 +251,16 @@ function parseScenario(j: Json): ScenarioResult {
   };
 }
 
+/** [v] when it is an https URL, else null: only safe links reach the page. */
+export function httpsUrl(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  try {
+    return new URL(v).protocol === 'https:' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Display order of the features: what every request needs first. */
 export const FEATURE_ORDER = [
   'routing',
@@ -335,6 +345,7 @@ function parseBackend(j: Json, withFeatures: boolean): BackendResult {
     kind: parseKind(j.kind),
     implementation: parseImplementation(j.implementation),
     implementationFrom: str(j.implementation_from),
+    homepage: httpsUrl(j.homepage),
     // Old-method runs: the feature list comes from today's manifests and
     // says nothing about the apps tested then.
     features: withFeatures ? parseFeatures(j.features) : {},

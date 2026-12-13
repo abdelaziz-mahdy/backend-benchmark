@@ -297,6 +297,10 @@ main.wrap {
 .button .icon {
   color: inherit;
 }
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 
 .text-link {
   display: inline-flex;

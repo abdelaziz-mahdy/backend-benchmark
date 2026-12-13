@@ -1,6 +1,7 @@
 name: Spring Boot
 language: java
 framework: spring-boot
+homepage: https://spring.io/projects/spring-boot
 kind: framework
 version: "4.2.0"
 runtime: java 25

@@ -6,19 +6,25 @@ exports[`phase chart > draws a v4 test: peak, holds as shares of the peak, burst
 <svg class="chart phase-chart" viewBox="0 0 336 254" role="img" aria-labelledby="p-w-t p-w-d" preserveAspectRatio="xMidYMid meet">
 <title id="p-w-t">What happened in each phase: Gin</title>
 <desc id="p-w-d">Peak: 25,392 a second, 99 in 100 within 43 ms, the most it answered. Hold 80%: 20,300 a second of 20,300 asked, 99 in 100 within 7.0 ms, held 60 s. Burst 2×: 25,144 a second of 50,800 asked, 99 in 100 within 1,802 ms, none failed</desc>
+<g class="phase-col" data-phase-i="0">
 <text class="phase-value">25,392</text>
 <text class="phase-label" font-size="14.5">Peak</text>
 <text class="phase-sub">99% in 43 ms</text>
 <text class="phase-sub">the most it</text>
 <text class="phase-sub">answered</text>
+</g>
+<g class="phase-col" data-phase-i="1">
 <text class="phase-value">20,300</text>
 <text class="phase-label" font-size="14.5">Hold 80%</text>
 <text class="phase-sub">99% in 7.0 ms</text>
 <text class="phase-sub ok">held 60 s</text>
+</g>
+<g class="phase-col" data-phase-i="2">
 <text class="phase-value">25,144</text>
 <text class="phase-label" font-size="14.5">Burst 2×</text>
 <text class="phase-sub">99% in 1,802 ms</text>
 <text class="phase-sub">none failed</text>
+</g>
 <line class="phase-base"/>
 </svg>
 </div>
@@ -26,21 +32,27 @@ exports[`phase chart > draws a v4 test: peak, holds as shares of the peak, burst
 <svg class="chart phase-chart" viewBox="0 0 252 254" role="img" aria-labelledby="p-n-t p-n-d" preserveAspectRatio="xMidYMid meet">
 <title id="p-n-t">What happened in each phase: Gin</title>
 <desc id="p-n-d">Peak: 25,392 a second, 99 in 100 within 43 ms, the most it answered. Hold 80%: 20,300 a second of 20,300 asked, 99 in 100 within 7.0 ms, held 60 s. Burst 2×: 25,144 a second of 50,800 asked, 99 in 100 within 1,802 ms, none failed</desc>
+<g class="phase-col" data-phase-i="0">
 <text class="phase-value">25,392</text>
 <text class="phase-label" font-size="13.5">Peak</text>
 <text class="phase-sub">99% in 43 ms</text>
 <text class="phase-sub">the most it</text>
 <text class="phase-sub">answered</text>
+</g>
+<g class="phase-col" data-phase-i="1">
 <text class="phase-value">20,300</text>
 <text class="phase-label" font-size="13.5">Hold 80%</text>
 <text class="phase-sub">99% in</text>
 <text class="phase-sub">7.0 ms</text>
 <text class="phase-sub ok">held 60 s</text>
+</g>
+<g class="phase-col" data-phase-i="2">
 <text class="phase-value">25,144</text>
 <text class="phase-label" font-size="13.5">Burst 2×</text>
 <text class="phase-sub">99% in</text>
 <text class="phase-sub">1,802 ms</text>
 <text class="phase-sub">none failed</text>
+</g>
 <line class="phase-base"/>
 </svg>
 </div>
@@ -116,39 +128,55 @@ exports[`phase chart > draws a v5 test: the better peak, each try, confirm, burs
 <svg class="chart phase-chart" viewBox="0 0 896 254" role="img" aria-labelledby="p-w-t p-w-d" preserveAspectRatio="xMidYMid meet">
 <title id="p-w-t">What happened in each phase: Gin, Read + save</title>
 <desc id="p-w-d">Peak: 25,857 a second, 99 in 100 within 8.8 ms, the most it answered. Try 1: 20,700 a second of 20,700 asked, 99 in 100 within 8.3 ms, held. Try 2: 23,800 a second of 23,800 asked, 99 in 100 within 56 ms, held. Try 3: 25,039 a second of 27,350 asked, 99 in 100 within 1,780 ms, too slow. Try 4: 25,039 a second of 25,600 asked, 99 in 100 within 1,692 ms, too slow. Try 5: 24,701 a second of 24,700 asked, 99 in 100 within 417 ms, too slow. Confirm: 23,800 a second of 23,800 asked, 99 in 100 within 30 ms, held 30 s. Burst 2×: 25,364 a second of 51,700 asked, 99 in 100 within 1,783 ms, none failed</desc>
+<g class="phase-col" data-phase-i="0">
 <text class="phase-value">25,857</text>
 <text class="phase-label" font-size="14.5">Peak</text>
 <text class="phase-sub">99% in 8.8 ms</text>
 <text class="phase-sub">the most it</text>
 <text class="phase-sub">answered</text>
+</g>
+<g class="phase-col" data-phase-i="1">
 <text class="phase-value">20,700</text>
 <text class="phase-label" font-size="14.5">Try 1</text>
 <text class="phase-sub">99% in 8.3 ms</text>
 <text class="phase-sub ok">held</text>
+</g>
+<g class="phase-col" data-phase-i="2">
 <text class="phase-value">23,800</text>
 <text class="phase-label" font-size="14.5">Try 2</text>
 <text class="phase-sub">99% in 56 ms</text>
 <text class="phase-sub ok">held</text>
+</g>
+<g class="phase-col" data-phase-i="3">
 <text class="phase-value">25,039</text>
 <text class="phase-label" font-size="14.5">Try 3</text>
 <text class="phase-sub">99% in 1,780 ms</text>
 <text class="phase-sub bad">too slow</text>
+</g>
+<g class="phase-col" data-phase-i="4">
 <text class="phase-value">25,039</text>
 <text class="phase-label" font-size="14.5">Try 4</text>
 <text class="phase-sub">99% in 1,692 ms</text>
 <text class="phase-sub bad">too slow</text>
+</g>
+<g class="phase-col" data-phase-i="5">
 <text class="phase-value">24,701</text>
 <text class="phase-label" font-size="14.5">Try 5</text>
 <text class="phase-sub">99% in 417 ms</text>
 <text class="phase-sub bad">too slow</text>
+</g>
+<g class="phase-col" data-phase-i="6">
 <text class="phase-value">23,800</text>
 <text class="phase-label" font-size="14.5">Confirm</text>
 <text class="phase-sub">99% in 30 ms</text>
 <text class="phase-sub ok">held 30 s</text>
+</g>
+<g class="phase-col" data-phase-i="7">
 <text class="phase-value">25,364</text>
 <text class="phase-label" font-size="14.5">Burst 2×</text>
 <text class="phase-sub">99% in 1,783 ms</text>
 <text class="phase-sub">none failed</text>
+</g>
 <line class="phase-base"/>
 </svg>
 </div>
@@ -156,29 +184,37 @@ exports[`phase chart > draws a v5 test: the better peak, each try, confirm, burs
 <svg class="chart phase-chart" viewBox="0 0 336 270" role="img" aria-labelledby="p-n-t p-n-d" preserveAspectRatio="xMidYMid meet">
 <title id="p-n-t">What happened in each phase: Gin, Read + save</title>
 <desc id="p-n-d">Peak: 25,857 a second, 99 in 100 within 8.8 ms, the most it answered. Try 1: 20,700 a second of 20,700 asked, 99 in 100 within 8.3 ms, held. Try 2: 23,800 a second of 23,800 asked, 99 in 100 within 56 ms, held. Try 3: 25,039 a second of 27,350 asked, 99 in 100 within 1,780 ms, too slow. Try 4: 25,039 a second of 25,600 asked, 99 in 100 within 1,692 ms, too slow. Try 5: 24,701 a second of 24,700 asked, 99 in 100 within 417 ms, too slow. Confirm: 23,800 a second of 23,800 asked, 99 in 100 within 30 ms, held 30 s. Burst 2×: 25,364 a second of 51,700 asked, 99 in 100 within 1,783 ms, none failed</desc>
+<g class="phase-col" data-phase-i="0">
 <text class="phase-value">25,857</text>
 <text class="phase-label" font-size="13.5">Peak</text>
 <text class="phase-sub">99% in</text>
 <text class="phase-sub">8.8 ms</text>
 <text class="phase-sub">the most it</text>
 <text class="phase-sub">answered</text>
-<rect class="phase-bar ok" rx="1.5"/>
-<rect class="phase-bar ok" rx="1.5"/>
-<rect class="phase-bar bad" rx="1.5"/>
-<rect class="phase-bar bad" rx="1.5"/>
-<rect class="phase-bar bad" rx="1.5"/>
+</g>
+<g class="phase-col">
+<rect class="phase-bar ok" data-phase-i="1" rx="1.5"/>
+<rect class="phase-bar ok" data-phase-i="2" rx="1.5"/>
+<rect class="phase-bar bad" data-phase-i="3" rx="1.5"/>
+<rect class="phase-bar bad" data-phase-i="4" rx="1.5"/>
+<rect class="phase-bar bad" data-phase-i="5" rx="1.5"/>
 <text class="phase-label" font-size="13.5">Search</text>
 <text class="phase-sub">5 tries</text>
 <text class="phase-sub ok">2 held</text>
+</g>
+<g class="phase-col" data-phase-i="6">
 <text class="phase-value">23,800</text>
 <text class="phase-label" font-size="13.5">Confirm</text>
 <text class="phase-sub">99% in 30 ms</text>
 <text class="phase-sub ok">held 30 s</text>
+</g>
+<g class="phase-col" data-phase-i="7">
 <text class="phase-value">25,364</text>
 <text class="phase-label" font-size="13.5">Burst 2×</text>
 <text class="phase-sub">99% in</text>
 <text class="phase-sub">1,783 ms</text>
 <text class="phase-sub">none failed</text>
+</g>
 <line class="phase-base"/>
 </svg>
 </div>

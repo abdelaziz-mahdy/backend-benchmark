@@ -1,6 +1,7 @@
 name: NestJS
 language: javascript
 framework: nestjs
+homepage: https://nestjs.com
 kind: framework
 version: "12.6.3"
 runtime: node 26.15 (LTS)
