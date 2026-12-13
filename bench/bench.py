@@ -131,7 +131,9 @@ def rep_done(rep_dir):
 
 
 def cached_from(run_meta, item_key, scenario, digest, reps):
-    """Newest earlier run on this machine/methodology with all reps for this image."""
+    """Newest earlier run on this machine/methodology with all reps for this image,
+    measured against the same shared stack (database, pooler and load-tool images):
+    a result taken on another Postgres or load tool is not the same measurement."""
     runs_dir = RESULTS / "runs"
     if not runs_dir.exists():
         return None
@@ -140,6 +142,8 @@ def cached_from(run_meta, item_key, scenario, digest, reps):
             continue
         meta = json.loads((other / "run.json").read_text())
         if meta["machine"]["slug"] != run_meta["machine"]["slug"] or meta["methodology"] != run_meta["methodology"]:
+            continue
+        if meta.get("params", {}).get("images") != run_meta["params"]["images"]:
             continue
         entry = meta.get("items", {}).get(item_key, {}).get("scenarios", {}).get(scenario, {})
         if entry.get("status") == "cached":

@@ -14,7 +14,8 @@ variants:
   # Kept on Serverpod 4.1.2 for comparison: 4.1.2 pins relic 2.0.0-rc.4 and
   # serves through relic_io; this one moves it to Relic 2.0.1 and patches it
   # to serve through relic_native (app/tool/relic2.sh). Serverpod 4.2 serves
-  # through relic_native by default, so the main variant now does too.
+  # through relic_native by default, but the main variant sets httpAdapter: io
+  # (see app/config/production.yaml): 4.2's default stalls database requests.
   - id: relic-native-2.0.1
     label: relic native
     db: postgres
@@ -25,7 +26,7 @@ health_path: /
 notes: Runs one Dart isolate, so it uses a single core of the two assigned.
 # How this backend is run and talks to the database; shown on the dashboard.
 implementation:
-  server: "Serverpod 4 built-in server on relic_native, its default HTTP adapter since 4.2 (production mode, monolith role)"
+  server: "Serverpod 4 built-in server on dart:io (httpAdapter: io; the 4.2 default, relic_native, stalls database requests at about 650/s), production mode, monolith role"
   concurrency: "one Dart isolate, single-threaded event loop (uses one core)"
   db_access: "Serverpod ORM over its own Postgres driver"
   pool: "20 (database.maxConnectionCount)"

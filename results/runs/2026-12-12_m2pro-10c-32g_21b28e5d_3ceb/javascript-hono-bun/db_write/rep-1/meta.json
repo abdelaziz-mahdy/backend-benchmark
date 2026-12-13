@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-13T09:30:07+00:00",
+  "framework_version": "5.0.2",
+  "image_digest": "sha256:35199c22ac25942cd841881180256d01b9e29d66bd63d1cb7a439a51fefa9fe8",
+  "quick": {
+    "burst_achieved_rps": 28175.4,
+    "burst_error_rate": 0.0,
+    "burst_p99_ms": 385.370751,
+    "burst_rps": 58150,
+    "confirmed": true,
+    "loadgen_bound": false,
+    "loadgen_ceiling_rps": 132099.4,
+    "peak_rps": 29087.038745157886,
+    "precision_share": 0.12892340237365213,
+    "probe_p99_ms": 4.045417,
+    "probe_workers": 64,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "search_steps": 5,
+    "sustained_p99_ms": 95.093833,
+    "sustained_rps": 25000,
+    "sustained_share": 0.8594893491576809
+  },
+  "runtime": "bun 1.4.5",
+  "status": "ok"
+}

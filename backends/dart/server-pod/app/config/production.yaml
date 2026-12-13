@@ -1,6 +1,14 @@
 # Benchmark configuration: the API server listens on 8000 and talks to the
 # shared Postgres service "db" without SSL. Insights and web servers are not
 # used by the benchmark.
+#
+# httpAdapter: io serves through dart:io. Serverpod 4.2's default, relic_native,
+# held about 650 reads/s at 15% CPU here (2026-12-13): the 20 database
+# connections sat idle while requests waited. dart:io held about 5,000/s, and
+# Serverpod 4.1.2 patched onto the same relic_native about 7,250/s. Go back to
+# the default once that is fixed upstream.
+httpAdapter: io
+
 apiServer:
   port: 8000
   publicHost: benchmark
