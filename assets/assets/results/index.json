@@ -3,7 +3,7 @@
   {
    "id": "latest_m2pro-10c-32g_v5-quick",
    "kind": "latest",
-   "date": "2026-12-12",
+   "date": "2026-12-13",
    "machine": {
     "cores": 10,
     "cpu": "Apple M2 Pro",
@@ -140,7 +140,8 @@
    "runs": [
     "2026-12-12_m2pro-10c-32g_01b54459_5f70",
     "2026-12-12_m2pro-10c-32g_57a0f29c_087e",
-    "2026-12-12_m2pro-10c-32g_a0b5ae65_0384"
+    "2026-12-12_m2pro-10c-32g_a0b5ae65_0384",
+    "2026-12-12_m2pro-10c-32g_f5936732_232d"
    ],
    "headline": {
     "c_sharp-aspnet-mvc": {
@@ -968,6 +969,17 @@
       "app_mem_mb": 2023.1679999999997,
       "bytes_in": 407.0000014367692,
       "bytes_out": 512.0
+     },
+     "app_mix": {
+      "sustainable_rps": 8500.0,
+      "peak_rps": 9231.334184629613,
+      "p50_ms": 0.450333,
+      "p99_ms": 7.372,
+      "error_rate": 0.0,
+      "app_cpu": 156.8628,
+      "app_mem_mb": 1966.080000000001,
+      "bytes_in": 5513.834816334053,
+      "bytes_out": 735.4339849613134
      }
     },
     "java-javalin": {
@@ -6437,6 +6449,48 @@
     }
    },
    "file": "runs/latest_m2pro-10c-32g_v2.json"
+  },
+  {
+   "id": "2026-12-12_m2pro-10c-32g_f5936732_232d",
+   "kind": "run",
+   "date": "2026-12-13",
+   "machine": {
+    "cores": 10,
+    "cpu": "Apple M2 Pro",
+    "os": "Darwin 27.2.0",
+    "ram_gb": 32,
+    "slug": "m2pro-10c-32g"
+   },
+   "methodology": "v5-quick",
+   "dirty": false,
+   "contributor": null,
+   "backends": [
+    "java-foam3-postgres"
+   ],
+   "names": {
+    "java-foam3-postgres": "FOAM3"
+   },
+   "versions": {},
+   "scenarios": [
+    "app_mix"
+   ],
+   "runs": null,
+   "headline": {
+    "java-foam3-postgres": {
+     "app_mix": {
+      "sustainable_rps": 8500.0,
+      "peak_rps": 9231.334184629613,
+      "p50_ms": 0.450333,
+      "p99_ms": 7.372,
+      "error_rate": 0.0,
+      "app_cpu": 156.8628,
+      "app_mem_mb": 1966.080000000001,
+      "bytes_in": 5513.834816334053,
+      "bytes_out": 735.4339849613134
+     }
+    }
+   },
+   "file": "runs/2026-12-12_m2pro-10c-32g_f5936732_232d.json"
   },
   {
    "id": "2026-12-12_m2pro-10c-32g_a0b5ae65_0384",
