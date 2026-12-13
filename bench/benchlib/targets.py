@@ -10,7 +10,7 @@ import base64
 import json
 import random
 
-from . import appdata, slo
+from . import appdata, foam_rpc, slo
 
 PAGE = 20
 # Paged reads start within the first PAGE_WINDOW rows; see scenarios/lib.js.
@@ -102,8 +102,21 @@ class Requests:
     def _app(self, user, rest, rpc_method, rpc_args):
         """An app_mix request as `user`: rest is (method, path, body or None).
         Serverpod gets the same operations as methods of its `app` endpoint,
-        the arguments as a JSON body."""
+        the arguments as a JSON body; FOAM as AppService box RPC calls."""
         auth = {"Authorization": [f"Bearer {appdata.user_token(user)}"]}
+        if self.style == "foam_rpc":
+            # FOAM gets them as AppService calls (foam_rpc.app_request), in the
+            # load generator's one session like the notes calls.
+            op = {"feed": "feed", "getPost": "get", "createPost": "create"}[rpc_method]
+            _, envelope = foam_rpc.app_request(op, next(iter(rpc_args.values())), session_id=FOAM_SESSION)
+            extra = {
+                "Origin": [self.base],
+                "Pragma": ["no-cache"],
+                "Cache-Control": ["no-cache, no-store"],
+                **auth,
+            }
+            body = json.dumps(envelope, separators=(",", ":"))
+            return self._target("POST", foam_rpc.APP_PATH, body, "application/json; charset=utf-8", extra)
         if self.style == "serverpod_rpc":
             body = json.dumps(rpc_args, separators=(",", ":"))
             return self._target("POST", f"/app/{rpc_method}", body, "application/json", auth)

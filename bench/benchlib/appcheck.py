@@ -9,7 +9,7 @@ it fails like a wrong status would.
 import json
 import re
 
-from . import appdata
+from . import appdata, foam_rpc
 
 USER = 7  # the smoke checks act as this user
 MISSING_POST = 999_999
@@ -84,6 +84,7 @@ def _shaped(res, ok_status, problem):
 
 def checks(call, api_style):
     rpc = api_style == "serverpod_rpc"
+    foam = api_style == "foam_rpc"
     good = f"Bearer {appdata.token(USER)}"
 
     def send(op, arg, auth=good):
@@ -92,6 +93,11 @@ def checks(call, api_style):
         headers = {"Content-Type": "application/json"}
         if auth is not None:
             headers["Authorization"] = auth
+        if foam:
+            headers = {**foam_rpc.HEADERS, **({"Authorization": auth} if auth is not None else {})}
+            _, body = foam_rpc.app_request(op, arg)
+            return foam_rpc.unwrap_app(*call("POST", foam_rpc.APP_PATH, body, headers),
+                                       ok=201 if op == "create" else 200)
         if rpc:
             method, body = {
                 "feed": ("feed", {"limit": arg}),

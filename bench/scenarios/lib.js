@@ -184,22 +184,38 @@ export function zipfUser() {
   return lo + 1;
 }
 
+// FOAM: AppService box RPC calls at /service/appService, with the token in
+// the Authorization header; the body check is the same as foam()'s.
+const FOAM_APP_URL = `${BASE}/service/appService`;
+const FOAM_APP_POST = `{"class":"bench.app.Post","title":${JSON.stringify(POST.title)},"body":${JSON.stringify(POST.body)}}`;
+function foamApp(userId, method, arg, name) {
+  const body = `${foamHead()}${method}","args":[null,${arg}${FOAM_TAIL}`;
+  const headers = Object.assign({}, FOAM_PARAMS.headers, { Authorization: authHeaders(userId, false).Authorization });
+  const res = http.post(FOAM_APP_URL, body, { tags: { name }, responseType: 'text', headers });
+  const ok2xx = res.status >= 200 && res.status < 300;
+  rpcFailed.add(ok2xx && (!res.body || res.body.indexOf('"foam.box.RPCReturnMessage"') === -1));
+  return res;
+}
+
 function app(userId, method, args, name) {
   return http.post(`${BASE}/app/${method}`, JSON.stringify(args), { tags: { name }, headers: authHeaders(userId, true) });
 }
 
 export function feed(userId) {
+  if (FOAM) return foamApp(userId, 'feed', FEED_LIMIT, 'feed');
   if (RPC) return app(userId, 'feed', { limit: FEED_LIMIT }, 'feed');
   return http.get(`${BASE}/feed/?limit=${FEED_LIMIT}`, { tags: { name: 'feed' }, headers: authHeaders(userId, false) });
 }
 
 export function postOne(userId) {
   const id = 1 + Math.floor(Math.random() * APP_POSTS);
+  if (FOAM) return foamApp(userId, 'getPost', id, 'post');
   if (RPC) return app(userId, 'getPost', { id }, 'post');
   return http.get(`${BASE}/posts/${id}`, { tags: { name: 'post' }, headers: authHeaders(userId, false) });
 }
 
 export function createPost(userId) {
+  if (FOAM) return foamApp(userId, 'createPost', FOAM_APP_POST, 'create_post');
   if (RPC) return app(userId, 'createPost', { post: POST }, 'create_post');
   return http.post(`${BASE}/posts/`, JSON.stringify(POST), { tags: { name: 'create_post' }, headers: authHeaders(userId, true) });
 }

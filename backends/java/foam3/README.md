@@ -29,7 +29,8 @@ project Dockerfile:
 | `src/bench/notes/NoteServiceImpl.js` | Java implementation; calls `noteDAO`. |
 | `src/bench/notes/ClientNoteService.js` | JS client stub (`Stub` property over a box). |
 | `src/bench/notes/NoteHealthWebAgent.js` | `/service/health` (see below). |
-| `journals/services.jrl` | CSpecs: `noteDAO`, `JDBCConnectionSpec`, `noteService`, `health`. |
+| `src/bench/app/` | The real-app test (below): `App_user`, `Post`, `Feed`, `FeedPost`, `PostView`, `AppService`, `AppServiceImpl`, `AppWebAgent`. |
+| `journals/services.jrl` | CSpecs: `JDBCConnectionSpec`, `JDBCDataSource`, `noteDAO`, `noteService`, `health`, and for the real-app test `appUserDAO`, `postDAO`, `appServiceImpl`, `appService`. |
 | `deployment/bench/services.jrl` | The `http` CSpec: FOAM's Jetty `HttpServer` on port 8000 with only `NanoRouter` at `/service/*`. |
 
 ### Calling the service
@@ -105,8 +106,9 @@ under a lock, so concurrent POSTs get unique, gap-free ids.
 No fallback was needed: FOAM3 has a JDBC/Postgres DAO.
 
 One adjustment: FOAM's `JDBCPooledDataSource` keeps the commons-pool2 defaults
-(at most 8 connections). The `noteDAO` script raises the pool (`PoolA`) to 20,
-the size the contract asks for, through commons-dbcp2's `PoolingDriver`.
+(at most 8 connections). The `JDBCDataSource` CSpec raises the pool (`PoolA`)
+to 20, the size the contract asks for, through commons-dbcp2's
+`PoolingDriver`. Every PostgresDAO (notes and the real-app test) shares it.
 
 ### Auth
 
@@ -117,6 +119,30 @@ served `noteService`, `SessionServerBox` then accepts calls without a
 `AuthWebAgent`. `noteDAO` is built with `setAuthorize(false)` (no
 `AuthorizationDAO`) and `setRuler(false)`, and is not served itself
 (`"serve": false`): clients reach it only through `noteService`.
+
+### Real-app test (`app_mix`, postgres variant)
+
+`AppService` (`feed(limit)`, `getPost(id)`, `createPost(post)`) is called with
+box RPC like `noteService`, at `POST /service/appService`. The `appService`
+CSpec is a plain WebAgent, `AppWebAgent`: it checks the HS256 JWT in the
+`Authorization` header on every call with jose4j (a JWT library foam3 already
+ships), answers `401` when it is missing or bad, and otherwise serves the RPC
+exactly as NanoRouter serves a `serve: true` CSpec, with the user id from
+`sub` in the context as `benchUserId`.
+
+`appUserDAO` and `postDAO` are EasyDAOs over PostgresDAOs on the `app_user`
+and `post` tables that `bench/sql/app_schema.sql` creates (PostgresDAO names
+the table after the class, hence `App_user`). The feed is two queries: the
+user by id, then `where user_id = ? order by created_at desc, id desc limit
+20`. `postDAO`'s `SequenceNumberDAO` continues after the seeded ids. There is
+no cache.
+
+FOAM has no HTTP status codes in box RPC, so the harness maps its replies
+(`bench/benchlib/foam_rpc.py`, `unwrap_app`): a `null` return is 404 (no such
+post), an `RPCErrorMessage` for a `foam.lang.ValidationException` or a wrong
+argument type is 400, anything else is a failure. Replies send `created_at`
+as an ISO 8601 string (`FeedPost`, `PostView`), because FOAM's JSON writes a
+date as `{"class":"__Timestamp__",...}`.
 
 ## Benchmark caveats
 
