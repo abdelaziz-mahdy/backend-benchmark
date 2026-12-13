@@ -9,6 +9,7 @@ foam.POM({
     { name: 'foam3/deployment/postgres/pom' },
     { name: 'src/bench/notes/pom' },
     { name: 'src/bench/app/pom' },
+    { name: 'src/bench/direct/pom' },
     { name: 'journals/pom' }
   ],
   envs: {

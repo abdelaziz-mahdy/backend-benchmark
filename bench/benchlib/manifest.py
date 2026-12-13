@@ -114,6 +114,9 @@ class Variant:
     # Lines of `implementation:` that differ in this variant (its store, its
     # pool), over the backend's own.
     implementation: dict | None = None
+    # How this variant is called, over the backend's api_style: FOAM's
+    # direct storage variant serves the plain REST routes, not box RPC.
+    api_style: str | None = None
 
     @property
     def has_app_data(self):
@@ -141,7 +144,7 @@ class Item:
     @property
     def api_style(self):
         """"rest" (default), "serverpod_rpc" or "foam_rpc"; see bench/scenarios/lib.js."""
-        return self.manifest.get("api_style", "rest")
+        return self.variant.api_style or self.manifest.get("api_style", "rest")
 
     @property
     def health_path(self):

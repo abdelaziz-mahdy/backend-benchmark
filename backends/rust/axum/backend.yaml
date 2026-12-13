@@ -19,6 +19,7 @@ variants:
     db: postgres
     pgbouncer: true
     group: storage
+    history: false
     durability: synced
     notes: "The same app and Postgres, with PgBouncer (transaction pooling) between them."
     implementation:
@@ -27,6 +28,7 @@ variants:
     label: pgrust
     db: pgrust
     group: storage
+    history: false
     durability: synced
     notes: "The same app on pgrust 0.4-beta, Postgres rewritten in Rust, with Postgres's settings."
   - id: sqlite
@@ -35,6 +37,7 @@ variants:
     app_data: own
     embedded_store: true
     group: storage
+    history: false
     durability: synced
     notes: "The same routes on SQLite inside the app's process (WAL, synchronous=FULL), with the database's 3 cores and 2 GB added to the app's."
     implementation:

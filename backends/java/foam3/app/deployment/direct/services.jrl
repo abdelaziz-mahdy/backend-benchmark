@@ -1,0 +1,26 @@
+// The direct variant (BENCH_VARIANT=direct, built with -Jbench,direct): the
+// benchmark's REST routes go to bench.direct.DirectServlet, which calls the
+// note and app services and their DAOs in process. NanoRouter stays at
+// /service/* for the health check. Same server settings as deployment/bench;
+// a later entry for the same CSpec replaces its servletMappings list whole.
+p({
+  "class": "foam.core.boot.CSpec",
+  "name": "http",
+  "lazy": false,
+  "lazyOrder": -1,
+  "service": {
+    "class": "foam.core.jetty.HttpServer",
+    "port": 8000,
+    "enableWebsockets": false,
+    "excludedGzipPaths": ["/*"],
+    "servletMappings": [
+      { "class": "foam.core.servlet.ServletMapping", "className": "foam.core.http.NanoRouter", "pathSpec": "/service/*" },
+      { "class": "foam.core.servlet.ServletMapping", "className": "bench.direct.DirectServlet", "pathSpec": "/notes/*" },
+      { "class": "foam.core.servlet.ServletMapping", "className": "bench.direct.DirectServlet", "pathSpec": "/feed/*" },
+      { "class": "foam.core.servlet.ServletMapping", "className": "bench.direct.DirectServlet", "pathSpec": "/posts/*" },
+      { "class": "foam.core.servlet.ServletMapping", "className": "bench.direct.DirectServlet", "pathSpec": "/no_db_endpoint/*" }
+    ],
+    "errorMappings": [],
+    "filterMappings": []
+  }
+})
