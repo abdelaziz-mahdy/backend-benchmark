@@ -10,7 +10,7 @@ The main number for each framework and test is replies a second, 99% within 100 
 
 Tests:
 - Read + save (Reading and saving to the database): 8 in 10 requests read from the database and 2 in 10 save new data to it, like a typical app.
-- Real app (Real app: logged-in users): Logged-in users load a feed, open posts and write new ones. Every request checks a login token, and a feed reads the database twice and sends back about 8 KB.
+- Everyday use (Everyday use: signed-in people using an app): Signed-in people scroll a feed, open posts and sometimes write one. Every request checks a login token, and a feed reads the database twice and sends back about 8 KB.
 - Read only (Only reading from the database): Every request reads data from the database.
 - Save only (Only saving to the database): Every request saves new data to the database.
 - No database (No database): Every request gets a tiny fixed reply, with no database. This shows the framework's own speed.
@@ -18,7 +18,7 @@ Tests:
 ## Fastest in each test
 
 - In Read + save, Drogon handles 49,200 a second, 8% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/)
-- In Real app, axum handles 34,450 a second, 6% more than Actix Web. (36 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/app_mix/)
+- In Everyday use, axum handles 34,450 a second, 6% more than Actix Web. (36 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/app_mix/)
 - In Read only, Actix Web and axum tie at our testing tool's limit (57,500+ and 55,100+ a second), so we can't tell them apart, at least 1.1× Hono (Bun). (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_read/)
 - In Save only, Hono (Bun) handles 27,750 a second, 7% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_write/)
 - In No database, Actix Web, Hono (Bun), Drogon, http.zig, Express (Bun) and gorilla/mux tie at our testing tool's limit (115,000+, 111,800+, 111,700+, 107,050+, 101,400+ and 101,200+ a second), so we can't tell them apart, at least 1.1× Express (Node). (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/no_db/)
@@ -27,7 +27,7 @@ Tests:
 
 - [Who's fastest: the ranking in Read + save](https://abdelaziz-mahdy.github.io/backend-benchmark/)
 - [The ranking in Read + save](https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_mixed/)
-- [The ranking in Real app](https://abdelaziz-mahdy.github.io/backend-benchmark/test/app_mix/)
+- [The ranking in Everyday use](https://abdelaziz-mahdy.github.io/backend-benchmark/test/app_mix/)
 - [The ranking in Read only](https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_read/)
 - [The ranking in Save only](https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_write/)
 - [The ranking in No database](https://abdelaziz-mahdy.github.io/backend-benchmark/test/no_db/)
