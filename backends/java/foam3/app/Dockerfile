@@ -3,14 +3,14 @@
 # install them with FOAM's install-docker.sh and start with run-docker.sh.
 
 # Stage 1: fetch foam3 at a pinned commit and build the app.
-FROM eclipse-temurin:25 AS builder
+FROM eclipse-temurin:25.0.5.1_2-jdk AS builder
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git nodejs npm maven ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 
 ARG FOAM3_REPO=https://github.com/foam-foundation/foam3.git
-ARG FOAM3_SHA=91f2eae0ae6c495524dc5c022df6191f2d559cd9
+ARG FOAM3_SHA=7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7
 
 WORKDIR /app
 RUN git init -q foam3 \
@@ -39,7 +39,7 @@ RUN node foam3/tools/build.js -Jbench --build-docker-tar \
 
 # Stage 2: runtime. JDK rather than JRE, as in FOAM's template (scripts may
 # need jdk.compiler).
-FROM eclipse-temurin:25
+FROM eclipse-temurin:25.0.5.1_2-jdk
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends unzip \

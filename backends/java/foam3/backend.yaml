@@ -2,7 +2,7 @@ name: FOAM3
 language: java
 framework: foam3
 kind: framework
-version: "91f2eae"
+version: "7d0a22c"
 runtime: java 25
 variants:
   - id: embedded
@@ -75,7 +75,7 @@ features:
   api_docs:
     status: built_in
     note: "DIG, a data gateway with a query-building page and a help command; not an OpenAPI spec"
-    source: "https://github.com/foam-foundation/foam3/blob/91f2eae0ae6c495524dc5c022df6191f2d559cd9/src/foam/core/dig/README.md"
+    source: "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/dig/README.md"
   generated_client:
     status: built_in
     note: "client stubs are generated from the service interface; k6 posts the RPC JSON directly"
@@ -83,7 +83,7 @@ features:
   background_jobs:
     status: built_in
     note: "cron jobs (foam.core.cron)"
-    source: "https://github.com/foam-foundation/foam3/blob/91f2eae0ae6c495524dc5c022df6191f2d559cd9/src/foam/core/cron/Cron.md"
+    source: "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/cron/Cron.md"
   caching:
     status: built_in
     note: "caching DAO decorators such as QueryCachingDAO; noteDAO has none, and the embedded variant keeps every note in memory anyway"

@@ -28,7 +28,7 @@ features:
     source: "https://javalin.io/documentation#validation"
   serialization:
     status: used
-    note: "ctx.json and ctx.bodyAsClass through Javalin's JavalinJackson mapper; Jackson itself (and jackson-datatype-jsr310 for app_mix's timestamps) is added as a dependency"
+    note: "ctx.json and ctx.bodyAsClass through Javalin's JavalinJackson3 mapper; Jackson 3 itself is added as a dependency"
     source: "https://javalin.io/documentation#configuring-the-json-mapper"
   orm:
     status: none

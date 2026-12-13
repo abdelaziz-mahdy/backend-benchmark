@@ -2,7 +2,7 @@ name: Spring Boot
 language: java
 framework: spring-boot
 kind: framework
-version: "4.1.1"
+version: "4.2.0"
 runtime: java 25
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]

@@ -2,7 +2,7 @@ name: ASP.NET Core
 language: c_sharp
 framework: aspnetcore
 kind: framework
-version: "10.0 (EF Core 10.0.12)"
+version: "10.0 (EF Core 10.0.16)"
 runtime: .NET 10
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]
