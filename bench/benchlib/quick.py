@@ -105,11 +105,17 @@ def round_rate(rps):
 
 def phase_row(phase, rate, duration_s, summary, workers=0):
     """One phase as a step row (slo.step_from_vegeta keys) plus phase,
-    workers and, for closed loops, rates over the measured span."""
+    workers and, for closed loops, rates over the measured span.
+
+    A fixed-rate phase counts its answers over the seconds it sent load, like
+    achieved_rps: its span also covers replies that came in late, and a few
+    requests stuck until the 60 s timeout would double it (FOAM3, no_db,
+    2026-12-14: 1,300 of 595,000 stuck, so 19,800 a second read as 9,600)."""
     row = {"phase": phase, "workers": workers}
     row.update(slo.step_from_vegeta(rate, duration_s, summary))
     span = summary.get("span_s") or duration_s
-    row["ok_rps"] = summary.get("success", 0) / span if span else 0.0
+    seconds = duration_s if rate else span
+    row["ok_rps"] = summary.get("success", 0) / seconds if seconds else 0.0
     if not rate:
         # A closed loop has no target: achieved is what it got over its span.
         row["achieved_rps"] = row["requests"] / span if span else 0.0

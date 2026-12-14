@@ -21,6 +21,15 @@ def test_closed_loop_row_uses_span_and_success():
     assert row["workers"] == 256
 
 
+def test_fixed_rate_row_counts_answers_over_the_load_seconds():
+    # 1,300 requests stuck until the 60 s timeout stretch the span to 62 s;
+    # the answers still came in over the 30 s of load.
+    row = quick.phase_row("confirm", 24_700, 30, {"requests": 595_059, "success": 593_771,
+                                                  "span_s": 61.98, "latency_ms": {"p99": 1080.8}})
+    assert row["ok_rps"] == 593_771 / 30
+    assert row["achieved_rps"] == 595_059 / 30
+
+
 def test_search_starts_at_80_percent_then_halves_the_gap():
     assert quick.next_search_rate(10_000, None, None, set()) == 8_000
     # Until something fails, each pass grows the rate by 15%.
