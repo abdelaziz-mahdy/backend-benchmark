@@ -1,0 +1,1047 @@
+{
+  "contributor": null,
+  "dirty": false,
+  "docker": {
+    "cpus": 10,
+    "mem_gb": 11.7,
+    "version": "29.10.1"
+  },
+  "finished_at": "2026-12-14T01:41:44+00:00",
+  "git_sha": "a5b87bb7",
+  "id": "2026-12-13_m2pro-10c-32g_a5b87bb7_d4aa",
+  "items": {
+    "java-foam3-direct": {
+      "api_style": "rest",
+      "app_cores": 5,
+      "db": "none",
+      "durability": "written",
+      "embedded_store": true,
+      "features": {
+        "admin_ui": {
+          "note": "FOAM's web app with DAO browsers; this server serves no static files, so it is off",
+          "source": "https://foam-foundation.github.io/foam3/guides/ApplicationController.html",
+          "status": "built_in"
+        },
+        "api_docs": {
+          "note": "DIG, a data gateway with a query-building page and a help command; not an OpenAPI spec",
+          "source": "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/dig/README.md",
+          "status": "built_in"
+        },
+        "authentication": {
+          "note": "FOAM's login is session based; the notes service is set to authenticate: false, so no login is checked. Real-app test: AppWebAgent checks the HS256 JWT with jose4j, a JWT library foam3 already ships, before the RPC runs",
+          "source": "https://foam-foundation.github.io/foam3/guides/Auth.html",
+          "status": "built_in"
+        },
+        "background_jobs": {
+          "note": "cron jobs (foam.core.cron)",
+          "source": "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/cron/Cron.md",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "caching DAO decorators such as QueryCachingDAO; noteDAO has none, and the embedded variant keeps every note in memory anyway",
+          "source": "https://foam-foundation.github.io/foam3/guides/EasyDao.html",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "the service gets noteDAO from FOAM's context, which the CSpecs build at start",
+          "source": "https://foam-foundation.github.io/foam3/guides/Context.html",
+          "status": "used"
+        },
+        "generated_client": {
+          "note": "client stubs are generated from the service interface; k6 posts the RPC JSON directly",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "built_in"
+        },
+        "migrations": {
+          "note": "the PostgresDAO creates the note table from the model when it is missing; there are no versioned migrations",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "noteDAO, an EasyDAO over an in-memory MDAO with a journal file (embedded) or a PostgresDAO (postgres); the real-app test reads and writes through EasyDAOs over PostgresDAOs too",
+          "source": "https://foam-foundation.github.io/foam3/guides/EasyDao.html",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "the service permission check and noteDAO's authorizer are both off (authenticate: false, authorize: false)",
+          "source": "https://foam-foundation.github.io/foam3/guides/Permissions.html",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "WebSocket boxes and DAO listeners; the server's WebSockets are turned off here (enableWebsockets: false)",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "NanoRouter finds the service by name (/service/noteService) and records a timing (PM) for every call",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "FOAM's JSON parser and outputter read and write the RPC envelope and the Note model",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "every call looks up and touches FOAM's shared anonymous session and builds its context, though the service needs no login",
+          "source": "https://foam-foundation.github.io/foam3/guides/CORE.html#serve",
+          "status": "used"
+        },
+        "validation": {
+          "note": "EasyDAO's validated flag adds a ValidatingDAO; it is off for noteDAO, and the real-app test checks its input in its own code",
+          "source": "https://foam-foundation.github.io/foam3/fbe/validation.html",
+          "status": "built_in"
+        }
+      },
+      "framework": "foam3",
+      "group": "storage",
+      "history": false,
+      "image_digest": "sha256:b6710648cb605a5e4d69f9e623384bdcc39323baad54920c7727fcdd79ff523b",
+      "implementation": {
+        "concurrency": "Jetty thread pool (FOAM defaults), ZGC, heap 75% of container",
+        "db_access": "embedded: in-memory MDAO + journal file; postgres: FOAM PostgresDAO (JDBC)",
+        "pool": "20 (commons-dbcp2, postgres variant only)",
+        "server": "FOAM3 Jetty HttpServer; DirectServlet at /notes/, /feed/, /posts/ (NanoRouter only for /service/health)"
+      },
+      "kind": "framework",
+      "language": "java",
+      "name": "FOAM3",
+      "notes": "The same MDAO and journal, reached by plain REST routes that call the services and DAOs in process: no box RPC envelope, session or NanoRouter. The database's 3 cores and 2 GB are added to the app's.",
+      "path": "java/foam3",
+      "pgbouncer": false,
+      "runtime": "java 25",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "direct",
+      "version": "7d0a22c"
+    },
+    "java-foam3-embedded-rpc": {
+      "api_style": "foam_rpc",
+      "app_cores": 5,
+      "db": "none",
+      "durability": "written",
+      "embedded_store": true,
+      "features": {
+        "admin_ui": {
+          "note": "FOAM's web app with DAO browsers; this server serves no static files, so it is off",
+          "source": "https://foam-foundation.github.io/foam3/guides/ApplicationController.html",
+          "status": "built_in"
+        },
+        "api_docs": {
+          "note": "DIG, a data gateway with a query-building page and a help command; not an OpenAPI spec",
+          "source": "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/dig/README.md",
+          "status": "built_in"
+        },
+        "authentication": {
+          "note": "FOAM's login is session based; the notes service is set to authenticate: false, so no login is checked. Real-app test: AppWebAgent checks the HS256 JWT with jose4j, a JWT library foam3 already ships, before the RPC runs",
+          "source": "https://foam-foundation.github.io/foam3/guides/Auth.html",
+          "status": "built_in"
+        },
+        "background_jobs": {
+          "note": "cron jobs (foam.core.cron)",
+          "source": "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/cron/Cron.md",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "caching DAO decorators such as QueryCachingDAO; noteDAO has none, and the embedded variant keeps every note in memory anyway",
+          "source": "https://foam-foundation.github.io/foam3/guides/EasyDao.html",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "the service gets noteDAO from FOAM's context, which the CSpecs build at start",
+          "source": "https://foam-foundation.github.io/foam3/guides/Context.html",
+          "status": "used"
+        },
+        "generated_client": {
+          "note": "client stubs are generated from the service interface; k6 posts the RPC JSON directly",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "built_in"
+        },
+        "migrations": {
+          "note": "the PostgresDAO creates the note table from the model when it is missing; there are no versioned migrations",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "noteDAO, an EasyDAO over an in-memory MDAO with a journal file (embedded) or a PostgresDAO (postgres); the real-app test reads and writes through EasyDAOs over PostgresDAOs too",
+          "source": "https://foam-foundation.github.io/foam3/guides/EasyDao.html",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "the service permission check and noteDAO's authorizer are both off (authenticate: false, authorize: false)",
+          "source": "https://foam-foundation.github.io/foam3/guides/Permissions.html",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "WebSocket boxes and DAO listeners; the server's WebSockets are turned off here (enableWebsockets: false)",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "NanoRouter finds the service by name (/service/noteService) and records a timing (PM) for every call",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "FOAM's JSON parser and outputter read and write the RPC envelope and the Note model",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "every call looks up and touches FOAM's shared anonymous session and builds its context, though the service needs no login",
+          "source": "https://foam-foundation.github.io/foam3/guides/CORE.html#serve",
+          "status": "used"
+        },
+        "validation": {
+          "note": "EasyDAO's validated flag adds a ValidatingDAO; it is off for noteDAO, and the real-app test checks its input in its own code",
+          "source": "https://foam-foundation.github.io/foam3/fbe/validation.html",
+          "status": "built_in"
+        }
+      },
+      "framework": "foam3",
+      "group": "storage",
+      "history": false,
+      "image_digest": "sha256:37e1a172fbdb56c1c9dbbb8424422ee8405361014bb7c1db4250d9718b1b1f97",
+      "implementation": {
+        "concurrency": "Jetty thread pool (FOAM defaults), ZGC, heap 75% of container",
+        "db_access": "embedded: in-memory MDAO + journal file; postgres: FOAM PostgresDAO (JDBC)",
+        "pool": "20 (commons-dbcp2, postgres variant only)",
+        "server": "FOAM3 Jetty HttpServer with NanoRouter at /service/*"
+      },
+      "kind": "framework",
+      "language": "java",
+      "name": "FOAM3",
+      "notes": "The embedded variant (in-memory MDAO plus journal file) with the database's 3 cores and 2 GB added, called through box RPC as usual.",
+      "path": "java/foam3",
+      "pgbouncer": false,
+      "runtime": "java 25",
+      "scenarios": {
+        "app_mix": {
+          "from": "2026-12-13_m2pro-10c-32g_cfe55564_4ac3",
+          "status": "cached"
+        },
+        "db_mixed": {
+          "from": "2026-12-13_m2pro-10c-32g_cfe55564_4ac3",
+          "status": "cached"
+        },
+        "db_read": {
+          "from": "2026-12-13_m2pro-10c-32g_cfe55564_4ac3",
+          "status": "cached"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "from": "2026-12-13_m2pro-10c-32g_cfe55564_4ac3",
+          "status": "cached"
+        }
+      },
+      "status": "ok",
+      "variant": "embedded-rpc",
+      "version": "7d0a22c"
+    },
+    "java-foam3-postgres": {
+      "api_style": "foam_rpc",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": "FOAM's web app with DAO browsers; this server serves no static files, so it is off",
+          "source": "https://foam-foundation.github.io/foam3/guides/ApplicationController.html",
+          "status": "built_in"
+        },
+        "api_docs": {
+          "note": "DIG, a data gateway with a query-building page and a help command; not an OpenAPI spec",
+          "source": "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/dig/README.md",
+          "status": "built_in"
+        },
+        "authentication": {
+          "note": "FOAM's login is session based; the notes service is set to authenticate: false, so no login is checked. Real-app test: AppWebAgent checks the HS256 JWT with jose4j, a JWT library foam3 already ships, before the RPC runs",
+          "source": "https://foam-foundation.github.io/foam3/guides/Auth.html",
+          "status": "built_in"
+        },
+        "background_jobs": {
+          "note": "cron jobs (foam.core.cron)",
+          "source": "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/cron/Cron.md",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "caching DAO decorators such as QueryCachingDAO; noteDAO has none, and the embedded variant keeps every note in memory anyway",
+          "source": "https://foam-foundation.github.io/foam3/guides/EasyDao.html",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "the service gets noteDAO from FOAM's context, which the CSpecs build at start",
+          "source": "https://foam-foundation.github.io/foam3/guides/Context.html",
+          "status": "used"
+        },
+        "generated_client": {
+          "note": "client stubs are generated from the service interface; k6 posts the RPC JSON directly",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "built_in"
+        },
+        "migrations": {
+          "note": "the PostgresDAO creates the note table from the model when it is missing; there are no versioned migrations",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "noteDAO, an EasyDAO over an in-memory MDAO with a journal file (embedded) or a PostgresDAO (postgres); the real-app test reads and writes through EasyDAOs over PostgresDAOs too",
+          "source": "https://foam-foundation.github.io/foam3/guides/EasyDao.html",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "the service permission check and noteDAO's authorizer are both off (authenticate: false, authorize: false)",
+          "source": "https://foam-foundation.github.io/foam3/guides/Permissions.html",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "WebSocket boxes and DAO listeners; the server's WebSockets are turned off here (enableWebsockets: false)",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "NanoRouter finds the service by name (/service/noteService) and records a timing (PM) for every call",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "FOAM's JSON parser and outputter read and write the RPC envelope and the Note model",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "every call looks up and touches FOAM's shared anonymous session and builds its context, though the service needs no login",
+          "source": "https://foam-foundation.github.io/foam3/guides/CORE.html#serve",
+          "status": "used"
+        },
+        "validation": {
+          "note": "EasyDAO's validated flag adds a ValidatingDAO; it is off for noteDAO, and the real-app test checks its input in its own code",
+          "source": "https://foam-foundation.github.io/foam3/fbe/validation.html",
+          "status": "built_in"
+        }
+      },
+      "framework": "foam3",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:528f1621c8b5cc008bb272a930e0bb7c0de2cbd6f9f20cc7289abc5711a2fc15",
+      "implementation": {
+        "concurrency": "Jetty thread pool (FOAM defaults), ZGC, heap 75% of container",
+        "db_access": "embedded: in-memory MDAO + journal file; postgres: FOAM PostgresDAO (JDBC)",
+        "pool": "20 (commons-dbcp2, postgres variant only)",
+        "server": "FOAM3 Jetty HttpServer with NanoRouter at /service/*"
+      },
+      "kind": "framework",
+      "language": "java",
+      "name": "FOAM3",
+      "notes": "Keeps its notes in PostgreSQL, through FOAM's own database layer.",
+      "path": "java/foam3",
+      "pgbouncer": false,
+      "runtime": "java 25",
+      "scenarios": {
+        "app_mix": {
+          "from": "2026-12-13_m2pro-10c-32g_cfe55564_4ac3",
+          "status": "cached"
+        },
+        "db_mixed": {
+          "from": "2026-12-13_m2pro-10c-32g_cfe55564_4ac3",
+          "status": "cached"
+        },
+        "db_read": {
+          "from": "2026-12-13_m2pro-10c-32g_cfe55564_4ac3",
+          "status": "cached"
+        },
+        "db_write": {
+          "from": "2026-12-13_m2pro-10c-32g_cfe55564_4ac3",
+          "status": "cached"
+        },
+        "no_db": {
+          "from": "2026-12-13_m2pro-10c-32g_cfe55564_4ac3",
+          "status": "cached"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "7d0a22c"
+    },
+    "rust-axum": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test: a FromRequestParts extractor reads the bearer token (axum-extra TypedHeader) and checks the HS256 JWT with jsonwebtoken, as in axum's JWT example; axum ships no auth itself, and the notes routes have no auth",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": "the pool is shared router state (State extractor), not a DI container",
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "CREATE TABLE IF NOT EXISTS on each /health call",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through tokio-postgres",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "WebSockets (ws feature) and server-sent events",
+          "source": "https://docs.rs/axum/latest/axum/extract/ws/index.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Json and Query extractors and Json responses, over serde",
+          "source": "https://docs.rs/axum/latest/axum/struct.Json.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "validation": {
+          "note": "serde only checks the JSON shape; app_mix's title and body lengths are checked by hand",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "axum",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:a721311f466965ebf2964a488a4c7d60fb3fda7bffa030f0c7a2ff80e476e35e",
+      "implementation": {
+        "concurrency": "tokio multi-thread runtime, one worker thread per core (2)",
+        "db_access": "tokio-postgres, hand-written SQL",
+        "pool": "20 (deadpool-postgres)",
+        "server": "axum 0.8 on hyper via axum::serve (release build, LTO)"
+      },
+      "kind": "web_server",
+      "language": "rust",
+      "name": "axum",
+      "notes": "Same DB stack, pool and SQL as rust actix-web; only the HTTP layer differs.",
+      "path": "rust/axum",
+      "pgbouncer": false,
+      "runtime": "rust 1.100",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "0.8.9"
+    },
+    "rust-axum-pgbouncer": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": "synced",
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test: a FromRequestParts extractor reads the bearer token (axum-extra TypedHeader) and checks the HS256 JWT with jsonwebtoken, as in axum's JWT example; axum ships no auth itself, and the notes routes have no auth",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": "the pool is shared router state (State extractor), not a DI container",
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "CREATE TABLE IF NOT EXISTS on each /health call",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through tokio-postgres",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "WebSockets (ws feature) and server-sent events",
+          "source": "https://docs.rs/axum/latest/axum/extract/ws/index.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Json and Query extractors and Json responses, over serde",
+          "source": "https://docs.rs/axum/latest/axum/struct.Json.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "validation": {
+          "note": "serde only checks the JSON shape; app_mix's title and body lengths are checked by hand",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "axum",
+      "group": "storage",
+      "history": false,
+      "image_digest": "sha256:a721311f466965ebf2964a488a4c7d60fb3fda7bffa030f0c7a2ff80e476e35e",
+      "implementation": {
+        "concurrency": "tokio multi-thread runtime, one worker thread per core (2)",
+        "db_access": "tokio-postgres, hand-written SQL",
+        "pool": "20 (deadpool-postgres) to PgBouncer, which keeps 50 to Postgres",
+        "server": "axum 0.8 on hyper via axum::serve (release build, LTO)"
+      },
+      "kind": "web_server",
+      "language": "rust",
+      "name": "axum",
+      "notes": "The same app and Postgres, with PgBouncer (transaction pooling) between them.",
+      "path": "rust/axum",
+      "pgbouncer": true,
+      "runtime": "rust 1.100",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "pgbouncer",
+      "version": "0.8.9"
+    },
+    "rust-axum-pgrust": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "pgrust",
+      "durability": "synced",
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test: a FromRequestParts extractor reads the bearer token (axum-extra TypedHeader) and checks the HS256 JWT with jsonwebtoken, as in axum's JWT example; axum ships no auth itself, and the notes routes have no auth",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": "the pool is shared router state (State extractor), not a DI container",
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "CREATE TABLE IF NOT EXISTS on each /health call",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through tokio-postgres",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "WebSockets (ws feature) and server-sent events",
+          "source": "https://docs.rs/axum/latest/axum/extract/ws/index.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Json and Query extractors and Json responses, over serde",
+          "source": "https://docs.rs/axum/latest/axum/struct.Json.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "validation": {
+          "note": "serde only checks the JSON shape; app_mix's title and body lengths are checked by hand",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "axum",
+      "group": "storage",
+      "history": false,
+      "image_digest": "sha256:a721311f466965ebf2964a488a4c7d60fb3fda7bffa030f0c7a2ff80e476e35e",
+      "implementation": {
+        "concurrency": "tokio multi-thread runtime, one worker thread per core (2)",
+        "db_access": "tokio-postgres, hand-written SQL",
+        "pool": "20 (deadpool-postgres)",
+        "server": "axum 0.8 on hyper via axum::serve (release build, LTO)"
+      },
+      "kind": "web_server",
+      "language": "rust",
+      "name": "axum",
+      "notes": "The same app on pgrust 0.4-beta, Postgres rewritten in Rust, with Postgres's settings.",
+      "path": "rust/axum",
+      "pgbouncer": false,
+      "runtime": "rust 1.100",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "pgrust",
+      "version": "0.8.9"
+    },
+    "rust-axum-sqlite": {
+      "api_style": "rest",
+      "app_cores": 5,
+      "db": "none",
+      "durability": "synced",
+      "embedded_store": true,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test: a FromRequestParts extractor reads the bearer token (axum-extra TypedHeader) and checks the HS256 JWT with jsonwebtoken, as in axum's JWT example; axum ships no auth itself, and the notes routes have no auth",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": "the pool is shared router state (State extractor), not a DI container",
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "CREATE TABLE IF NOT EXISTS on each /health call",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through tokio-postgres",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "WebSockets (ws feature) and server-sent events",
+          "source": "https://docs.rs/axum/latest/axum/extract/ws/index.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Json and Query extractors and Json responses, over serde",
+          "source": "https://docs.rs/axum/latest/axum/struct.Json.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "validation": {
+          "note": "serde only checks the JSON shape; app_mix's title and body lengths are checked by hand",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "axum",
+      "group": "storage",
+      "history": false,
+      "image_digest": "sha256:a721311f466965ebf2964a488a4c7d60fb3fda7bffa030f0c7a2ff80e476e35e",
+      "implementation": {
+        "concurrency": "tokio multi-thread runtime, one worker thread per core (2)",
+        "db_access": "rusqlite with prepared statements, hand-written SQL",
+        "pool": "1 writer and 20 readers (deadpool-sqlite, on tokio's blocking threads)",
+        "server": "axum 0.8 on hyper via axum::serve (release build, LTO)"
+      },
+      "kind": "web_server",
+      "language": "rust",
+      "name": "axum",
+      "notes": "The same routes on SQLite inside the app's process (WAL, synchronous=FULL), with the database's 3 cores and 2 GB added to the app's.",
+      "path": "rust/axum",
+      "pgbouncer": false,
+      "runtime": "rust 1.100",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "sqlite",
+      "version": "0.8.9"
+    }
+  },
+  "machine": {
+    "cores": 10,
+    "cpu": "Apple M2 Pro",
+    "os": "Darwin 27.2.0",
+    "ram_gb": 32,
+    "slug": "m2pro-10c-32g"
+  },
+  "methodology": "v6-quick",
+  "params": {
+    "burst_factor": 2,
+    "burst_seconds": 10,
+    "ceiling_share": 0.9,
+    "confirm_floor_share": 0.5,
+    "confirm_seconds": 30,
+    "confirm_step_share": 0.05,
+    "confirm_under_share": 0.95,
+    "cooldown_seconds": 5,
+    "cpusets": {
+      "app": "0-1",
+      "db": "2-4",
+      "k6": "5-8",
+      "k6_cores": 4
+    },
+    "first_warmup_seconds": 20,
+    "images": {
+      "db": "postgres:19.0",
+      "k6": "grafana/k6:2.4.0",
+      "pgbouncer": "edoburu/pgbouncer:v1.26.1-p0",
+      "pgrust": "malisper/pgrust:v0.4-beta",
+      "vegeta": "bench-vegeta:12.13.0"
+    },
+    "loadgen": {
+      "app": {
+        "rps": 65726.6,
+        "workers": 256
+      },
+      "default": {
+        "rps": 132682.4,
+        "workers": 256
+      },
+      "no_db": {
+        "rps": 140334.7,
+        "workers": 512
+      }
+    },
+    "memory": {
+      "app": "2g",
+      "db": "2g"
+    },
+    "mode": "quick",
+    "order": [
+      "no_db",
+      "db_read",
+      "db_mixed",
+      "app_mix",
+      "db_write"
+    ],
+    "probe_seconds": 10,
+    "probe_workers": [
+      64,
+      256
+    ],
+    "recovery_timeout_s": 30.0,
+    "reps": 1,
+    "retest_early_miss": true,
+    "search_grow": 1.15,
+    "search_max_steps": 7,
+    "search_precision_share": 0.04,
+    "search_start_share": 0.8,
+    "search_step_seconds": 15,
+    "seed_rows": 10000,
+    "slo": {
+      "achieved_ratio": 0.95,
+      "error_rate": 0.01,
+      "p99_ms": 100.0
+    },
+    "warmup_seconds": 10
+  },
+  "plan": [
+    {
+      "key": "java-foam3-postgres",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "java-foam3-embedded-rpc",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "java-foam3-direct",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "rust-axum",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "rust-axum-pgbouncer",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "rust-axum-pgrust",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "rust-axum-sqlite",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    }
+  ],
+  "started_at": "2026-12-14T00:03:03+00:00"
+}

@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-14T05:51:46+00:00",
+  "framework_version": "4.2.0",
+  "image_digest": "sha256:a542755e4c34c75a0fbb1c61f55a053a77b24d45fe9d809f983c9fc6bad40db1",
+  "quick": {
+    "burst_achieved_rps": 6072.1,
+    "burst_error_rate": 0.0,
+    "burst_p99_ms": 5368.51542,
+    "burst_rps": 13800,
+    "confirmed": true,
+    "loadgen_bound": false,
+    "loadgen_ceiling_rps": 122599.8,
+    "peak_rps": 6891.426318057352,
+    "precision_share": 0.10157548926639695,
+    "probe_p99_ms": 18.902667,
+    "probe_workers": 64,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "search_steps": 5,
+    "sustained_p99_ms": 18.347458,
+    "sustained_rps": 6100,
+    "sustained_share": 0.8851578350357449
+  },
+  "runtime": "dart 3.14",
+  "status": "ok"
+}

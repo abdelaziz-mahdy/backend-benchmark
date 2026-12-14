@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-14T07:35:22+00:00",
+  "framework_version": "7d0a22c",
+  "image_digest": "sha256:1abf74a6c4374281443a81633eb1dea86dfedb6ea93aaee9ab2b0ede963eece4",
+  "quick": {
+    "burst_achieved_rps": 19796.7,
+    "burst_error_rate": 0.0014547879191986544,
+    "burst_p99_ms": 1075.491417,
+    "burst_rps": 59000,
+    "confirmed": false,
+    "loadgen_bound": false,
+    "loadgen_ceiling_rps": 136132.7,
+    "peak_rps": 29504.498304430977,
+    "precision_share": null,
+    "probe_p99_ms": 20.038792,
+    "probe_workers": 256,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "search_steps": 11,
+    "sustained_p99_ms": 18.420209,
+    "sustained_rps": 24700,
+    "sustained_share": 0.8371604812643284
+  },
+  "runtime": "java 25",
+  "status": "ok"
+}

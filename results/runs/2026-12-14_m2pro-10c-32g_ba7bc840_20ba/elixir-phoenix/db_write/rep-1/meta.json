@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-14T06:35:29+00:00",
+  "framework_version": "1.8.18",
+  "image_digest": "sha256:86a32f171a0274a35a2d524f515a08bbccc2a0942659a08b05279d168dfb64e6",
+  "quick": {
+    "burst_achieved_rps": 15247.6,
+    "burst_error_rate": 0.37283900417114824,
+    "burst_p99_ms": 1295.565667,
+    "burst_rps": 40600,
+    "confirmed": true,
+    "loadgen_bound": false,
+    "loadgen_ceiling_rps": 122599.8,
+    "peak_rps": 20295.01581266581,
+    "precision_share": 0.039418545291338584,
+    "probe_p99_ms": 21.040375,
+    "probe_workers": 256,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "search_steps": 5,
+    "sustained_p99_ms": 14.380375,
+    "sustained_rps": 13000,
+    "sustained_share": 0.640551360984252
+  },
+  "runtime": "elixir 1.20.5 (OTP 29.2)",
+  "status": "ok"
+}

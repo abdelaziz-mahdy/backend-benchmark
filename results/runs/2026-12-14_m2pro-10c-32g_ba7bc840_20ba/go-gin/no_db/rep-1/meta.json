@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-14T06:58:25+00:00",
+  "framework_version": "1.12.0",
+  "image_digest": "sha256:5aa010164a4fd358701f9eaadc19117bb0cff706533ec57ea14449f06aa3ef4e",
+  "quick": {
+    "burst_achieved_rps": 104320.7,
+    "burst_error_rate": 0.0,
+    "burst_p99_ms": 137.87,
+    "burst_rps": 248950,
+    "confirmed": true,
+    "loadgen_bound": true,
+    "loadgen_ceiling_rps": 136132.7,
+    "peak_rps": 124483.82003993717,
+    "precision_share": 0.07149523526145553,
+    "probe_p99_ms": 6.287208,
+    "probe_workers": 256,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "search_steps": 4,
+    "sustained_p99_ms": 22.333166,
+    "sustained_rps": 94450,
+    "sustained_share": 0.7587331427465701
+  },
+  "runtime": "go 1.27",
+  "status": "ok"
+}
