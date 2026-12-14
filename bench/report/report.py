@@ -175,6 +175,14 @@ def scenario_summary(sdir, problems):
         if meta.get("quick"):
             # Quick runs measure peak in the closed-loop probe, not in a step.
             rep["peak_rps"] = meta["quick"]["peak_rps"]
+            # The result is the rate quick mode confirmed (a 30 s hold), not
+            # the highest 15 s search step: a search step can pass where the
+            # confirm then fails. The load-tool flag likewise includes quick
+            # mode's check against the measured ceiling.
+            if meta["quick"].get("sustained_rps") is not None:
+                rep["sustainable_rps"] = meta["quick"]["sustained_rps"]
+            if meta["quick"].get("loadgen_bound") is not None:
+                rep["loadgen_bound"] = meta["quick"]["loadgen_bound"]
         rep["bytes_in"], rep["bytes_out"] = rep_bytes(rep_dir, steps)
         reps.append(rep)
         rep_steps.append(steps)
@@ -387,6 +395,12 @@ def build_run(run_dir, problems, backends_dir=None):
             "variant": item.get("variant"),
             "db": item.get("db"),
             "pgbouncer": item.get("pgbouncer", False),
+            # Storage tab: an app with its store inside gets the database's
+            # cores too; group "storage" keeps it out of the main ranking.
+            "embedded_store": item.get("embedded_store", False),
+            "app_cores": item.get("app_cores"),
+            "group": item.get("group"),
+            "durability": item.get("durability"),
             "notes": item.get("notes"),
             "status": item.get("status", "unknown"),
             **describe_backend(backends_dir, key, item),

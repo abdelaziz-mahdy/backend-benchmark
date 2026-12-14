@@ -118,8 +118,8 @@ def test_try_twice_leaves_a_failure_without_a_reason_alone():
 
 
 class _Stack:
-    def __init__(self, profiles):
-        self.item = type("Item", (), {"profiles": profiles})()
+    def __init__(self, db_service):
+        self.item = type("Item", (), {"db_service": db_service})()
         self.calls = []
 
     def run(self, *args, **kw):
@@ -128,12 +128,18 @@ class _Stack:
 
 
 def test_seeded_postgres_is_vacuumed_so_autovacuum_stays_out_of_the_steps():
-    stack = _Stack(["postgres"])
+    stack = _Stack("db")
     assert bench.vacuum_db(stack) == "done"
     assert stack.calls == [("exec", "-T", "db", "psql", "-U", "postgres", "-c", "VACUUM ANALYZE")]
 
 
+def test_pgrust_is_vacuumed_in_its_own_service():
+    stack = _Stack("pgrust")
+    bench.vacuum_db(stack)
+    assert stack.calls[0][:3] == ("exec", "-T", "pgrust")
+
+
 def test_a_backend_without_postgres_is_not_vacuumed():
-    stack = _Stack([])
+    stack = _Stack(None)
     assert bench.vacuum_db(stack) is None
     assert stack.calls == []

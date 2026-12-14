@@ -337,6 +337,10 @@ function parseBackend(j: Json, withFeatures: boolean): BackendResult {
     variant: str(j.variant),
     db: str(j.db),
     pgbouncer: j.pgbouncer === true,
+    group: str(j.group),
+    embeddedStore: j.embedded_store === true,
+    appCores: typeof j.app_cores === 'number' ? j.app_cores : null,
+    durability: str(j.durability),
     notes: str(j.notes),
     status: str(j.status) ?? 'unknown',
     history: j.history === true,
@@ -356,7 +360,7 @@ function parseBackend(j: Json, withFeatures: boolean): BackendResult {
 
 /** "Postgres" / "Embedded": where a backend keeps its notes. */
 export function databaseLabel(db: string | null): string | null {
-  return db === 'postgres' ? 'Postgres' : db === 'none' ? 'Embedded' : null;
+  return db === 'postgres' ? 'Postgres' : db === 'pgrust' ? 'pgrust' : db === 'none' ? 'Embedded' : null;
 }
 
 /** Sets each backend's tags: its database when it is not Postgres or when
@@ -392,8 +396,18 @@ export function parseSummary(j: unknown): RunSummary {
     params: isMap(j.params) ? j.params : {},
     docker: isMap(j.docker) ? j.docker : {},
     runs: strings(j.runs),
-    backends: tagged(list(j.backends).filter(isMap).map((b) => parseBackend(b, methodology !== 'v1'))),
+    ...splitStorage(tagged(list(j.backends).filter(isMap).map((b) => parseBackend(b, methodology !== 'v1')))),
   };
+}
+
+/** The ranking's backends and the Storage page's (group "storage"). */
+function splitStorage(all: BackendResult[]): { backends: BackendResult[]; storage: BackendResult[] } {
+  return { backends: all.filter((b) => b.group !== 'storage'), storage: all.filter((b) => b.group === 'storage') };
+}
+
+/** A backend of [run] by key, in the ranking or on the Storage page. */
+export function findBackend(run: RunSummary, key: string): BackendResult | undefined {
+  return run.backends.find((b) => b.key === key) ?? run.storage.find((b) => b.key === key);
 }
 
 export function parseDetail(j: unknown): BackendDetail {

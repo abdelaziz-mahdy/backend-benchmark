@@ -156,6 +156,15 @@ export interface BackendResult {
   variant: string | null;
   db: string | null;
   pgbouncer: boolean;
+  /** "storage": measured for the Storage page (the same app on another
+   * store), kept out of the ranking. */
+  group: string | null;
+  /** The app keeps its data in its own process and has the database's cores too. */
+  embeddedStore: boolean;
+  /** Cores the app had (2, or 5 with its store inside). */
+  appCores: number | null;
+  /** "synced": a save is on disk before the reply; "written": handed to the OS. */
+  durability: string | null;
   notes: string | null;
   status: string;
   history: boolean;
@@ -186,6 +195,8 @@ export interface RunSummary {
   /** The runs a combined ("latest") view was built from. */
   runs: string[];
   backends: BackendResult[];
+  /** The Storage page's rows (group "storage"), not in the ranking. */
+  storage: BackendResult[];
 }
 
 /** <run>/<backend>.json: what only the framework's own page draws. */

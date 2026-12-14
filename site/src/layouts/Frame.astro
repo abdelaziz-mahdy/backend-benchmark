@@ -16,7 +16,7 @@ interface Props {
   /** This page's path inside the site, for the canonical link ("test/db_read/"). */
   path?: string;
   /** Which header link is this page. */
-  current?: 'home' | 'method' | 'all' | 'history' | 'contributions';
+  current?: 'home' | 'method' | 'all' | 'storage' | 'history' | 'contributions';
   /** A wider page for side-by-side columns (Compare). */
   wide?: boolean;
 }
@@ -27,6 +27,7 @@ const favicon =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e6b5c'/%3E%3Cpath transform='translate(4 4)' fill='white' d='M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z'/%3E%3C/svg%3E";
 const more = [
   { label: 'All results', path: 'all/', icon: icon('rows', 19), on: current === 'all' },
+  { label: 'Storage', path: 'storage/', icon: icon('database', 19), on: current === 'storage' },
   { label: 'History', path: 'history/', icon: icon('history', 19), on: current === 'history' },
   { label: 'Contributions', path: 'contributions/', icon: icon('handshake', 19), on: current === 'contributions' },
 ];
@@ -107,6 +108,7 @@ const more = [
           <ul>
             <li><a href={href('')}>Results</a></li>
             <li><a href={href('all/')}>All results</a></li>
+            <li><a href={href('storage/')}>Storage</a></li>
             <li><a href={href('history/')}>History</a></li>
             <li><a href={href('method/')}>How we test</a></li>
             <li><a href={href('contributions/')}>Contributions</a></li>

@@ -12,6 +12,7 @@ use tokio_postgres::{NoTls, Row};
 
 mod app;
 mod models;
+mod sqlite;
 use models::{NewNote, Note, Page};
 
 const MIGRATION: &str = include_str!("../migration.sql");
@@ -24,7 +25,7 @@ fn to_note(row: &Row) -> Note {
     Note { id: row.get(0), title: row.get(1), content: row.get(2) }
 }
 
-fn internal_error<E: ToString>(e: E) -> Response {
+pub(crate) fn internal_error<E: ToString>(e: E) -> Response {
     (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response()
 }
 
@@ -38,7 +39,7 @@ async fn health(State(pool): State<Pool>) -> Response {
     }
 }
 
-async fn no_db_endpoint() -> Response {
+pub(crate) async fn no_db_endpoint() -> Response {
     Json(json!({ "message": "No db endpoint" })).into_response()
 }
 
@@ -99,6 +100,15 @@ async fn create_note(State(pool): State<Pool>, Json(note): Json<NewNote>) -> Res
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    app::init();
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:8000").await?;
+    // The storage variants: SQLite in this process instead of Postgres.
+    if env_or("BENCH_VARIANT", "postgres").starts_with("sqlite") {
+        let app = sqlite::routes().with_state(sqlite::db().await?);
+        axum::serve(listener, app).await?;
+        return Ok(());
+    }
+
     let mut cfg = Config::new();
     cfg.host = Some(env_or("DATABASE_HOST", "db"));
     cfg.port = Some(env_or("DATABASE_PORT", "5432").parse()?);
@@ -109,8 +119,6 @@ async fn main() -> anyhow::Result<()> {
     cfg.pool = Some(PoolConfig::new(20));
     let pool = cfg.create_pool(Some(Runtime::Tokio1), NoTls)?;
 
-    app::init();
-
     let app = Router::new()
         .route("/health", get(health))
         .route("/no_db_endpoint/", get(no_db_endpoint))
@@ -119,7 +127,6 @@ async fn main() -> anyhow::Result<()> {
         .merge(app::routes())
         .with_state(pool);
 
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:8000").await?;
     axum::serve(listener, app).await?;
     Ok(())
 }

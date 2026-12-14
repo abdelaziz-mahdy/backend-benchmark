@@ -22,6 +22,31 @@ variants:
     accept_gzip: true
     app_data: own
     notes: "Like embedded, with FOAM's default gzip left on: replies are compressed when the client asks for it."
+  # Storage tab (docs/superpowers/specs/2026-12-13-storage-tab-design.md):
+  # the embedded store with the database's cores and memory added, called
+  # the usual way (box RPC) and directly (plain REST into the same services
+  # and DAOs, no RPC layer or session).
+  - id: embedded-rpc
+    label: embedded, box RPC
+    db: none
+    app_data: own
+    embedded_store: true
+    group: storage
+    history: false
+    durability: written
+    notes: "The embedded variant (in-memory MDAO plus journal file) with the database's 3 cores and 2 GB added, called through box RPC as usual."
+  - id: direct
+    label: embedded, direct
+    db: none
+    app_data: own
+    embedded_store: true
+    group: storage
+    history: false
+    durability: written
+    api_style: rest
+    notes: "The same MDAO and journal, reached by plain REST routes that call the services and DAOs in process: no box RPC envelope, session or NanoRouter. The database's 3 cores and 2 GB are added to the app's."
+    implementation:
+      server: "FOAM3 Jetty HttpServer; DirectServlet at /notes/, /feed/, /posts/ (NanoRouter only for /service/health)"
 # NoteService is called with FOAM's box RPC (POST /service/noteService).
 api_style: foam_rpc
 # Everyday use test (every variant): AppService box RPC at

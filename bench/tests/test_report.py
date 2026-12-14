@@ -99,6 +99,19 @@ def test_quick_run_reports_its_phases_in_time_order(tmp_path):
     assert sc["phases"][0]["start_s"] == 10 and sc["phases"][2]["end_s"] == 100
 
 
+def test_quick_run_headline_is_the_confirmed_rate_not_a_higher_search_step(tmp_path):
+    # A 15 s search step passed at 20,650, its 30 s confirm there failed and
+    # the confirm at 13,400 passed: the result is 13,400, as quick mode says.
+    run = make_run(tmp_path, "2026-12-13_m_c_0004", {"go-mux": {"name": "go mux", "scenarios": {"app_mix": {"status": "ok"}}}})
+    rep = run / "go-mux" / "app_mix" / "rep-1"
+    make_rep(rep, [(13400, True), (20650, True), (21500, False)])
+    quick = {"peak_rps": 43000, "sustained_rps": 13400, "loadgen_bound": True}
+    (rep / "meta.json").write_text(json.dumps({"status": "ok", "quick": quick}))
+    sc = report.build_run(run, report.Problems())["backends"][0]["scenarios"]["app_mix"]
+    assert sc["sustainable_rps"]["median"] == 13400
+    assert sc["loadgen_bound"] is True
+
+
 def test_clean_nan():
     assert report.clean({"a": [float("nan"), 1.0], "b": float("inf")}) == {"a": [None, 1.0], "b": None}
 

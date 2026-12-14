@@ -55,7 +55,7 @@ async function start(root: HTMLElement): Promise<void> {
   if (!runId || runId === root.dataset.newest) return;
   const key = root.dataset.key!;
   const name = root.dataset.name ?? key;
-  const [{ showRun }, { frameworkPage, notInRunPage }, { loadBackend, loadHistory, withDetail }] = await Promise.all([
+  const [{ showRun }, { frameworkPage, notInRunPage }, { findBackend, loadBackend, loadHistory, withDetail }] = await Promise.all([
     import('./run-view'),
     import('../lib/render/framework'),
     import('../lib/data'),
@@ -64,7 +64,7 @@ async function start(root: HTMLElement): Promise<void> {
     page: root,
     runId,
     render: async (ctx) => {
-      const b = ctx.run.backends.find((x) => x.key === key);
+      const b = findBackend(ctx.run, key);
       if (!b) return notInRunPage(key, name, ctx);
       const [detail, history] = await Promise.all([loadBackend(ctx.run.id, key), loadHistory()]);
       return frameworkPage({ ...ctx, backend: withDetail(b, detail, ctx.run.methodology), history });

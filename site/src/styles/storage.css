@@ -1,0 +1,123 @@
+/* Storage (/storage/): one table per app, a row per store. */
+
+.st-keys {
+  list-style: none;
+  margin: 16px 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-width: var(--read);
+}
+.st-keys li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.st-keys svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--accent);
+}
+.st-app {
+  margin-top: 32px;
+}
+.st-app h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.st-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.st-table th,
+.st-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.st-table thead th {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  font-weight: 600;
+}
+.st-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.st-store {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+.st-store:hover {
+  text-decoration: underline;
+}
+.st-meta {
+  display: block;
+  font-size: var(--fs-tiny);
+  color: var(--muted);
+}
+.st-table .v {
+  display: block;
+}
+.st-best .v {
+  font-weight: 700;
+}
+.st-bar {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.st-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.st-none {
+  color: var(--muted);
+}
+
+@media (max-width: 700px) {
+  .st-table thead {
+    display: none;
+  }
+  .st-table tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .st-table th,
+  .st-table td {
+    display: block;
+    border: 0;
+    padding: 4px 0;
+  }
+  .st-table td.num {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    text-align: left;
+  }
+  .st-table td.num::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: var(--fs-small);
+  }
+  .st-table td .st-bar {
+    grid-column: 1 / -1;
+  }
+}
+
+.st-note {
+  max-width: var(--read);
+  color: var(--muted);
+  font-size: var(--fs-small);
+}

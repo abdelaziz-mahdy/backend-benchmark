@@ -26,14 +26,31 @@ def log(msg):
     print(f"[{dt.datetime.now():%H:%M:%S}] {msg}", flush=True)
 
 
+def cores_in(cpuset):
+    first, _, last = cpuset.partition("-")
+    return int(last or first) - int(first) + 1
+
+
+def app_resources(cpus, embedded_store=False):
+    """(cpuset, cores, memory) for the app. An app with its store inside
+    gets the database's cores and memory too (2 GB each)."""
+    if not embedded_store:
+        return cpus["app"], cores_in(cpus["app"]), "2g"
+    cpuset = f"{cpus['app'].split('-')[0]}-{cpus['db'].split('-')[-1]}"
+    return cpuset, cores_in(cpuset), "4g"
+
+
 class Stack:
     """docker compose wrapper for one item."""
 
     def __init__(self, item, cpus, out_dir=None):
         self.item = item
         self.env = dict(os.environ)
+        app_cpus, app_cores, app_mem = app_resources(cpus, item.variant.embedded_store)
         self.env.update(
-            APP_CPUSET=cpus["app"],
+            APP_CPUSET=app_cpus,
+            APP_CORES=str(app_cores),
+            APP_MEM=app_mem,
             DB_CPUSET=cpus["db"],
             K6_CPUSET=cpus["k6"],
             APP_DIR=str(item.app_dir),
@@ -163,9 +180,9 @@ def vacuum_db(stack):
     start on the fresh rows about a minute later, in the middle of a step,
     and add rare slow replies (p999 5 ms to 88 ms in Go db_read on
     2026-11-19). Returns None for a backend without Postgres."""
-    if "postgres" not in stack.item.profiles:
+    if not stack.item.db_service:
         return None
-    return stack.run("exec", "-T", "db", "psql", "-U", "postgres", "-c", "VACUUM ANALYZE")
+    return stack.run("exec", "-T", stack.item.db_service, "psql", "-U", "postgres", "-c", "VACUUM ANALYZE")
 
 
 def start(stack, seed):
