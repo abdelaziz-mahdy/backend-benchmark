@@ -17,11 +17,11 @@ Tests:
 
 ## Fastest in each test
 
-- In Read + save, Drogon handles 49,200 a second, 8% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/)
-- In Everyday use, axum handles 34,450 a second, 6% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/app_mix/)
-- In Read only, Actix Web and axum tie at our testing tool's limit (57,500+ and 55,100+ a second), so we can't tell them apart, at least 1.1× Hono (Bun). (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_read/)
-- In Save only, Hono (Bun) handles 27,750 a second, 7% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_write/)
-- In No database, Actix Web, Hono (Bun), Drogon, http.zig, Express (Bun) and gorilla/mux tie at our testing tool's limit (115,000+, 111,800+, 111,700+, 107,050+, 101,400+ and 101,200+ a second), so we can't tell them apart, at least 1.1× Express (Node). (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/no_db/)
+- In Read + save, Drogon handles 49,200 a second, 1.1× axum. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/)
+- In Everyday use, axum handles 32,750 a second, 6% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/app_mix/)
+- In Read only, Actix Web, axum and http.zig tie at our testing tool's limit (57,500+, 55,100+ and 49,500+ a second), so we can't tell them apart, at least 1.3× Hono (Bun). (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_read/)
+- In Save only, Hono (Bun) handles 25,000 a second, 1% more than Actix Web. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/db_write/)
+- In No database, Drogon, Actix Web, Express (Bun), Express (Node), axum, Hono (Bun), Relic · native, Gin, Ktor, Fastify (Node), ASP.NET Core, http.zig, gorilla/mux and Loco tie at our testing tool's limit (106,100+, 103,500+, 101,400+, 101,150+, 100,900+, 100,600+, 100,600+, 100,500+, 100,200+, 98,900+, 97,950+, 96,350+, 96,150+ and 92,450+ a second), so we can't tell them apart, at least 1.2× NestJS. (38 frameworks measured; full ranking: https://abdelaziz-mahdy.github.io/backend-benchmark/test/no_db/)
 
 ## Pages
 
@@ -35,6 +35,7 @@ Tests:
 - [Compare up to four frameworks side by side (?k=key1,key2)](https://abdelaziz-mahdy.github.io/backend-benchmark/compare/)
 - [How the results changed from run to run](https://abdelaziz-mahdy.github.io/backend-benchmark/history/)
 - [How it's measured: the method, the limits, the computer](https://abdelaziz-mahdy.github.io/backend-benchmark/method/)
+- [The same app on different data stores (Postgres, PgBouncer, pgrust, SQLite, FOAM journal)](https://abdelaziz-mahdy.github.io/backend-benchmark/storage/)
 - [Fixes this benchmark led to in other projects](https://abdelaziz-mahdy.github.io/backend-benchmark/contributions/)
 
 ### Frameworks
