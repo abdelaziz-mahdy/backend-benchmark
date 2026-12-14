@@ -277,7 +277,7 @@ def smoke(item, cpus):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--only", help="comma-separated substrings of backend path/key, e.g. go/mux,python")
+    ap.add_argument("--only", help="comma-separated substrings of backend path/key, e.g. go/mux,python; end one in $ for a whole key")
     ap.add_argument("--scenario", help="comma-separated scenarios (default: all the backend supports)")
     ap.add_argument(
         "--mode", choices=["quick", "deep"], default="quick",
