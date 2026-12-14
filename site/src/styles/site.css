@@ -141,6 +141,7 @@ p {
   color: var(--text);
   text-decoration: none;
   font-size: 15px;
+  white-space: nowrap;
   cursor: pointer;
 }
 .nav-link .icon {
@@ -212,6 +213,16 @@ p {
 }
 @media (max-width: 420px) {
   .wordmark-text {
+    display: none;
+  }
+  /* Three header links fit on a phone once their icons go. */
+  .header-nav {
+    gap: 2px;
+  }
+  .nav-link {
+    padding: 0 6px;
+  }
+  .nav-link .icon {
     display: none;
   }
 }
