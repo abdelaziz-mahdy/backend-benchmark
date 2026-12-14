@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-14T13:10:07+00:00",
+  "framework_version": "0.168.0",
+  "image_digest": "sha256:c65e6927fbe74cd3de83e362b0932c5c0c1b1edbb2be243909f7e15cb9eef515",
+  "quick": {
+    "burst_achieved_rps": 3036.9,
+    "burst_error_rate": 0.0005597813559880141,
+    "burst_p99_ms": 11937.941296,
+    "burst_rps": 5850,
+    "confirmed": true,
+    "loadgen_bound": false,
+    "loadgen_ceiling_rps": 64100.2,
+    "peak_rps": 2913.381273166298,
+    "precision_share": 0.03432437797313044,
+    "probe_p99_ms": 110.158125,
+    "probe_workers": 64,
+    "recovery_s": 2.0,
+    "restarted": false,
+    "search_steps": 11,
+    "sustained_p99_ms": 63.339917,
+    "sustained_rps": 2700,
+    "sustained_share": 0.9267582052745219
+  },
+  "runtime": "python 3.15",
+  "status": "ok"
+}

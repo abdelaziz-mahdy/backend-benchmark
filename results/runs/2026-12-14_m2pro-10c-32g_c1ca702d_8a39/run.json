@@ -1,0 +1,1833 @@
+{
+  "contributor": null,
+  "dirty": false,
+  "docker": {
+    "cpus": 10,
+    "mem_gb": 11.7,
+    "version": "29.10.1"
+  },
+  "finished_at": "2026-12-14T19:24:54+00:00",
+  "git_sha": "c1ca702d",
+  "id": "2026-12-14_m2pro-10c-32g_c1ca702d_8a39",
+  "items": {
+    "c_sharp-dot-net": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": "OpenAPI documents from Microsoft.AspNetCore.OpenApi; not added",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/overview?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "authentication": {
+          "note": "Real-app test only: JwtBearer (Microsoft.AspNetCore.Authentication.JwtBearer) checks the HS256 token for the app_mix route group's policy; there is no default scheme, so the notes routes run no authentication handler",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0",
+          "status": "used"
+        },
+        "background_jobs": {
+          "note": "hosted services (BackgroundService)",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/host/hosted-services?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "in-memory, distributed, hybrid and output caching",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/performance/caching/overview?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "each handler gets a NoteContext from the built-in container, scoped to the request",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0",
+          "status": "used"
+        },
+        "generated_client": {
+          "note": "Microsoft's dotnet-openapi tool generates a typed client from an OpenAPI document, through NSwag",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/openapi-tools?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "migrations": {
+          "note": "EF Core migrations, applied by the /health check before the run",
+          "source": "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying",
+          "status": "used"
+        },
+        "orm": {
+          "note": "EF Core with pooled DbContexts (notes, and app_mix's users and posts); reads use AsNoTracking",
+          "source": "https://learn.microsoft.com/en-us/ef/core/",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "authorization policies; app_mix's policy only requires a signed-in user",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/introduction?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "WebSockets and SignalR",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/signalr/introduction?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "System.Text.Json through minimal API body binding and results",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses?view=aspnetcore-10.0",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "session middleware is not added",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/app-state?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "Real-app test only: minimal API validation (AddValidation, new in .NET 10) checks the new post ([StringLength]) and the feed limit ([Range]); the notes models carry no rules",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-10.0#validation-support-in-minimal-apis",
+          "status": "used"
+        }
+      },
+      "framework": "aspnetcore",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:90ecf2e03b4f8935aa2411dbd5815b3b288fcfb6122d37e923074b1422537a84",
+      "implementation": {
+        "concurrency": ".NET thread pool with async handlers on both cores",
+        "db_access": "EF Core 10 with Npgsql; reads use AsNoTracking",
+        "pool": "20 (Npgsql Maximum Pool Size), pooled DbContext",
+        "server": "Kestrel, ASP.NET Core minimal API (Production, server GC)"
+      },
+      "kind": "framework",
+      "language": "c_sharp",
+      "name": "ASP.NET Core",
+      "notes": null,
+      "path": "c_sharp/dot-net",
+      "pgbouncer": false,
+      "runtime": ".NET 10",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "10.0 (EF Core 10.0.16)"
+    },
+    "dart-dart-frog": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test only: the dart_frog_auth package's bearerAuthentication middleware (in the feed/ and posts/ route folders) with dart_jsonwebtoken verifying the HS256 JWT; the notes routes have no auth",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://dart-frog.dev/advanced/authentication",
+          "status": "used"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": "provider middleware; the app uses a top-level pool instead",
+          "source": "https://dart-frog.dev/basics/dependency-injection",
+          "status": "built_in"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "CREATE TABLE IF NOT EXISTS run by the first /health call",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through package:postgres",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "the dart_frog_web_socket package",
+          "source": "https://dart-frog.dev/advanced/web-sockets",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "file-based routes under routes/",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Response.json and request.json() only wrap jsonEncode and jsonDecode from dart:convert",
+          "source": null,
+          "status": "none"
+        },
+        "sessions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "validation": {
+          "note": "fields checked by hand in the handler (app_mix's feed limit and post title and body lengths too)",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "dart_frog",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:5656d98ad43552dcc815894af63fa72f7c787bdfb234084a335b2614c4917534",
+      "implementation": {
+        "concurrency": "one Dart isolate per core (2), shared port via custom entrypoint",
+        "db_access": "package:postgres, hand-written SQL",
+        "pool": "10 per isolate, 20 in total",
+        "server": "dart_frog build production server (dart:io via shelf), AOT-compiled"
+      },
+      "kind": "web_server",
+      "language": "dart",
+      "name": "Dart Frog",
+      "notes": "dart_frog build production server, AOT-compiled; a custom entrypoint (main.dart) adds a second isolate on the shared port.",
+      "path": "dart/dart-frog",
+      "pgbouncer": false,
+      "runtime": "dart 3.14",
+      "scenarios": {
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "1.2.8"
+    },
+    "dart-server-pod": {
+      "api_style": "serverpod_rpc",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": "Serverpod Insights, a desktop app for logs, health and the database; its server (port 8081) starts but gets no traffic in the run",
+          "source": "https://docs.serverpod.dev/tools/insights",
+          "status": "built_in"
+        },
+        "api_docs": {
+          "note": "no OpenAPI output; the generated client is the typed interface",
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test only: Serverpod's authentication handler hook (authenticationHandler) with dart_jsonwebtoken verifying the HS256 bearer token, and requireLogin on the app endpoint; the note endpoint requires no login, so its calls still pass the check at once",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://docs.serverpod.dev/concepts/authentication/basics",
+          "status": "used"
+        },
+        "background_jobs": {
+          "note": "future calls; their scanner polls the database every 5 s in the background, though the app schedules none",
+          "source": "https://docs.serverpod.dev/concepts/scheduling/overview",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "session.caches, in memory or in Redis",
+          "source": "https://docs.serverpod.dev/concepts/endpoints-and-apis/caching",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "endpoints reach the database, cache and logs through the Session passed to each call",
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": "serverpod generate writes a typed Dart client; k6 posts the RPC JSON directly",
+          "source": "https://docs.serverpod.dev/concepts/endpoints-and-apis",
+          "status": "built_in"
+        },
+        "migrations": {
+          "note": "Serverpod migrations applied at start (--apply-migrations)",
+          "source": "https://docs.serverpod.dev/concepts/data-and-the-database/database/migrations",
+          "status": "used"
+        },
+        "orm": {
+          "note": "Note.db.insertRow, find and findById, and for app_mix AppUser.db.findById and Post.db.find, findById and insertRow, generated from the models (app_user and post are managedMigration: false, as the benchmark creates them)",
+          "source": "https://docs.serverpod.dev/concepts/data-and-the-database/database/crud",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "scopes per endpoint (requiredScopes); none are set here",
+          "source": "https://docs.serverpod.dev/concepts/authentication/basics#authorization-on-endpoints",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "streaming endpoint methods over a WebSocket",
+          "source": "https://docs.serverpod.dev/concepts/endpoints-and-apis/streaming",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "POST /note/<method> is dispatched to the generated endpoint method",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Note, the app_mix models (AppUser, Post, PostReply, Feed, NewPost) and the call arguments are read and written by code generated from the .spy.yaml models; the app endpoint sends the model JSON in raw Responses (sendAsRaw) to set 201, 400 and 404",
+          "source": "https://docs.serverpod.dev/concepts/data-and-the-database/models",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "user sessions come from the auth module's server-side sessions; the Session object each call gets is a request context, not a user session",
+          "source": "https://docs.serverpod.dev/concepts/authentication/token-managers/server-side-sessions-token-manager",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "the generated code rejects missing or mistyped arguments; any other rule is your own code (app_mix's feed limit and post title and body lengths are checked by hand)",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "serverpod",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:a542755e4c34c75a0fbb1c61f55a053a77b24d45fe9d809f983c9fc6bad40db1",
+      "implementation": {
+        "concurrency": "one Dart isolate, single-threaded event loop (uses one core)",
+        "db_access": "Serverpod ORM over its own Postgres driver",
+        "pool": "20 (database.maxConnectionCount)",
+        "server": "Serverpod 4 built-in server on dart:io (httpAdapter: io; the 4.2 default, relic_native, stalls database requests at about 650/s), production mode, monolith role"
+      },
+      "kind": "framework",
+      "language": "dart",
+      "name": "Serverpod",
+      "notes": "Runs one Dart isolate, so it uses a single core of the two assigned.",
+      "path": "dart/server-pod",
+      "pgbouncer": false,
+      "runtime": "dart 3.14",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "4.2.0"
+    },
+    "elixir-phoenix": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": "LiveDashboard shows metrics, not data",
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "generated by mix phx.gen.auth. Real-app test: a plug in the router's :app_auth pipeline checks the HS256 JWT with Joken (mix phx.gen.auth makes session and database-token auth, not JWT); the notes routes have no auth",
+          "source": "https://hexdocs.pm/phoenix/mix_phx_gen_auth.html",
+          "status": "built_in"
+        },
+        "background_jobs": {
+          "note": "job queues such as Oban are third-party",
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "Ecto migrations run by bin/migrate before the server starts",
+          "source": "https://hexdocs.pm/phoenix/releases.html#ecto-migrations",
+          "status": "used"
+        },
+        "orm": {
+          "note": "Ecto schema and Repo for every note query",
+          "source": "https://hexdocs.pm/phoenix/ecto.html",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "scopes tie queries to the current user; no role system",
+          "source": "https://hexdocs.pm/phoenix/scopes.html",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "Channels, PubSub and LiveView",
+          "source": "https://hexdocs.pm/phoenix/channels.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "the endpoint plugs (static, request id, telemetry, parsers, method override, head, session) and the :api pipeline run on every request",
+          "source": "https://hexdocs.pm/phoenix/plug.html",
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Phoenix json/2 with Jason, schema derives Jason.Encoder",
+          "source": "https://hexdocs.pm/phoenix/Phoenix.Controller.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "Plug.Session sits in the endpoint, but the :api pipeline never fetches it, so no cookie is read or written",
+          "source": "https://hexdocs.pm/plug/Plug.Session.html",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "Ecto changesets on create (notes: cast, validate_required; app_mix posts: validate_length too); app_mix's feed limit is parsed by hand",
+          "source": "https://hexdocs.pm/ecto/Ecto.Changeset.html",
+          "status": "used"
+        }
+      },
+      "framework": "phoenix",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:86a32f171a0274a35a2d524f515a08bbccc2a0942659a08b05279d168dfb64e6",
+      "implementation": {
+        "concurrency": "one BEAM VM, 2 schedulers (+S 2:2), a lightweight process per connection",
+        "db_access": "Ecto 3.15 schema + migration (ecto_sql, Postgrex 0.23)",
+        "pool": "20 (Repo pool_size)",
+        "server": "Phoenix 1.8 API-only endpoint on Bandit 1.16, mix release (MIX_ENV=prod)"
+      },
+      "kind": "framework",
+      "language": "elixir",
+      "name": "Phoenix",
+      "notes": null,
+      "path": "elixir/phoenix",
+      "pgbouncer": false,
+      "runtime": "elixir 1.20.5 (OTP 29.2)",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "1.8.18"
+    },
+    "elixir-plug-bandit": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Plug.BasicAuth. Real-app test: a function plug in the app_mix sub-router checks the HS256 JWT with Joken (Plug ships only Plug.BasicAuth); the notes routes never reach it",
+          "source": "https://hexdocs.pm/plug/Plug.BasicAuth.html",
+          "status": "built_in"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "CREATE TABLE IF NOT EXISTS before the server starts",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through Postgrex",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "Bandit serves WebSocket upgrades through WebSock",
+          "source": "https://hexdocs.pm/bandit/Bandit.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "Plug.Router with the match, Plug.Parsers and dispatch plugs",
+          "source": "https://hexdocs.pm/plug/Plug.Router.html",
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Plug.Parsers decodes bodies into plain maps (with Jason); replies are encoded with Jason by hand",
+          "source": null,
+          "status": "none"
+        },
+        "sessions": {
+          "note": "Plug.Session with a cookie store",
+          "source": "https://hexdocs.pm/plug/Plug.Session.html",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "fields checked by pattern matching in the route (app_mix's feed limit and post title and body lengths too)",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "plug-bandit",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:0aaa3ca728f7e2174f1417349bc613b73b16760f7d3d48c2c02be593a2abb342",
+      "implementation": {
+        "concurrency": "one BEAM VM, 2 schedulers (+S 2:2), a lightweight process per connection",
+        "db_access": "Postgrex 0.23, hand-written SQL, named prepared statements cached per connection",
+        "pool": "20 (Postgrex pool_size)",
+        "server": "Plug.Router 1.20 on Bandit 1.16, mix release (MIX_ENV=prod)"
+      },
+      "kind": "web_server",
+      "language": "elixir",
+      "name": "Plug + Bandit",
+      "notes": null,
+      "path": "elixir/plug-bandit",
+      "pgbouncer": false,
+      "runtime": "elixir 1.20.5 (OTP 29.2)",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "1.16.0"
+    },
+    "java-foam3-direct": {
+      "api_style": "rest",
+      "app_cores": 5,
+      "db": "none",
+      "durability": "written",
+      "embedded_store": true,
+      "features": {
+        "admin_ui": {
+          "note": "FOAM's web app with DAO browsers; this server serves no static files, so it is off",
+          "source": "https://foam-foundation.github.io/foam3/guides/ApplicationController.html",
+          "status": "built_in"
+        },
+        "api_docs": {
+          "note": "DIG, a data gateway with a query-building page and a help command; not an OpenAPI spec",
+          "source": "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/dig/README.md",
+          "status": "built_in"
+        },
+        "authentication": {
+          "note": "FOAM's login is session based; the notes service is set to authenticate: false, so no login is checked. Real-app test: AppWebAgent checks the HS256 JWT with jose4j, a JWT library foam3 already ships, before the RPC runs",
+          "source": "https://foam-foundation.github.io/foam3/guides/Auth.html",
+          "status": "built_in"
+        },
+        "background_jobs": {
+          "note": "cron jobs (foam.core.cron)",
+          "source": "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/cron/Cron.md",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "caching DAO decorators such as QueryCachingDAO; noteDAO has none, and the embedded variant keeps every note in memory anyway",
+          "source": "https://foam-foundation.github.io/foam3/guides/EasyDao.html",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "the service gets noteDAO from FOAM's context, which the CSpecs build at start",
+          "source": "https://foam-foundation.github.io/foam3/guides/Context.html",
+          "status": "used"
+        },
+        "generated_client": {
+          "note": "client stubs are generated from the service interface; k6 posts the RPC JSON directly",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "built_in"
+        },
+        "migrations": {
+          "note": "the PostgresDAO creates the note table from the model when it is missing; there are no versioned migrations",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "noteDAO, an EasyDAO over an in-memory MDAO with a journal file (embedded) or a PostgresDAO (postgres); the real-app test reads and writes through EasyDAOs over PostgresDAOs too",
+          "source": "https://foam-foundation.github.io/foam3/guides/EasyDao.html",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "the service permission check and noteDAO's authorizer are both off (authenticate: false, authorize: false)",
+          "source": "https://foam-foundation.github.io/foam3/guides/Permissions.html",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "WebSocket boxes and DAO listeners; the server's WebSockets are turned off here (enableWebsockets: false)",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "NanoRouter finds the service by name (/service/noteService) and records a timing (PM) for every call",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "FOAM's JSON parser and outputter read and write the RPC envelope and the Note model",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "every call looks up and touches FOAM's shared anonymous session and builds its context, though the service needs no login",
+          "source": "https://foam-foundation.github.io/foam3/guides/CORE.html#serve",
+          "status": "used"
+        },
+        "validation": {
+          "note": "EasyDAO's validated flag adds a ValidatingDAO; it is off for noteDAO, and the real-app test checks its input in its own code",
+          "source": "https://foam-foundation.github.io/foam3/fbe/validation.html",
+          "status": "built_in"
+        }
+      },
+      "framework": "foam3",
+      "group": "storage",
+      "history": false,
+      "image_digest": "sha256:b6710648cb605a5e4d69f9e623384bdcc39323baad54920c7727fcdd79ff523b",
+      "implementation": {
+        "concurrency": "Jetty thread pool (FOAM defaults), ZGC, heap 75% of container",
+        "db_access": "embedded: in-memory MDAO + journal file; postgres: FOAM PostgresDAO (JDBC)",
+        "pool": "20 (commons-dbcp2, postgres variant only)",
+        "server": "FOAM3 Jetty HttpServer; DirectServlet at /notes/, /feed/, /posts/ (NanoRouter only for /service/health)"
+      },
+      "kind": "framework",
+      "language": "java",
+      "name": "FOAM3",
+      "notes": "The same MDAO and journal, reached by plain REST routes that call the services and DAOs in process: no box RPC envelope, session or NanoRouter. The database's 3 cores and 2 GB are added to the app's.",
+      "path": "java/foam3",
+      "pgbouncer": false,
+      "runtime": "java 25",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "direct",
+      "version": "7d0a22c"
+    },
+    "java-foam3-embedded": {
+      "api_style": "foam_rpc",
+      "app_cores": 2,
+      "db": "none",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": "FOAM's web app with DAO browsers; this server serves no static files, so it is off",
+          "source": "https://foam-foundation.github.io/foam3/guides/ApplicationController.html",
+          "status": "built_in"
+        },
+        "api_docs": {
+          "note": "DIG, a data gateway with a query-building page and a help command; not an OpenAPI spec",
+          "source": "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/dig/README.md",
+          "status": "built_in"
+        },
+        "authentication": {
+          "note": "FOAM's login is session based; the notes service is set to authenticate: false, so no login is checked. Real-app test: AppWebAgent checks the HS256 JWT with jose4j, a JWT library foam3 already ships, before the RPC runs",
+          "source": "https://foam-foundation.github.io/foam3/guides/Auth.html",
+          "status": "built_in"
+        },
+        "background_jobs": {
+          "note": "cron jobs (foam.core.cron)",
+          "source": "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/cron/Cron.md",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "caching DAO decorators such as QueryCachingDAO; noteDAO has none, and the embedded variant keeps every note in memory anyway",
+          "source": "https://foam-foundation.github.io/foam3/guides/EasyDao.html",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "the service gets noteDAO from FOAM's context, which the CSpecs build at start",
+          "source": "https://foam-foundation.github.io/foam3/guides/Context.html",
+          "status": "used"
+        },
+        "generated_client": {
+          "note": "client stubs are generated from the service interface; k6 posts the RPC JSON directly",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "built_in"
+        },
+        "migrations": {
+          "note": "the PostgresDAO creates the note table from the model when it is missing; there are no versioned migrations",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "noteDAO, an EasyDAO over an in-memory MDAO with a journal file (embedded) or a PostgresDAO (postgres); the real-app test reads and writes through EasyDAOs over PostgresDAOs too",
+          "source": "https://foam-foundation.github.io/foam3/guides/EasyDao.html",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "the service permission check and noteDAO's authorizer are both off (authenticate: false, authorize: false)",
+          "source": "https://foam-foundation.github.io/foam3/guides/Permissions.html",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "WebSocket boxes and DAO listeners; the server's WebSockets are turned off here (enableWebsockets: false)",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "NanoRouter finds the service by name (/service/noteService) and records a timing (PM) for every call",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "FOAM's JSON parser and outputter read and write the RPC envelope and the Note model",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "every call looks up and touches FOAM's shared anonymous session and builds its context, though the service needs no login",
+          "source": "https://foam-foundation.github.io/foam3/guides/CORE.html#serve",
+          "status": "used"
+        },
+        "validation": {
+          "note": "EasyDAO's validated flag adds a ValidatingDAO; it is off for noteDAO, and the real-app test checks its input in its own code",
+          "source": "https://foam-foundation.github.io/foam3/fbe/validation.html",
+          "status": "built_in"
+        }
+      },
+      "framework": "foam3",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:1abf74a6c4374281443a81633eb1dea86dfedb6ea93aaee9ab2b0ede963eece4",
+      "implementation": {
+        "concurrency": "Jetty thread pool (FOAM defaults), ZGC, heap 75% of container",
+        "db_access": "embedded: in-memory MDAO + journal file; postgres: FOAM PostgresDAO (JDBC)",
+        "pool": "20 (commons-dbcp2, postgres variant only)",
+        "server": "FOAM3 Jetty HttpServer with NanoRouter at /service/*"
+      },
+      "kind": "framework",
+      "language": "java",
+      "name": "FOAM3",
+      "notes": "Keeps its notes in memory and writes every change to a file on disk; it uses no database.",
+      "path": "java/foam3",
+      "pgbouncer": false,
+      "runtime": "java 25",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "embedded",
+      "version": "7d0a22c"
+    },
+    "java-foam3-embedded-gzip": {
+      "api_style": "foam_rpc",
+      "app_cores": 2,
+      "db": "none",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": "FOAM's web app with DAO browsers; this server serves no static files, so it is off",
+          "source": "https://foam-foundation.github.io/foam3/guides/ApplicationController.html",
+          "status": "built_in"
+        },
+        "api_docs": {
+          "note": "DIG, a data gateway with a query-building page and a help command; not an OpenAPI spec",
+          "source": "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/dig/README.md",
+          "status": "built_in"
+        },
+        "authentication": {
+          "note": "FOAM's login is session based; the notes service is set to authenticate: false, so no login is checked. Real-app test: AppWebAgent checks the HS256 JWT with jose4j, a JWT library foam3 already ships, before the RPC runs",
+          "source": "https://foam-foundation.github.io/foam3/guides/Auth.html",
+          "status": "built_in"
+        },
+        "background_jobs": {
+          "note": "cron jobs (foam.core.cron)",
+          "source": "https://github.com/foam-foundation/foam3/blob/7d0a22cf9bca4f330bf3db17c10f3d4b166cbcd7/src/foam/core/cron/Cron.md",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "caching DAO decorators such as QueryCachingDAO; noteDAO has none, and the embedded variant keeps every note in memory anyway",
+          "source": "https://foam-foundation.github.io/foam3/guides/EasyDao.html",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "the service gets noteDAO from FOAM's context, which the CSpecs build at start",
+          "source": "https://foam-foundation.github.io/foam3/guides/Context.html",
+          "status": "used"
+        },
+        "generated_client": {
+          "note": "client stubs are generated from the service interface; k6 posts the RPC JSON directly",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "built_in"
+        },
+        "migrations": {
+          "note": "the PostgresDAO creates the note table from the model when it is missing; there are no versioned migrations",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "noteDAO, an EasyDAO over an in-memory MDAO with a journal file (embedded) or a PostgresDAO (postgres); the real-app test reads and writes through EasyDAOs over PostgresDAOs too",
+          "source": "https://foam-foundation.github.io/foam3/guides/EasyDao.html",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "the service permission check and noteDAO's authorizer are both off (authenticate: false, authorize: false)",
+          "source": "https://foam-foundation.github.io/foam3/guides/Permissions.html",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "WebSocket boxes and DAO listeners; the server's WebSockets are turned off here (enableWebsockets: false)",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "NanoRouter finds the service by name (/service/noteService) and records a timing (PM) for every call",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "FOAM's JSON parser and outputter read and write the RPC envelope and the Note model",
+          "source": "https://foam-foundation.github.io/foam3/guides/NanoServices.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "every call looks up and touches FOAM's shared anonymous session and builds its context, though the service needs no login",
+          "source": "https://foam-foundation.github.io/foam3/guides/CORE.html#serve",
+          "status": "used"
+        },
+        "validation": {
+          "note": "EasyDAO's validated flag adds a ValidatingDAO; it is off for noteDAO, and the real-app test checks its input in its own code",
+          "source": "https://foam-foundation.github.io/foam3/fbe/validation.html",
+          "status": "built_in"
+        }
+      },
+      "framework": "foam3",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:e23b552e799ce1686ed1d416183fb549d2b18f9bf1498c575cec17805d831e05",
+      "implementation": {
+        "concurrency": "Jetty thread pool (FOAM defaults), ZGC, heap 75% of container",
+        "db_access": "embedded: in-memory MDAO + journal file; postgres: FOAM PostgresDAO (JDBC)",
+        "pool": "20 (commons-dbcp2, postgres variant only)",
+        "server": "FOAM3 Jetty HttpServer with NanoRouter at /service/*"
+      },
+      "kind": "framework",
+      "language": "java",
+      "name": "FOAM3",
+      "notes": "Like embedded, with FOAM's default gzip left on: replies are compressed when the client asks for it.",
+      "path": "java/foam3",
+      "pgbouncer": false,
+      "runtime": "java 25",
+      "scenarios": {
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "embedded-gzip",
+      "version": "7d0a22c"
+    },
+    "javascript-express-node": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Express's docs point to Passport, a third-party library. Real-app test: a route middleware checks the HS256 JWT with jsonwebtoken (Express ships no auth; its docs point to Passport, third party); the notes routes have no auth",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "migration.sql (CREATE TABLE IF NOT EXISTS) runs on each /health check",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through pg",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "express.json() parses bodies and res.json calls JSON.stringify; no schemas",
+          "source": null,
+          "status": "none"
+        },
+        "sessions": {
+          "note": "express-session and cookie-session are maintained by the Express team; not added here",
+          "source": "https://expressjs.com/en/resources/middleware/session.html",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "notes fields read from req.body with no checks; app_mix post title and body lengths and the feed limit checked by hand",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "express",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:9596f8cdb0a51d7e6a325156bf3f363c59d3c1ad6ba751b687df8f6bc56281cc",
+      "implementation": {
+        "concurrency": "node:cluster, one worker process per core (2)",
+        "db_access": "pg (node-postgres), hand-written SQL",
+        "pool": "10 per worker, 20 in total",
+        "server": "Express 5 on Node (NODE_ENV=production)"
+      },
+      "kind": "web_server",
+      "language": "javascript",
+      "name": "Express (Node)",
+      "notes": null,
+      "path": "javascript/express-node",
+      "pgbouncer": false,
+      "runtime": "node 26.15 (LTS)",
+      "scenarios": {
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "5.3.0"
+    },
+    "php-laravel": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": "Laravel Nova is a paid first-party product, outside the framework",
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "no auth middleware on the api routes. Real-app test: Laravel's guards are session or Sanctum (database) tokens, so a route middleware checks the HS256 JWT with firebase/php-jwt; the notes routes have no auth middleware",
+          "source": "https://laravel.com/php/docs/13.x/authentication",
+          "status": "built_in"
+        },
+        "background_jobs": {
+          "note": "queues; QUEUE_CONNECTION=sync and no jobs are dispatched",
+          "source": "https://laravel.com/php/docs/13.x/queues",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "the cache is not used by any route; CACHE_STORE=array",
+          "source": "https://laravel.com/php/docs/13.x/cache",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "the service container builds the controller and injects Request into each action",
+          "source": "https://laravel.com/php/docs/13.x/container",
+          "status": "used"
+        },
+        "generated_client": {
+          "note": "first-party Wayfinder generates typed TypeScript route helpers (URL and method), not a request client",
+          "source": "https://github.com/laravel/wayfinder",
+          "status": "none"
+        },
+        "migrations": {
+          "note": "php artisan migrate runs at container start",
+          "source": "https://laravel.com/php/docs/13.x/migrations",
+          "status": "used"
+        },
+        "orm": {
+          "note": "Eloquent model queries on every notes request",
+          "source": "https://laravel.com/php/docs/13.x/eloquent",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "gates and policies; not used",
+          "source": "https://laravel.com/php/docs/13.x/authorization",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "broadcasting with Reverb, the first-party WebSocket server; BROADCAST_CONNECTION=null",
+          "source": "https://laravel.com/php/docs/13.x/broadcasting",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "the api group adds only SubstituteBindings; Laravel's default global middleware (proxies, CORS, maintenance, post size, trim strings) runs on every request",
+          "source": "https://laravel.com/php/docs/13.x/middleware",
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Eloquent models and collections are turned into JSON by their own toArray; API Resources are not used",
+          "source": "https://laravel.com/php/docs/13.x/eloquent-serialization",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "the api group has no StartSession; SESSION_DRIVER=array",
+          "source": "https://laravel.com/php/docs/13.x/session",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "$request->validate checks the POST bodies (app_mix's title and body lengths too); a Validator checks app_mix's feed limit",
+          "source": "https://laravel.com/php/docs/13.x/validation",
+          "status": "used"
+        }
+      },
+      "framework": "laravel",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:4c290e0e7eca7f767b444a0c65a9e820ffa77ba533d6fc3fc1f0c5330ab6aecf",
+      "implementation": {
+        "concurrency": "20 Octane workers (PHP threads), one blocking request each, on 2 cores",
+        "db_access": "Eloquent ORM (PDO pgsql), api route group (no session or cookies)",
+        "pool": "one persistent connection per worker, 20 in total",
+        "server": "Laravel Octane 2.27 on FrankenPHP 1.14 worker mode, php artisan optimize, OPcache on"
+      },
+      "kind": "framework",
+      "language": "php",
+      "name": "Laravel",
+      "notes": null,
+      "path": "php/laravel",
+      "pgbouncer": false,
+      "runtime": "php 8.6 (FrankenPHP 1.14)",
+      "scenarios": {
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "13.46.0"
+    },
+    "python-django-sync": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": "django.contrib.admin is not installed",
+          "source": "https://docs.djangoproject.com/en/6.1/ref/contrib/admin/",
+          "status": "built_in"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "django.contrib.auth is not in INSTALLED_APPS. Real-app test: Django ships no JWT support (django.contrib.auth, not installed, is sessions and passwords), so a small view decorator checks the HS256 JWT with PyJWT; the notes views have no auth",
+          "source": "https://docs.djangoproject.com/en/6.1/topics/auth/",
+          "status": "built_in"
+        },
+        "background_jobs": {
+          "note": "the Tasks framework (Django 6.0+) defines and queues tasks; a production worker backend is third-party",
+          "source": "https://docs.djangoproject.com/en/6.1/topics/tasks/",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "the cache framework is not used by any view",
+          "source": "https://docs.djangoproject.com/en/6.1/topics/cache/",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "manage.py migrate runs at container start",
+          "source": "https://docs.djangoproject.com/en/6.1/topics/migrations/",
+          "status": "used"
+        },
+        "orm": {
+          "note": "Django ORM; every notes request runs a query through it",
+          "source": "https://docs.djangoproject.com/en/6.1/topics/db/queries/",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "part of django.contrib.auth, not installed here",
+          "source": "https://docs.djangoproject.com/en/6.1/topics/auth/default/#permissions-and-authorization",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "Django Channels, an official Django project shipped as its own package; not installed",
+          "source": "https://channels.readthedocs.io/en/latest/",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "URLconf; CommonMiddleware is the only middleware in settings.py",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Django's serializers are not used; views build dicts and JsonResponse calls json.dumps",
+          "source": "https://docs.djangoproject.com/en/6.1/topics/serialization/",
+          "status": "built_in"
+        },
+        "sessions": {
+          "note": "SessionMiddleware is not in MIDDLEWARE",
+          "source": "https://docs.djangoproject.com/en/6.1/topics/http/sessions/",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "Real-app test only: Django forms check the feed limit (IntegerField) and the new post (CharField lengths); the notes views read the JSON body by hand",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://docs.djangoproject.com/en/6.1/ref/forms/validation/",
+          "status": "used"
+        }
+      },
+      "framework": "django",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:a533ce17991b78c32fb5049ea51f2ad959cf50fae3ce9cc1f4e79e3a7fcc5200",
+      "implementation": {
+        "concurrency": "20 blocking threads across 5 processes",
+        "db_access": "Django ORM (psycopg 3) through PgBouncer",
+        "pool": "one persistent connection per thread (CONN_MAX_AGE 60); PgBouncer transaction mode, 50 server connections",
+        "server": "gunicorn gthread, 2 x cores + 1 = 5 workers x 4 threads"
+      },
+      "kind": "framework",
+      "language": "python",
+      "name": "Django (sync)",
+      "notes": null,
+      "path": "python/django-sync",
+      "pgbouncer": true,
+      "runtime": "python 3.15",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "6.1.4"
+    },
+    "python-litestar": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": "OpenAPI schema and UI served under /schema by default; the benchmark never requests it",
+          "source": "https://docs.litestar.dev/latest/usage/openapi/index.html",
+          "status": "built_in"
+        },
+        "authentication": {
+          "note": "Real-app test only: Litestar's JWTAuth security backend (HS256, signature and exp, PyJWT underneath) as middleware on the three handlers; the user id comes from sub with no lookup, and the notes routes have no auth",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://docs.litestar.dev/latest/usage/security/jwt.html",
+          "status": "used"
+        },
+        "background_jobs": {
+          "note": "background tasks run after the reply in the same process; no queue",
+          "source": "https://docs.litestar.dev/latest/usage/responses.html#background-tasks",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "response caching backed by stores; not used",
+          "source": "https://docs.litestar.dev/latest/usage/caching.html",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "Provide() dependencies are not used; the pool is a module global",
+          "source": "https://docs.litestar.dev/latest/usage/dependency-injection.html",
+          "status": "built_in"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "Alembic migrations through the Advanced Alchemy plugin's Litestar CLI (make-migrations, upgrade); the app runs CREATE TABLE IF NOT EXISTS from the first /health check",
+          "source": "https://advanced-alchemy.litestar.dev/latest/reference/extensions/litestar/cli.html",
+          "status": "built_in"
+        },
+        "orm": {
+          "note": "SQLAlchemy plugin (Advanced Alchemy) is not used; hand-written SQL through asyncpg",
+          "source": "https://docs.litestar.dev/latest/usage/databases/sqlalchemy/index.html",
+          "status": "built_in"
+        },
+        "permissions": {
+          "note": "guards; none on these routes",
+          "source": "https://docs.litestar.dev/latest/usage/security/guards.html",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "WebSockets, channels and server-sent events; not used",
+          "source": "https://docs.litestar.dev/latest/usage/websockets.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "returned msgspec Structs are encoded by Litestar",
+          "source": "https://docs.litestar.dev/latest/usage/responses.html#json-responses",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "client- and server-side session middleware; not added",
+          "source": "https://docs.litestar.dev/latest/usage/middleware/builtin-middleware.html#session-middleware",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "msgspec decodes and checks the POST bodies (app_mix's title and body lengths through msgspec.Meta); query and path params are parsed as int, app_mix's limit bounded with Parameter(ge, le)",
+          "source": "https://docs.litestar.dev/latest/usage/requests.html",
+          "status": "used"
+        }
+      },
+      "framework": "litestar",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:716699452f22f31d2ae81a0f48ea64214d8970612c9e9d01356f6f638ee7cac2",
+      "implementation": {
+        "concurrency": "asyncio event loop per worker, async handlers",
+        "db_access": "asyncpg, hand-written SQL",
+        "pool": "10 per worker, 20 in total",
+        "server": "uvicorn, one worker per core (2)"
+      },
+      "kind": "framework",
+      "language": "python",
+      "name": "Litestar",
+      "notes": null,
+      "path": "python/litestar",
+      "pgbouncer": false,
+      "runtime": "python 3.15",
+      "scenarios": {
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "2.25.0"
+    },
+    "ruby-rails": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Rails 8 authentication generator and HTTP basic/token helpers. Real-app test: a before_action on the app_mix controller checks the HS256 JWT with the jwt gem (Rails' own helpers are sessions, basic and opaque token auth); the notes routes have no auth",
+          "source": "https://guides.rubyonrails.org/security.html#authentication",
+          "status": "built_in"
+        },
+        "background_jobs": {
+          "note": "Active Job (Solid Queue), not loaded here",
+          "source": "https://guides.rubyonrails.org/active_job_basics.html",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "Rack::ETag hashes each 200 reply and the Active Record query cache is on per request; Rails.cache is not used",
+          "source": "https://guides.rubyonrails.org/caching_with_rails.html#sql-caching",
+          "status": "used"
+        },
+        "dependency_injection": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "db:prepare runs the migration before Puma starts",
+          "source": "https://guides.rubyonrails.org/active_record_migrations.html",
+          "status": "used"
+        },
+        "orm": {
+          "note": "Active Record model for every note query",
+          "source": "https://guides.rubyonrails.org/active_record_basics.html",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "Pundit and CanCanCan are third-party",
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "Action Cable, not loaded here",
+          "source": "https://guides.rubyonrails.org/action_cable_overview.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "the API-mode middleware stack (executor, request id, remote IP, exception pages, callbacks, Rack::Head, ConditionalGet, ETag) runs on every request",
+          "source": "https://guides.rubyonrails.org/api_app.html",
+          "status": "used"
+        },
+        "serialization": {
+          "note": "render json: calls the model's as_json",
+          "source": "https://guides.rubyonrails.org/layouts_and_rendering.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "API mode leaves the session and cookie middleware out",
+          "source": "https://guides.rubyonrails.org/api_app.html#using-session-middlewares",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "Real-app test only: Active Record length validations on the Post model check the new post (422 when invalid); the Note model declares none and its params go straight to create!",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://guides.rubyonrails.org/active_record_validations.html",
+          "status": "used"
+        }
+      },
+      "framework": "rails",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:9c6e74e3d9c32f4720c647a1e1469abd2ad77014b05806620e35a9973f84fa76",
+      "implementation": {
+        "concurrency": "2 worker processes (one per core) x 10 threads",
+        "db_access": "ActiveRecord model + migration (pg adapter), db:prepare before Puma starts",
+        "pool": "ActiveRecord pool of 10 per worker, 20 in total",
+        "server": "Rails 8.1 API mode on Puma 8.2 cluster (preload_app!), RAILS_ENV=production, YJIT on"
+      },
+      "kind": "framework",
+      "language": "ruby",
+      "name": "Rails",
+      "notes": null,
+      "path": "ruby/rails",
+      "pgbouncer": false,
+      "runtime": "ruby 4.0.10 (YJIT)",
+      "scenarios": {
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "8.1.4.1"
+    },
+    "ruby-roda": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Rodauth is a separate gem by Roda's author, listed as an external plugin. Real-app test: the app_mix branches of the routing tree check the HS256 JWT with the jwt gem (Rodauth, a separate gem by Roda's author, is account management, not bearer JWT checks); the notes routes have no auth",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": "the caching plugin only adds HTTP ETag and Last-Modified helpers; no data cache",
+          "source": "https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/Caching.html",
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "CREATE TABLE IF NOT EXISTS in migrate.rb before Puma starts",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through the pg gem",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "routing": {
+          "note": "routing tree only; no plugins loaded",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "the json and json_parser plugins are thin wrappers over the JSON stdlib and are not loaded; JSON stdlib by hand",
+          "source": "https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/Json.html",
+          "status": "none"
+        },
+        "sessions": {
+          "note": "sessions plugin (encrypted cookie)",
+          "source": "https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/Sessions.html",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "typecast_params plugin, not loaded; app_mix's feed limit and post title and body lengths are checked by hand",
+          "source": "https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/TypecastParams.html",
+          "status": "built_in"
+        }
+      },
+      "framework": "roda",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:bd0ccc0baeb744ad04a125853bc414bd50f16c1686669770626fe12debfbdfbb",
+      "implementation": {
+        "concurrency": "2 worker processes (one per core) x 10 threads",
+        "db_access": "pg gem 1.7, hand-written SQL, prepared statements per connection",
+        "pool": "connection_pool of 10 per worker, 20 in total",
+        "server": "Puma 8.2 cluster mode (preload_app!), RACK_ENV=production, YJIT on"
+      },
+      "kind": "web_server",
+      "language": "ruby",
+      "name": "Roda",
+      "notes": null,
+      "path": "ruby/roda",
+      "pgbouncer": false,
+      "runtime": "ruby 4.0.10 (YJIT)",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "3.111.0"
+    },
+    "swift-vapor": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test only: the official vapor/jwt package's JWTPayload authenticator and guard middleware on the app_mix route group check the HS256 JWT; the notes routes have no auth",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://docs.vapor.codes/security/jwt/",
+          "status": "used"
+        },
+        "background_jobs": {
+          "note": "Vapor Queues",
+          "source": "https://docs.vapor.codes/advanced/queues/",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "app.cache with an in-memory driver; in the API, not the guides",
+          "source": "https://github.com/vapor/vapor/blob/main/Sources/Vapor/Cache/Cache.swift",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "services are extensions on Application and Request, not a container",
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "Fluent migration through autoMigrate before serving",
+          "source": "https://docs.vapor.codes/fluent/migration/",
+          "status": "used"
+        },
+        "orm": {
+          "note": "Fluent model for every note query",
+          "source": "https://docs.vapor.codes/fluent/overview/",
+          "status": "used"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "WebSockets",
+          "source": "https://docs.vapor.codes/advanced/websockets/",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "Vapor's default RouteLoggingMiddleware (info, filtered out at warning) and ErrorMiddleware run on every request",
+          "source": "https://docs.vapor.codes/advanced/middleware/",
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Content (Codable) decoding and encoding",
+          "source": "https://docs.vapor.codes/basics/content/",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "SessionsMiddleware",
+          "source": "https://docs.vapor.codes/advanced/sessions/",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "Real-app test only: Validatable checks the new post (title and body counts) and the feed limit (range); NoteInput does not use it",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://docs.vapor.codes/basics/validation/",
+          "status": "used"
+        }
+      },
+      "framework": "vapor",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:9e2e9545d51c038452367414958fd652190b13facbb8e803da08ac147f545794",
+      "implementation": {
+        "concurrency": "NIO event loop group of 2 threads (from BENCH_CPUS), Swift async route handlers",
+        "db_access": "Fluent 4 model + migration (FluentPostgresDriver 2.14), autoMigrate before serving",
+        "pool": "10 per event loop, 20 in total",
+        "server": "Vapor 4 HTTP server on SwiftNIO (swift build -c release, static stdlib), --env production, log level warning"
+      },
+      "kind": "framework",
+      "language": "swift",
+      "name": "Vapor",
+      "notes": null,
+      "path": "swift/vapor",
+      "pgbouncer": false,
+      "runtime": "swift 6.4.3",
+      "scenarios": {
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "4.122.4"
+    }
+  },
+  "machine": {
+    "cores": 10,
+    "cpu": "Apple M2 Pro",
+    "os": "Darwin 27.2.0",
+    "ram_gb": 32,
+    "slug": "m2pro-10c-32g"
+  },
+  "methodology": "v6-quick",
+  "params": {
+    "burst_factor": 2,
+    "burst_seconds": 10,
+    "ceiling_share": 0.9,
+    "confirm_collapse_share": 0.75,
+    "confirm_floor_share": 0.5,
+    "confirm_seconds": 30,
+    "confirm_step_share": 0.05,
+    "confirm_under_share": 0.95,
+    "cooldown_seconds": 5,
+    "cpusets": {
+      "app": "0-1",
+      "db": "2-4",
+      "k6": "5-8",
+      "k6_cores": 4
+    },
+    "first_warmup_seconds": 20,
+    "images": {
+      "db": "postgres:19.0",
+      "k6": "grafana/k6:2.4.0",
+      "pgbouncer": "edoburu/pgbouncer:v1.26.1-p0",
+      "pgrust": "malisper/pgrust:v0.4-beta",
+      "vegeta": "bench-vegeta:12.13.0"
+    },
+    "loadgen": {
+      "app": {
+        "rps": 63590.1,
+        "workers": 512
+      },
+      "default": {
+        "rps": 126224.1,
+        "workers": 512
+      },
+      "no_db": {
+        "rps": 133979.3,
+        "workers": 512
+      }
+    },
+    "memory": {
+      "app": "2g",
+      "db": "2g"
+    },
+    "mode": "quick",
+    "order": [
+      "no_db",
+      "db_read",
+      "db_mixed",
+      "app_mix",
+      "db_write"
+    ],
+    "probe_seconds": 10,
+    "probe_workers": [
+      64,
+      256
+    ],
+    "recovery_timeout_s": 30.0,
+    "reps": 1,
+    "retest_early_miss": true,
+    "search_grow": 1.15,
+    "search_max_steps": 7,
+    "search_precision_share": 0.04,
+    "search_start_share": 0.8,
+    "search_step_seconds": 15,
+    "seed_rows": 10000,
+    "slo": {
+      "achieved_ratio": 0.95,
+      "error_rate": 0.01,
+      "p99_ms": 100.0
+    },
+    "warmup_seconds": 10
+  },
+  "plan": [
+    {
+      "key": "c_sharp-dot-net",
+      "scenarios": [
+        "app_mix"
+      ]
+    },
+    {
+      "key": "dart-server-pod",
+      "scenarios": [
+        "app_mix"
+      ]
+    },
+    {
+      "key": "java-foam3-direct",
+      "scenarios": [
+        "app_mix"
+      ]
+    },
+    {
+      "key": "python-django-sync",
+      "scenarios": [
+        "app_mix"
+      ]
+    }
+  ],
+  "started_at": "2026-12-14T17:24:36+00:00"
+}

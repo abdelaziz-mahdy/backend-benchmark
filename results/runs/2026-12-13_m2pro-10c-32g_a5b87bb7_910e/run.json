@@ -1,0 +1,231 @@
+{
+  "contributor": null,
+  "dirty": true,
+  "docker": {
+    "cpus": 10,
+    "mem_gb": 11.7,
+    "version": "29.10.1"
+  },
+  "finished_at": "2026-12-14T02:07:26+00:00",
+  "git_sha": "a5b87bb7",
+  "id": "2026-12-13_m2pro-10c-32g_a5b87bb7_910e",
+  "items": {
+    "rust-axum-sqlite-normal": {
+      "api_style": "rest",
+      "app_cores": 5,
+      "db": "none",
+      "durability": "written",
+      "embedded_store": true,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test: a FromRequestParts extractor reads the bearer token (axum-extra TypedHeader) and checks the HS256 JWT with jsonwebtoken, as in axum's JWT example; axum ships no auth itself, and the notes routes have no auth",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": "the pool is shared router state (State extractor), not a DI container",
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "CREATE TABLE IF NOT EXISTS on each /health call",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through tokio-postgres",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "WebSockets (ws feature) and server-sent events",
+          "source": "https://docs.rs/axum/latest/axum/extract/ws/index.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Json and Query extractors and Json responses, over serde",
+          "source": "https://docs.rs/axum/latest/axum/struct.Json.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "validation": {
+          "note": "serde only checks the JSON shape; app_mix's title and body lengths are checked by hand",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "axum",
+      "group": "storage",
+      "history": false,
+      "image_digest": "sha256:299b968384f1faa60db3d549f915d0ecafa83db10698f674e3d1fca356aeec41",
+      "implementation": {
+        "concurrency": "tokio multi-thread runtime, one worker thread per core (2)",
+        "db_access": "rusqlite with prepared statements, hand-written SQL",
+        "pool": "1 writer and 20 readers (deadpool-sqlite, on tokio's blocking threads)",
+        "server": "axum 0.8 on hyper via axum::serve (release build, LTO)"
+      },
+      "kind": "web_server",
+      "language": "rust",
+      "name": "axum",
+      "notes": "SQLite as above with synchronous=NORMAL, the usual production setting with WAL: a commit is written to the WAL file and synced at checkpoints, so an app crash loses nothing and a power cut can lose the last saves.",
+      "path": "rust/axum",
+      "pgbouncer": false,
+      "runtime": "rust 1.100",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "sqlite-normal",
+      "version": "0.8.9"
+    }
+  },
+  "machine": {
+    "cores": 10,
+    "cpu": "Apple M2 Pro",
+    "os": "Darwin 27.2.0",
+    "ram_gb": 32,
+    "slug": "m2pro-10c-32g"
+  },
+  "methodology": "v6-quick",
+  "params": {
+    "burst_factor": 2,
+    "burst_seconds": 10,
+    "ceiling_share": 0.9,
+    "confirm_floor_share": 0.5,
+    "confirm_seconds": 30,
+    "confirm_step_share": 0.05,
+    "confirm_under_share": 0.95,
+    "cooldown_seconds": 5,
+    "cpusets": {
+      "app": "0-1",
+      "db": "2-4",
+      "k6": "5-8",
+      "k6_cores": 4
+    },
+    "first_warmup_seconds": 20,
+    "images": {
+      "db": "postgres:19.0",
+      "k6": "grafana/k6:2.4.0",
+      "pgbouncer": "edoburu/pgbouncer:v1.26.1-p0",
+      "pgrust": "malisper/pgrust:v0.4-beta",
+      "vegeta": "bench-vegeta:12.13.0"
+    },
+    "loadgen": {
+      "app": {
+        "rps": 65011.6,
+        "workers": 256
+      },
+      "default": {
+        "rps": 131782.5,
+        "workers": 256
+      },
+      "no_db": {
+        "rps": 139754.6,
+        "workers": 512
+      }
+    },
+    "memory": {
+      "app": "2g",
+      "db": "2g"
+    },
+    "mode": "quick",
+    "order": [
+      "no_db",
+      "db_read",
+      "db_mixed",
+      "app_mix",
+      "db_write"
+    ],
+    "probe_seconds": 10,
+    "probe_workers": [
+      64,
+      256
+    ],
+    "recovery_timeout_s": 30.0,
+    "reps": 1,
+    "retest_early_miss": true,
+    "search_grow": 1.15,
+    "search_max_steps": 7,
+    "search_precision_share": 0.04,
+    "search_start_share": 0.8,
+    "search_step_seconds": 15,
+    "seed_rows": 10000,
+    "slo": {
+      "achieved_ratio": 0.95,
+      "error_rate": 0.01,
+      "p99_ms": 100.0
+    },
+    "warmup_seconds": 10
+  },
+  "plan": [
+    {
+      "key": "rust-axum-sqlite-normal",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    }
+  ],
+  "started_at": "2026-12-14T01:43:31+00:00"
+}

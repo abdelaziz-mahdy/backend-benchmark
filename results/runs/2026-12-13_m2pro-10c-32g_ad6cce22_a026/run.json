@@ -1,0 +1,1155 @@
+{
+  "contributor": null,
+  "dirty": false,
+  "docker": {
+    "cpus": 10,
+    "mem_gb": 11.7,
+    "version": "29.10.1"
+  },
+  "git_sha": "ad6cce22",
+  "id": "2026-12-13_m2pro-10c-32g_ad6cce22_a026",
+  "items": {
+    "c_sharp-aspnet-mvc": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": "OpenAPI documents from Microsoft.AspNetCore.OpenApi; not added",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/overview?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "authentication": {
+          "note": "Real-app test only: JwtBearer (Microsoft.AspNetCore.Authentication.JwtBearer) checks the HS256 token for the [Authorize] app_mix controller; there is no default scheme, so the notes routes run no authentication handler",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0",
+          "status": "used"
+        },
+        "background_jobs": {
+          "note": "hosted services (BackgroundService)",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/host/hosted-services?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "in-memory, distributed, hybrid, response and output caching",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/performance/caching/overview?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "each request builds its controller from the built-in container, with a NoteContext scoped to the request",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0",
+          "status": "used"
+        },
+        "generated_client": {
+          "note": "Microsoft's dotnet-openapi tool generates a typed client from an OpenAPI document, through NSwag",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/openapi-tools?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "migrations": {
+          "note": "EF Core migrations, applied by the first /health check before the run",
+          "source": "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying",
+          "status": "used"
+        },
+        "orm": {
+          "note": "EF Core with pooled DbContexts (notes, and app_mix's users and posts); reads use AsNoTracking",
+          "source": "https://learn.microsoft.com/en-us/ef/core/",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "authorization policies; app_mix's [Authorize] only requires a signed-in user",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/introduction?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "WebSockets and SignalR",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/signalr/introduction?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "attribute routing to controller actions",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "System.Text.Json through MVC's input and output formatters",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/web-api/advanced/formatting?view=aspnetcore-10.0",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "session middleware is not added",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/app-state?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "[ApiController] validates every bound model and answers 400 on failure; NoteIn's non-nullable fields count as required, and app_mix's PostIn ([StringLength]) and feed limit ([Range]) carry rules",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/web-api/?view=aspnetcore-10.0#automatic-http-400-responses",
+          "status": "used"
+        }
+      },
+      "framework": "aspnetcore-mvc",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:2c46210de1f03411659980801852fce28fe806d5b0f1c15989027015c528f452",
+      "implementation": {
+        "concurrency": ".NET thread pool with async actions on both cores",
+        "db_access": "EF Core 10 with Npgsql, DbContext + migrations; reads use AsNoTracking",
+        "pool": "20 (Npgsql Maximum Pool Size), pooled DbContext",
+        "server": "Kestrel, ASP.NET Core MVC controllers (Release, Production, server GC)"
+      },
+      "kind": "framework",
+      "language": "c_sharp",
+      "name": "ASP.NET Core MVC",
+      "notes": "MVC controllers ([ApiController]) and EF Core migrations; same EF Core / Npgsql versions as asp.net core minimal API.",
+      "path": "c_sharp/aspnet-mvc",
+      "pgbouncer": false,
+      "runtime": ".NET 10",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "10.0 (EF Core 10.0.16)"
+    },
+    "c_sharp-dot-net": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": "OpenAPI documents from Microsoft.AspNetCore.OpenApi; not added",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/overview?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "authentication": {
+          "note": "Real-app test only: JwtBearer (Microsoft.AspNetCore.Authentication.JwtBearer) checks the HS256 token for the app_mix route group's policy; there is no default scheme, so the notes routes run no authentication handler",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0",
+          "status": "used"
+        },
+        "background_jobs": {
+          "note": "hosted services (BackgroundService)",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/host/hosted-services?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "in-memory, distributed, hybrid and output caching",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/performance/caching/overview?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "each handler gets a NoteContext from the built-in container, scoped to the request",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0",
+          "status": "used"
+        },
+        "generated_client": {
+          "note": "Microsoft's dotnet-openapi tool generates a typed client from an OpenAPI document, through NSwag",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/openapi-tools?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "migrations": {
+          "note": "EF Core migrations, applied by the /health check before the run",
+          "source": "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying",
+          "status": "used"
+        },
+        "orm": {
+          "note": "EF Core with pooled DbContexts (notes, and app_mix's users and posts); reads use AsNoTracking",
+          "source": "https://learn.microsoft.com/en-us/ef/core/",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "authorization policies; app_mix's policy only requires a signed-in user",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/introduction?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "WebSockets and SignalR",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/signalr/introduction?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "System.Text.Json through minimal API body binding and results",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses?view=aspnetcore-10.0",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "session middleware is not added",
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/app-state?view=aspnetcore-10.0",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "Real-app test only: minimal API validation (AddValidation, new in .NET 10) checks the new post ([StringLength]) and the feed limit ([Range]); the notes models carry no rules",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-10.0#validation-support-in-minimal-apis",
+          "status": "used"
+        }
+      },
+      "framework": "aspnetcore",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:2a167438d70277bfad6311f478dda40cc6a3fea230abeadc5f6609497a4b958f",
+      "implementation": {
+        "concurrency": ".NET thread pool with async handlers on both cores",
+        "db_access": "EF Core 10 with Npgsql; reads use AsNoTracking",
+        "pool": "20 (Npgsql Maximum Pool Size), pooled DbContext",
+        "server": "Kestrel, ASP.NET Core minimal API (Production, server GC)"
+      },
+      "kind": "framework",
+      "language": "c_sharp",
+      "name": "ASP.NET Core",
+      "notes": null,
+      "path": "c_sharp/dot-net",
+      "pgbouncer": false,
+      "runtime": ".NET 10",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "10.0 (EF Core 10.0.16)"
+    },
+    "cpp-drogon": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "write a filter or middleware yourself. Real-app test: a Drogon filter (JwtFilter) on the app_mix routes checks the HS256 JWT with jwt-cpp; Drogon has no JWT support of its own, and the notes routes have no filter",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": "async Redis client; nothing is cached here",
+          "source": "https://github.com/drogonframework/drogon/wiki/ENG-18-Redis",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "plugins: framework-created singletons with declared dependencies, fetched by getPlugin",
+          "source": "https://github.com/drogonframework/drogon/wiki/ENG-10-Plugins",
+          "status": "built_in"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "CREATE TABLE IF NOT EXISTS before the server starts",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "drogon_ctl model mappers; the app uses Drogon's DbClient with hand-written SQL",
+          "source": "https://github.com/drogonframework/drogon/wiki/ENG-08-3-Database-ORM",
+          "status": "built_in"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "WebSocketController",
+          "source": "https://github.com/drogonframework/drogon/wiki/ENG-04-3-Controller-WebSocketController",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "registerHandler lambdas; only the app_mix routes have a filter (JwtFilter)",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "getJsonObject and newHttpJsonResponse hand over untyped jsoncpp values; fields are read by hand",
+          "source": null,
+          "status": "none"
+        },
+        "sessions": {
+          "note": "enableSession, off here",
+          "source": "https://github.com/drogonframework/drogon/wiki/ENG-07-Session",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "fields checked by hand in the handler (app_mix post title and body lengths too)",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "drogon",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:4708cf401e2a8c2d5ab471d4950edfb549634114c0fbbdada05cc08a0dc1f077",
+      "implementation": {
+        "concurrency": "2 IO threads (setThreadNum from BENCH_CPUS), async non-blocking handlers",
+        "db_access": "Drogon's async Postgres DbClient (fast mode, on the IO loops), hand-written SQL",
+        "pool": "10 per IO thread, 20 in total",
+        "server": "Drogon 1.9 HTTP server (CMake Release build)"
+      },
+      "kind": "web_server",
+      "language": "cpp",
+      "name": "Drogon",
+      "notes": null,
+      "path": "cpp/drogon",
+      "pgbouncer": false,
+      "runtime": "g++ 14 (C++17, Release)",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "1.9.14"
+    },
+    "dart-dart-frog": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test only: the dart_frog_auth package's bearerAuthentication middleware (in the feed/ and posts/ route folders) with dart_jsonwebtoken verifying the HS256 JWT; the notes routes have no auth",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://dart-frog.dev/advanced/authentication",
+          "status": "used"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": "provider middleware; the app uses a top-level pool instead",
+          "source": "https://dart-frog.dev/basics/dependency-injection",
+          "status": "built_in"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "CREATE TABLE IF NOT EXISTS run by the first /health call",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through package:postgres",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "the dart_frog_web_socket package",
+          "source": "https://dart-frog.dev/advanced/web-sockets",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "file-based routes under routes/",
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Response.json and request.json() only wrap jsonEncode and jsonDecode from dart:convert",
+          "source": null,
+          "status": "none"
+        },
+        "sessions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "validation": {
+          "note": "fields checked by hand in the handler (app_mix's feed limit and post title and body lengths too)",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "dart_frog",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:5656d98ad43552dcc815894af63fa72f7c787bdfb234084a335b2614c4917534",
+      "implementation": {
+        "concurrency": "one Dart isolate per core (2), shared port via custom entrypoint",
+        "db_access": "package:postgres, hand-written SQL",
+        "pool": "10 per isolate, 20 in total",
+        "server": "dart_frog build production server (dart:io via shelf), AOT-compiled"
+      },
+      "kind": "web_server",
+      "language": "dart",
+      "name": "Dart Frog",
+      "notes": "dart_frog build production server, AOT-compiled; a custom entrypoint (main.dart) adds a second isolate on the shared port.",
+      "path": "dart/dart-frog",
+      "pgbouncer": false,
+      "runtime": "dart 3.14",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "1.2.8"
+    },
+    "dart-relic-io": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test: Relic ships no auth, so a wrapper around the three app_mix handlers checks the HS256 JWT with dart_jsonwebtoken; the notes handlers are not wrapped",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "migration.sql run by the first /health call",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through package:postgres",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "a handler can upgrade the connection to a WebSocket",
+          "source": "https://docs.dartrelic.dev/reference/handlers",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "jsonEncode and jsonDecode from dart:convert",
+          "source": null,
+          "status": "none"
+        },
+        "sessions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "validation": {
+          "note": "fields checked by hand in the handler (app_mix's feed limit and post title and body lengths too)",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "relic",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:57b11c102addc058b5cfe7f4085273848a58279103359101c70366adf3a2d036",
+      "implementation": {
+        "concurrency": "one Dart isolate per core (2, noOfIsolates)",
+        "db_access": "package:postgres, hand-written SQL",
+        "pool": "10 per isolate, 20 in total",
+        "server": "Relic router; relic_io (app.serve) or relic_native (app.serveNative)"
+      },
+      "kind": "web_server",
+      "language": "dart",
+      "name": "Relic",
+      "notes": "Serves through relic_io, Relic's dart:io adapter (app.serve).",
+      "path": "dart/relic",
+      "pgbouncer": false,
+      "runtime": "dart 3.14",
+      "scenarios": {},
+      "status": "ok",
+      "variant": "io",
+      "version": "2.0.1"
+    }
+  },
+  "machine": {
+    "cores": 10,
+    "cpu": "Apple M2 Pro",
+    "os": "Darwin 27.2.0",
+    "ram_gb": 32,
+    "slug": "m2pro-10c-32g"
+  },
+  "methodology": "v6-quick",
+  "params": {
+    "burst_factor": 2,
+    "burst_seconds": 10,
+    "ceiling_share": 0.9,
+    "confirm_floor_share": 0.5,
+    "confirm_seconds": 30,
+    "confirm_step_share": 0.05,
+    "confirm_under_share": 0.95,
+    "cooldown_seconds": 5,
+    "cpusets": {
+      "app": "0-1",
+      "db": "2-4",
+      "k6": "5-8",
+      "k6_cores": 4
+    },
+    "first_warmup_seconds": 20,
+    "images": {
+      "db": "postgres:19.0",
+      "k6": "grafana/k6:2.4.0",
+      "pgbouncer": "edoburu/pgbouncer:v1.26.1-p0",
+      "pgrust": "malisper/pgrust:v0.4-beta",
+      "vegeta": "bench-vegeta:12.13.0"
+    },
+    "loadgen": {
+      "app": {
+        "rps": 66134.8,
+        "workers": 512
+      },
+      "default": {
+        "rps": 129201.3,
+        "workers": 512
+      },
+      "no_db": {
+        "rps": 136408.4,
+        "workers": 256
+      }
+    },
+    "memory": {
+      "app": "2g",
+      "db": "2g"
+    },
+    "mode": "quick",
+    "order": [
+      "no_db",
+      "db_read",
+      "db_mixed",
+      "app_mix",
+      "db_write"
+    ],
+    "probe_seconds": 10,
+    "probe_workers": [
+      64,
+      256
+    ],
+    "recovery_timeout_s": 30.0,
+    "reps": 1,
+    "retest_early_miss": true,
+    "search_grow": 1.15,
+    "search_max_steps": 7,
+    "search_precision_share": 0.04,
+    "search_start_share": 0.8,
+    "search_step_seconds": 15,
+    "seed_rows": 10000,
+    "slo": {
+      "achieved_ratio": 0.95,
+      "error_rate": 0.01,
+      "p99_ms": 100.0
+    },
+    "warmup_seconds": 10
+  },
+  "plan": [
+    {
+      "key": "c_sharp-aspnet-mvc",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "c_sharp-dot-net",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "cpp-drogon",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "dart-dart-frog",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "dart-relic-io",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "dart-relic-native",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "dart-server-pod",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "dart-server-pod-relic-native-2.0.1",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "elixir-phoenix",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "elixir-plug-bandit",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "go-gin",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "go-mux",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "java-foam3-embedded",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "java-foam3-postgres",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "java-foam3-embedded-gzip",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "java-foam3-embedded-rpc",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "java-foam3-direct",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "java-javalin",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "java-quarkus",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "java-spring-boot",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "javascript-express-bun",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "javascript-express-node",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "javascript-fastify-node",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "javascript-hono-bun",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "javascript-nestjs",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "kotlin-ktor",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "php-laravel",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "php-slim",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "python-django-async",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "python-django-sync",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "python-fast-api",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "python-litestar",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "ruby-rails",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "ruby-roda",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "rust-actix-web",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "rust-axum",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "rust-axum-pgbouncer",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "rust-axum-pgrust",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "rust-axum-sqlite",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "rust-axum-sqlite-normal",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "rust-loco",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "swift-hummingbird",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "swift-vapor",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    },
+    {
+      "key": "zig-http-zig",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    }
+  ],
+  "started_at": "2026-12-14T02:10:19+00:00"
+}
