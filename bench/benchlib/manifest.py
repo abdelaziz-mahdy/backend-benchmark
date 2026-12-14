@@ -206,8 +206,14 @@ def load_items(root: Path):
 
 
 def filter_items(items, only):
-    """Keep items whose path or key contains any comma-separated pattern."""
+    """Keep items whose path or key contains any comma-separated pattern.
+    A pattern ending in $ is a whole key: `java-foam3-embedded$` leaves out
+    java-foam3-embedded-gzip."""
     if not only:
         return items
     patterns = [p.strip() for p in only.split(",") if p.strip()]
-    return [i for i in items if any(p in i.path or p in i.key for p in patterns)]
+
+    def match(p, i):
+        return i.key == p[:-1] if p.endswith("$") else p in i.path or p in i.key
+
+    return [i for i in items if any(match(p, i) for p in patterns)]

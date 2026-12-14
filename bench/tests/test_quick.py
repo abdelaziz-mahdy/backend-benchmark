@@ -21,6 +21,15 @@ def test_closed_loop_row_uses_span_and_success():
     assert row["workers"] == 256
 
 
+def test_fixed_rate_row_counts_answers_over_the_load_seconds():
+    # 1,300 requests stuck until the 60 s timeout stretch the span to 62 s;
+    # the answers still came in over the 30 s of load.
+    row = quick.phase_row("confirm", 24_700, 30, {"requests": 595_059, "success": 593_771,
+                                                  "span_s": 61.98, "latency_ms": {"p99": 1080.8}})
+    assert row["ok_rps"] == 593_771 / 30
+    assert row["achieved_rps"] == 595_059 / 30
+
+
 def test_search_starts_at_80_percent_then_halves_the_gap():
     assert quick.next_search_rate(10_000, None, None, set()) == 8_000
     # Until something fails, each pass grows the rate by 15%.
@@ -261,6 +270,11 @@ def test_next_confirm_steps_down_or_under_what_it_answered():
     assert quick.next_confirm_rate(24_350, {"target_rps": 24_350, "ok_rps": 24_350.0}) == 23_150
     # Never under half the best search rate.
     assert quick.next_confirm_rate(10_000, {"target_rps": 5_200, "ok_rps": 5_200.0}) is None
+    # Collapsed (answered under 75% of its rate): what it answered says
+    # nothing, so only 5% of the best rate lower (Phoenix db_read, 2026-12-14).
+    assert quick.next_confirm_rate(20_700, {"target_rps": 20_700, "ok_rps": 11_108.8}) == 19_650
+    # Collapsed with every reply slow (Phoenix no_db): not a stop at the floor.
+    assert quick.next_confirm_rate(52_500, {"target_rps": 52_500, "ok_rps": 25_485.9}) == 49_900
 
 
 def test_confirm_keeps_stepping_down_until_a_hold_passes(tmp_path, monkeypatch):

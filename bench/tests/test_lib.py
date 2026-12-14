@@ -79,6 +79,8 @@ def test_history_versions_skip_variants_that_opt_out(tmp_path):
     # `--only relic` picks all three; the native key alone picks only it.
     assert len(manifest.filter_items(list(items.values()), "dart/relic")) == 3
     assert [i.key for i in manifest.filter_items(list(items.values()), "relic-native")] == ["dart-relic-native"]
+    # A trailing $ matches the whole key, so a key that starts another one picks only itself.
+    assert [i.key for i in manifest.filter_items(list(items.values()), "dart-relic-io$")] == ["dart-relic-io"]
 
 
 def test_a_variant_can_keep_the_plain_key(tmp_path):
