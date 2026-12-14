@@ -20,7 +20,8 @@ Per scenario:
      steps, 200 us later), so an early miss may only mean "not warm yet".
   4. confirm: after COOLDOWN_S idle, CONFIRM_S at the best search rate; on a
      miss, again CONFIRM_STEP lower (as a share of that rate), or just under
-     what the miss answered if that is lower, until one holds or the rate
+     what the miss answered if that is lower and the miss did not collapse
+     (answer under CONFIRM_COLLAPSE of its rate), until one holds or the rate
      falls under CONFIRM_FLOOR of it. The confirmed hold is the headline; a
      15 s step can pass at a rate the app cannot keep up for 30 s (Express,
      Everyday use, 2026-12-12: 12,400 held for 15 s, then about 10,500 was
@@ -59,7 +60,8 @@ SEARCH_PRECISION = 0.04  # stop when pass and fail are this close, as a share of
 RETEST_EXTRA_STEPS = 4  # steps the early-miss retest may add: itself and the search above it
 CONFIRM_S = 30
 CONFIRM_STEP = 0.05  # after a missed hold, the next is this share of the best search rate lower...
-CONFIRM_UNDER = 0.95  # ...or this share of what the miss answered, if that is lower
+CONFIRM_UNDER = 0.95  # ...or this share of what the miss answered, if that is lower...
+CONFIRM_COLLAPSE = 0.75  # ...unless it answered under this share of its rate: then it collapsed
 CONFIRM_FLOOR = 0.5  # no hold under this share of the best search rate
 COOLDOWN_S = 5  # idle before a confirm, so a missed step's backlog can't spill into it
 SUSTAIN_SHARE = 0.8  # of what a burst got through, for its recheck
@@ -81,6 +83,7 @@ PARAMS = {
     "confirm_seconds": CONFIRM_S,
     "confirm_step_share": CONFIRM_STEP,
     "confirm_under_share": CONFIRM_UNDER,
+    "confirm_collapse_share": CONFIRM_COLLAPSE,
     "confirm_floor_share": CONFIRM_FLOOR,
     "retest_early_miss": True,
     "cooldown_seconds": COOLDOWN_S,
@@ -142,9 +145,21 @@ def next_search_rate(peak, best_pass, lowest_fail, tested):
 
 
 def next_confirm_rate(best_pass, missed):
-    """The hold after a missed one (a phase row), or None below the floor."""
-    rate = round_rate(min(missed["target_rps"] - CONFIRM_STEP * best_pass,
-                          CONFIRM_UNDER * (missed.get("ok_rps") or 0)))
+    """The hold after a missed one (a phase row), or None below the floor.
+
+    A miss that still answered most of its rate shows what the backend keeps
+    up for 30 s, so the next hold goes just under that. One that answered
+    under CONFIRM_COLLAPSE of its rate collapsed: a queue built up and slowed
+    every reply, so what it answered says nothing about what it can hold
+    (Phoenix, db_read, 2026-12-14: missed 20,700 answering 11,100, after
+    confirming 21,000 in the two runs before), and the next hold is only
+    CONFIRM_STEP lower."""
+    target = missed["target_rps"]
+    ok = missed.get("ok_rps") or 0
+    rate = target - CONFIRM_STEP * best_pass
+    if ok >= CONFIRM_COLLAPSE * target:
+        rate = min(rate, CONFIRM_UNDER * ok)
+    rate = round_rate(rate)
     return rate if rate >= CONFIRM_FLOOR * best_pass else None
 
 

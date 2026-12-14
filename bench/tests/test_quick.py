@@ -261,6 +261,11 @@ def test_next_confirm_steps_down_or_under_what_it_answered():
     assert quick.next_confirm_rate(24_350, {"target_rps": 24_350, "ok_rps": 24_350.0}) == 23_150
     # Never under half the best search rate.
     assert quick.next_confirm_rate(10_000, {"target_rps": 5_200, "ok_rps": 5_200.0}) is None
+    # Collapsed (answered under 75% of its rate): what it answered says
+    # nothing, so only 5% of the best rate lower (Phoenix db_read, 2026-12-14).
+    assert quick.next_confirm_rate(20_700, {"target_rps": 20_700, "ok_rps": 11_108.8}) == 19_650
+    # Collapsed with every reply slow (Phoenix no_db): not a stop at the floor.
+    assert quick.next_confirm_rate(52_500, {"target_rps": 52_500, "ok_rps": 25_485.9}) == 49_900
 
 
 def test_confirm_keeps_stepping_down_until_a_hold_passes(tmp_path, monkeypatch):
