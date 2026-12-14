@@ -102,8 +102,8 @@ async fn create_note(State(pool): State<Pool>, Json(note): Json<NewNote>) -> Res
 async fn main() -> anyhow::Result<()> {
     app::init();
     let listener = tokio::net::TcpListener::bind("0.0.0.0:8000").await?;
-    // The storage variant: SQLite in this process instead of Postgres.
-    if env_or("BENCH_VARIANT", "postgres") == "sqlite" {
+    // The storage variants: SQLite in this process instead of Postgres.
+    if env_or("BENCH_VARIANT", "postgres").starts_with("sqlite") {
         let app = sqlite::routes().with_state(sqlite::db().await?);
         axum::serve(listener, app).await?;
         return Ok(());

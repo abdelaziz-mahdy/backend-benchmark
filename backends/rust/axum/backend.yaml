@@ -43,6 +43,18 @@ variants:
     implementation:
       db_access: "rusqlite with prepared statements, hand-written SQL"
       pool: "1 writer and 20 readers (deadpool-sqlite, on tokio's blocking threads)"
+  - id: sqlite-normal
+    label: SQLite, NORMAL
+    db: none
+    app_data: own
+    embedded_store: true
+    group: storage
+    history: false
+    durability: written
+    notes: "SQLite as above with synchronous=NORMAL, the usual production setting with WAL: a commit is written to the WAL file and synced at checkpoints, so an app crash loses nothing and a power cut can lose the last saves."
+    implementation:
+      db_access: "rusqlite with prepared statements, hand-written SQL"
+      pool: "1 writer and 20 readers (deadpool-sqlite, on tokio's blocking threads)"
 notes: "Same DB stack, pool and SQL as rust actix-web; only the HTTP layer differs."
 # How this backend is run and talks to the database; shown on the dashboard.
 implementation:

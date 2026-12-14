@@ -1,6 +1,10 @@
 //! The same routes on SQLite in the app's own process (the storage
-//! variant): one file, WAL, every commit synced to disk before the reply
-//! (`synchronous=FULL`, as Postgres with `synchronous_commit=on`).
+//! variants): one file in WAL mode. `sqlite` syncs every commit to disk
+//! before the reply (`synchronous=FULL`, as Postgres with
+//! `synchronous_commit=on`). `sqlite-normal` uses `synchronous=NORMAL`, the
+//! usual production setting with WAL: a commit is written to the WAL but
+//! synced only at checkpoints, so an app crash loses nothing and a power
+//! cut can lose the last commits.
 //!
 //! SQLite takes one writer at a time, so writes go through a pool of one
 //! connection and reads through their own pool, the usual way to serve
@@ -40,6 +44,15 @@ pub struct Db {
     write: Pool,
 }
 
+/// FULL for `sqlite`, NORMAL for `sqlite-normal` (BENCH_VARIANT).
+fn synchronous() -> &'static str {
+    if std::env::var("BENCH_VARIANT").as_deref() == Ok("sqlite-normal") {
+        "NORMAL"
+    } else {
+        "FULL"
+    }
+}
+
 fn pool(size: usize) -> anyhow::Result<Pool> {
     let mut cfg = Config::new(PATH);
     cfg.pool = Some(PoolConfig::new(size));
@@ -48,7 +61,10 @@ fn pool(size: usize) -> anyhow::Result<Pool> {
         .post_create(Hook::async_fn(|conn, _| {
             Box::pin(async move {
                 conn.interact(|c| {
-                    c.execute_batch("PRAGMA synchronous = FULL; PRAGMA busy_timeout = 5000;")
+                    c.execute_batch(&format!(
+                        "PRAGMA synchronous = {}; PRAGMA busy_timeout = 5000;",
+                        synchronous()
+                    ))
                 })
                 .await
                 .map_err(|e| HookError::message(e.to_string()))?
