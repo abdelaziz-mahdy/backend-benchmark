@@ -43,7 +43,10 @@ const DATA = join(process.cwd(), 'public', 'data');
 const index = JSON.parse(await readFile(join(DATA, 'index.json'), 'utf8')).runs;
 const run = JSON.parse(await readFile(join(DATA, index[0].file), 'utf8'));
 const ORDER = ['db_mixed', 'app_mix', 'db_read', 'db_write', 'no_db', 'db_test', 'no_db_test'];
-const has = new Set(run.backends.flatMap((b) => Object.keys(b.scenarios)));
+// Storage variants (group "storage") sit on the Storage page, not in the ranking.
+const ranked = run.backends.filter((b) => b.group !== 'storage');
+const stored = run.backends.filter((b) => b.group === 'storage');
+const has = new Set(ranked.flatMap((b) => Object.keys(b.scenarios)));
 const tests = [...ORDER.filter((t) => has.has(t)), ...[...has].filter((t) => !ORDER.includes(t)).sort()];
 
 const esc = (s) =>
@@ -63,7 +66,7 @@ const sustained = (sc) => {
 function expectRanking(page, test) {
   const html = pages.get(page);
   if (!html) return problems.push(`${page}: missing`);
-  for (const b of run.backends) {
+  for (const b of ranked) {
     if (!html.includes(esc(b.name))) problems.push(`${page}: no "${b.name}"`);
     const sc = b.scenarios[test];
     if (!sc) {
@@ -108,7 +111,7 @@ for (const k of new Set(index.flatMap((e) => e.backends))) {
   if (!html) problems.push('all/: missing');
   else {
     if (!html.includes('data-sort="overall"')) problems.push('all/: no Overall score column');
-    for (const b of run.backends) {
+    for (const b of ranked) {
       const row = new RegExp(`<tr data-key="${b.key.replace(/[.]/g, '\\.')}"[^]*?</tr>`).exec(html)?.[0];
       if (!row) {
         problems.push(`all/: no row for ${b.key}`);
@@ -129,6 +132,22 @@ for (const k of new Set(index.flatMap((e) => e.backends))) {
   const html = pages.get(join('history', 'index.html'));
   if (!html) problems.push('history/: missing');
   else if (!/<svg class="chart line-chart"/.test(html)) problems.push('history/: no chart in the HTML');
+}
+
+// Storage: each storage variant links to its page and shows its Sustained
+// number in every test but no_db.
+{
+  const html = pages.get(join('storage', 'index.html'));
+  if (stored.length && !html) problems.push('storage/: missing');
+  else if (html) {
+    for (const b of stored) {
+      if (!html.includes(`/backend/${b.key}/`)) problems.push(`storage/: no link to ${b.key}`);
+      for (const [t, sc] of Object.entries(b.scenarios)) {
+        if (t === 'no_db') continue;
+        if (!html.includes(`<span class="v">${sustained(sc)}</span>`)) problems.push(`storage/: ${b.key} has no ${sustained(sc)} in ${t}`);
+      }
+    }
+  }
 }
 
 // How it's measured: every section heading and the first one open.
