@@ -59,6 +59,24 @@ describe('Storage', () => {
     expect(html).toMatch(/st-best"[^>]*><span class="v">40,000/);
   });
 
+  it('marks a number the load tool capped with a plus and explains it', () => {
+    const capped = parseSummary({
+      id: 'c',
+      methodology: 'v6-quick',
+      machine: {},
+      backends: [
+        backend(
+          'rust-axum-sqlite',
+          { variant: 'sqlite', db: 'none', label: 'SQLite', group: 'storage', embedded_store: true, app_cores: 5 },
+          0,
+        ),
+      ].map((b) => ({ ...b, scenarios: { db_read: { ...scenario(49_850), loadgen_bound: true } } })),
+    });
+    const html = storagePage({ index: [], run: capped });
+    expect(html).toContain('49,850+');
+    expect(html).toContain('could not send more');
+  });
+
   it('says so when a run has no storage rows', () => {
     const plain = parseSummary({ id: 'p', methodology: 'v6-quick', machine: {}, backends: [] });
     expect(storagePage({ index: [], run: plain })).toContain('no storage results yet');

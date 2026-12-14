@@ -4,7 +4,7 @@
 // which have the same total cores. Design:
 // docs/superpowers/specs/2026-12-13-storage-tab-design.md
 
-import { capFirst, testInfo, whole } from '../copy';
+import { capFirst, sustainedText, testInfo } from '../copy';
 import { esc } from '../html';
 import { icon } from '../icons';
 import { appCoreCount, headlineValue, orderTests } from '../metrics';
@@ -74,7 +74,7 @@ function table(rows: BackendResult[], ctx: RunContext): string {
           if (v === null) return `<td class="num st-none" data-label="${esc(testInfo(t).short)}">—</td>`;
           const share = top.get(t) ? Math.round((v / top.get(t)!) * 100) : 0;
           const best = v === top.get(t) ? ' st-best' : '';
-          return `<td class="num${best}" data-label="${esc(testInfo(t).short)}"><span class="v">${esc(whole(v))}</span><span class="st-bar" aria-hidden="true"><span style="width:${share}%"></span></span></td>`;
+          return `<td class="num${best}" data-label="${esc(testInfo(t).short)}"><span class="v">${esc(sustainedText(v, r!.loadgenBound))}</span><span class="st-bar" aria-hidden="true"><span style="width:${share}%"></span></span></td>`;
         })
         .join('');
       return `<tr><th scope="row"><a class="st-store" href="${esc(backendHref(b.key, ctx))}">${esc(storeName(b))}</a><span class="st-meta">${esc(coresText(b, ctx.run))}</span>${save ? `<span class="st-meta">${esc(save)}</span>` : ''}</th>${cells}</tr>`;
@@ -93,13 +93,17 @@ export function storagePage(ctx: RunContext): string {
 <li>${icon('check', 18)}<span><strong>Saves differ.</strong> A store that syncs each save to disk before replying is safer and slower.</span></li>
 </ul>`;
   if (!groups.length) return `${intro}<p>This run has no storage results yet.</p>`;
+  const capped = groups.some(({ rows }) => rows.some((b) => Object.entries(b.scenarios).some(([t, r]) => t !== 'no_db' && r.loadgenBound)));
+  const note = capped
+    ? '<p class="st-note">A <strong>+</strong> means the load tool could not send more: the store kept up with everything sent, so its real limit is higher.</p>'
+    : '';
   const sections = groups
     .map(({ rows }) => {
       const b = rows[0];
       return `<section class="st-app"><h2>${langBadge(b.key, b.language, 26)}<span>${esc(b.baseName)}</span></h2>${table(rows, ctx)}</section>`;
     })
     .join('');
-  return intro + sections;
+  return intro + note + sections;
 }
 
 export function storageMeta(ctx: RunContext): { title: string; description: string } {

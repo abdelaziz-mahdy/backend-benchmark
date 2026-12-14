@@ -115,3 +115,9 @@
     grid-column: 1 / -1;
   }
 }
+
+.st-note {
+  max-width: var(--read);
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
