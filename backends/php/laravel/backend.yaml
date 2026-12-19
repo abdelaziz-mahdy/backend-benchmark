@@ -3,7 +3,7 @@ language: php
 framework: laravel
 homepage: https://laravel.com
 kind: framework
-version: "13.46.0"
+version: "13.48.0"
 runtime: php 8.6 (FrankenPHP 1.14)
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]

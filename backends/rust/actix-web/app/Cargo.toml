@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-actix-web = "4.23"
+actix-web = "4.24"
 tokio = { version = "1.54", features = ["full"] }
 tokio-postgres = { version = "0.7.19", features = ["with-chrono-0_4"] }
 deadpool-postgres = "0.15.0"
