@@ -3,7 +3,7 @@ language: dart
 framework: relic
 homepage: https://github.com/serverpod/relic
 kind: web_server
-version: "2.0.1"
+version: "2.1.1"
 runtime: dart 3.14
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]

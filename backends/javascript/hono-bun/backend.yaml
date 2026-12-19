@@ -3,8 +3,8 @@ language: javascript
 framework: hono
 homepage: https://hono.dev
 kind: web_server
-version: "5.0.2"
-runtime: bun 1.4.5
+version: "5.0.3"
+runtime: bun 1.5.0
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]
 variants:

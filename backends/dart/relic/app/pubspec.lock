@@ -173,42 +173,42 @@ packages:
     dependency: "direct main"
     description:
       name: relic
-      sha256: "0e3f347986ea7682010f892aa59dbdcd9a53c3ef77bb322ed76e878ad292cbcc"
+      sha256: "979db51c809c363fa6c66dff1bcbd8e4bdd371e27fbf93a1dc1c8f577783437a"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.1"
+    version: "2.1.1"
   relic_core:
     dependency: transitive
     description:
       name: relic_core
-      sha256: de206d8eed714ada4c7e6471fe312cd5162af51e712203df68e59d9b0983d0ba
+      sha256: "013f0bb2a3c6695f022c47af5f6c1562d5d63d750c73bff0193288ec4f445a3b"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.1"
+    version: "2.1.1"
   relic_headers:
     dependency: transitive
     description:
       name: relic_headers
-      sha256: "797ae5aa914b117e78a6e76ed515df81e6df137a7abba8879b6486e2a5b5bcb5"
+      sha256: "42fc20aa42b1236e097349ba52d5534691205e24ad45631d426facf476fcfb45"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.1"
+    version: "2.1.1"
   relic_io:
     dependency: transitive
     description:
       name: relic_io
-      sha256: "6010128f05c03376e74de7e071564a3d35215c09eaea7dd9bc4cc966b39948cb"
+      sha256: "671831c80a23c8e977145ca8be4350950de7497591b66986942bf0ebf6e40a47"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.1"
+    version: "2.1.1"
   relic_native:
     dependency: "direct main"
     description:
       name: relic_native
-      sha256: "16a4b92a99209290a1dd34c13905e0381bb3dc3eba2c0e4ec1298a907118e23d"
+      sha256: ca8f0a93ae1495b0feeb8657600afef811fb6304642b9f3f0fa5b1ebb910ca8f
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.1"
+    version: "2.1.1"
   source_span:
     dependency: transitive
     description:

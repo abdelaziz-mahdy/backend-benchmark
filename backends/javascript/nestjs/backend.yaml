@@ -3,7 +3,7 @@ language: javascript
 framework: nestjs
 homepage: https://nestjs.com
 kind: framework
-version: "12.6.3"
+version: "12.7.3"
 runtime: node 26.15 (LTS)
 # app_mix needs the feed and posts routes; see bench/benchlib/appcheck.py.
 extra_scenarios: [app_mix]
