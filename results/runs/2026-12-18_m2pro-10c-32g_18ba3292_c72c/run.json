@@ -1,0 +1,1260 @@
+{
+  "contributor": null,
+  "dirty": false,
+  "docker": {
+    "cpus": 10,
+    "mem_gb": 11.7,
+    "version": "29.10.2"
+  },
+  "finished_at": "2026-12-19T05:46:05+00:00",
+  "git_sha": "18ba3292",
+  "id": "2026-12-18_m2pro-10c-32g_18ba3292_c72c",
+  "items": {
+    "dart-relic-io": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test: Relic ships no auth, so a wrapper around the three app_mix handlers checks the HS256 JWT with dart_jsonwebtoken; the notes handlers are not wrapped",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "migration.sql run by the first /health call",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through package:postgres",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "a handler can upgrade the connection to a WebSocket",
+          "source": "https://docs.dartrelic.dev/reference/handlers",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "jsonEncode and jsonDecode from dart:convert",
+          "source": null,
+          "status": "none"
+        },
+        "sessions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "validation": {
+          "note": "fields checked by hand in the handler (app_mix's feed limit and post title and body lengths too)",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "relic",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:4b582b120149ef2c7bdf644e34d9f04fbae1cdd312ae88ae8367b0d709bb61ea",
+      "implementation": {
+        "concurrency": "one Dart isolate per core (2, noOfIsolates)",
+        "db_access": "package:postgres, hand-written SQL",
+        "pool": "10 per isolate, 20 in total",
+        "server": "Relic router; relic_io (app.serve) or relic_native (app.serveNative)"
+      },
+      "kind": "web_server",
+      "language": "dart",
+      "name": "Relic",
+      "notes": "Serves through relic_io, Relic's dart:io adapter (app.serve).",
+      "path": "dart/relic",
+      "pgbouncer": false,
+      "runtime": "dart 3.14",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "io",
+      "version": "2.1.1"
+    },
+    "dart-relic-native": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test: Relic ships no auth, so a wrapper around the three app_mix handlers checks the HS256 JWT with dart_jsonwebtoken; the notes handlers are not wrapped",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "migration.sql run by the first /health call",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through package:postgres",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "a handler can upgrade the connection to a WebSocket",
+          "source": "https://docs.dartrelic.dev/reference/handlers",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "jsonEncode and jsonDecode from dart:convert",
+          "source": null,
+          "status": "none"
+        },
+        "sessions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "validation": {
+          "note": "fields checked by hand in the handler (app_mix's feed limit and post title and body lengths too)",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "relic",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:4b582b120149ef2c7bdf644e34d9f04fbae1cdd312ae88ae8367b0d709bb61ea",
+      "implementation": {
+        "concurrency": "one Dart isolate per core (2, noOfIsolates)",
+        "db_access": "package:postgres, hand-written SQL",
+        "pool": "10 per isolate, 20 in total",
+        "server": "Relic router; relic_io (app.serve) or relic_native (app.serveNative)"
+      },
+      "kind": "web_server",
+      "language": "dart",
+      "name": "Relic",
+      "notes": "Serves through relic_native, the native HTTP adapter new in Relic 2.0 (app.serveNative).",
+      "path": "dart/relic",
+      "pgbouncer": false,
+      "runtime": "dart 3.14",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "native",
+      "version": "2.1.1"
+    },
+    "javascript-express-bun": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Express's docs point to Passport, a third-party library. Real-app test: a route middleware checks the HS256 JWT with jsonwebtoken (Express ships no auth; its docs point to Passport, third party); the notes routes have no auth",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "migration.sql (CREATE TABLE IF NOT EXISTS) runs on each /health check",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through pg",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "express.json() parses bodies and res.json calls JSON.stringify; no schemas",
+          "source": null,
+          "status": "none"
+        },
+        "sessions": {
+          "note": "express-session and cookie-session are maintained by the Express team; not added here",
+          "source": "https://expressjs.com/en/resources/middleware/session.html",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "notes fields read from req.body with no checks; app_mix post title and body lengths and the feed limit checked by hand",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "express",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:7441602d5dd87b3e8ec35d274bc5957fea79362d3282594e19713dd63ff41e47",
+      "implementation": {
+        "concurrency": "node:cluster, one worker process per core (2)",
+        "db_access": "pg (node-postgres), hand-written SQL",
+        "pool": "10 per worker, 20 in total",
+        "server": "Express 5 on Bun (NODE_ENV=production)"
+      },
+      "kind": "web_server",
+      "language": "javascript",
+      "name": "Express (Bun)",
+      "notes": null,
+      "path": "javascript/express-bun",
+      "pgbouncer": false,
+      "runtime": "bun 1.5.0",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "5.3.0"
+    },
+    "javascript-express-node": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Express's docs point to Passport, a third-party library. Real-app test: a route middleware checks the HS256 JWT with jsonwebtoken (Express ships no auth; its docs point to Passport, third party); the notes routes have no auth",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "migration.sql (CREATE TABLE IF NOT EXISTS) runs on each /health check",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through pg",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "express.json() parses bodies and res.json calls JSON.stringify; no schemas",
+          "source": null,
+          "status": "none"
+        },
+        "sessions": {
+          "note": "express-session and cookie-session are maintained by the Express team; not added here",
+          "source": "https://expressjs.com/en/resources/middleware/session.html",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "notes fields read from req.body with no checks; app_mix post title and body lengths and the feed limit checked by hand",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "express",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:9596f8cdb0a51d7e6a325156bf3f363c59d3c1ad6ba751b687df8f6bc56281cc",
+      "implementation": {
+        "concurrency": "node:cluster, one worker process per core (2)",
+        "db_access": "pg (node-postgres), hand-written SQL",
+        "pool": "10 per worker, 20 in total",
+        "server": "Express 5 on Node (NODE_ENV=production)"
+      },
+      "kind": "web_server",
+      "language": "javascript",
+      "name": "Express (Node)",
+      "notes": null,
+      "path": "javascript/express-node",
+      "pgbouncer": false,
+      "runtime": "node 26.15 (LTS)",
+      "scenarios": {
+        "app_mix": {
+          "from": "2026-12-14_m2pro-10c-32g_ba7bc840_20ba",
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "from": "2026-12-14_m2pro-10c-32g_ba7bc840_20ba",
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "from": "2026-12-14_m2pro-10c-32g_c1ca702d_8a39",
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "from": "2026-12-14_m2pro-10c-32g_ba7bc840_20ba",
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "from": "2026-12-14_m2pro-10c-32g_ba7bc840_20ba",
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "5.3.0"
+    },
+    "javascript-hono-bun": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": "@hono/zod-openapi from Hono's own middleware repo serves an OpenAPI document; not used",
+          "source": "https://hono.dev/examples/zod-openapi",
+          "status": "built_in"
+        },
+        "authentication": {
+          "note": "Real-app test only: Hono's built-in JWT middleware (hono/jwt, HS256, signature and exp) on the three routes; the notes routes have no auth",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://hono.dev/docs/middleware/builtin/jwt",
+          "status": "used"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": "the Cache middleware needs the Web Cache API (Cloudflare Workers, Deno), so not on Bun",
+          "source": "https://hono.dev/docs/middleware/builtin/cache",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": "the hc RPC client is typed from the server's routes (TypeScript); not used",
+          "source": "https://hono.dev/docs/guides/rpc",
+          "status": "built_in"
+        },
+        "migrations": {
+          "note": "migration.sql (CREATE TABLE IF NOT EXISTS) runs once in the primary before forking",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through pg",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "WebSocket helper (Bun adapter included) and SSE streaming helper; not used",
+          "source": "https://hono.dev/docs/helpers/websocket",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "c.json calls JSON.stringify; no schemas",
+          "source": null,
+          "status": "none"
+        },
+        "sessions": {
+          "note": "@hono/session from Hono's own middleware repo (encrypted JWT cookie, optional server store); not used",
+          "source": "https://github.com/honojs/middleware/tree/main/packages/session",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "Real-app test only: hono/validator checks the feed limit and the new post (title 1-200, body 1-5000); the notes POST body is read with c.req.json() and not checked",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://hono.dev/docs/guides/validation",
+          "status": "used"
+        }
+      },
+      "framework": "hono",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:855bc7e7dc14d81c005189cbdd85f2ab99ab9a7bbe0954b6fde7532094f1b4c1",
+      "implementation": {
+        "concurrency": "node:cluster, one Bun.serve worker per core (2), reusePort",
+        "db_access": "pg (node-postgres), hand-written SQL",
+        "pool": "10 per worker, 20 in total",
+        "server": "Hono 5 on Bun.serve (NODE_ENV=production)"
+      },
+      "kind": "web_server",
+      "language": "javascript",
+      "name": "Hono (Bun)",
+      "notes": null,
+      "path": "javascript/hono-bun",
+      "pgbouncer": false,
+      "runtime": "bun 1.5.0",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "5.0.3"
+    },
+    "javascript-nestjs": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": "official @nestjs/swagger package; not installed",
+          "source": "https://docs.nestjs.com/openapi/introduction",
+          "status": "built_in"
+        },
+        "authentication": {
+          "note": "Real-app test only: an AuthGuard on the app_mix controller checks the HS256 JWT with the official @nestjs/jwt JwtService, as in Nest's authentication docs; the notes routes have no guard",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://docs.nestjs.com/security/authentication",
+          "status": "used"
+        },
+        "background_jobs": {
+          "note": "official @nestjs/bullmq package, which needs Redis; not used",
+          "source": "https://docs.nestjs.com/techniques/queues",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "official @nestjs/cache-manager package; not used",
+          "source": "https://docs.nestjs.com/techniques/caching",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "the controller, NotesService and repository are singletons wired by Nest's container at start",
+          "source": "https://docs.nestjs.com/providers",
+          "status": "used"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "TypeORM migrations; TypeOrmModule can run them at start (migrationsRun), but the app runs them with a bare TypeORM DataSource before the workers fork",
+          "source": "https://docs.nestjs.com/data/typeorm#migrations",
+          "status": "built_in"
+        },
+        "orm": {
+          "note": "TypeORM repository through the official @nestjs/typeorm module; TypeORM itself is a separate project",
+          "source": "https://docs.nestjs.com/techniques/database",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "guards are part of Nest core; none on these routes",
+          "source": "https://docs.nestjs.com/security/authorization",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "WebSocket gateways via @nestjs/websockets; not used",
+          "source": "https://docs.nestjs.com/websockets/gateways",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "ClassSerializerInterceptor is not used; returned entities go through JSON.stringify",
+          "source": "https://docs.nestjs.com/techniques/serialization",
+          "status": "built_in"
+        },
+        "sessions": {
+          "note": "Nest's docs add express-session to the Express adapter; not used",
+          "source": "https://docs.nestjs.com/techniques/session",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "Real-app test only: a ValidationPipe with class-validator checks the new post DTO, and ParseIntPipe the feed limit and post id; the notes DTO body is not checked",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://docs.nestjs.com/techniques/validation",
+          "status": "used"
+        }
+      },
+      "framework": "nestjs",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:a55b1a9857d814ee57dc5df965fff7a1475d440997912c28df02da88c242183e",
+      "implementation": {
+        "concurrency": "node:cluster, one worker process per core (2)",
+        "db_access": "TypeORM 1.1 entity + repository (pg driver), migrations",
+        "pool": "10 per worker, 20 in total",
+        "server": "NestJS 12 on its default Express adapter, compiled TS on Node (NODE_ENV=production)"
+      },
+      "kind": "framework",
+      "language": "javascript",
+      "name": "NestJS",
+      "notes": null,
+      "path": "javascript/nestjs",
+      "pgbouncer": false,
+      "runtime": "node 26.15 (LTS)",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "12.7.3"
+    },
+    "php-laravel": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": "Laravel Nova is a paid first-party product, outside the framework",
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "no auth middleware on the api routes. Real-app test: Laravel's guards are session or Sanctum (database) tokens, so a route middleware checks the HS256 JWT with firebase/php-jwt; the notes routes have no auth middleware",
+          "source": "https://laravel.com/php/docs/13.x/authentication",
+          "status": "built_in"
+        },
+        "background_jobs": {
+          "note": "queues; QUEUE_CONNECTION=sync and no jobs are dispatched",
+          "source": "https://laravel.com/php/docs/13.x/queues",
+          "status": "built_in"
+        },
+        "caching": {
+          "note": "the cache is not used by any route; CACHE_STORE=array",
+          "source": "https://laravel.com/php/docs/13.x/cache",
+          "status": "built_in"
+        },
+        "dependency_injection": {
+          "note": "the service container builds the controller and injects Request into each action",
+          "source": "https://laravel.com/php/docs/13.x/container",
+          "status": "used"
+        },
+        "generated_client": {
+          "note": "first-party Wayfinder generates typed TypeScript route helpers (URL and method), not a request client",
+          "source": "https://github.com/laravel/wayfinder",
+          "status": "none"
+        },
+        "migrations": {
+          "note": "php artisan migrate runs at container start",
+          "source": "https://laravel.com/php/docs/13.x/migrations",
+          "status": "used"
+        },
+        "orm": {
+          "note": "Eloquent model queries on every notes request",
+          "source": "https://laravel.com/php/docs/13.x/eloquent",
+          "status": "used"
+        },
+        "permissions": {
+          "note": "gates and policies; not used",
+          "source": "https://laravel.com/php/docs/13.x/authorization",
+          "status": "built_in"
+        },
+        "realtime": {
+          "note": "broadcasting with Reverb, the first-party WebSocket server; BROADCAST_CONNECTION=null",
+          "source": "https://laravel.com/php/docs/13.x/broadcasting",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": "the api group adds only SubstituteBindings; Laravel's default global middleware (proxies, CORS, maintenance, post size, trim strings) runs on every request",
+          "source": "https://laravel.com/php/docs/13.x/middleware",
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Eloquent models and collections are turned into JSON by their own toArray; API Resources are not used",
+          "source": "https://laravel.com/php/docs/13.x/eloquent-serialization",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "the api group has no StartSession; SESSION_DRIVER=array",
+          "source": "https://laravel.com/php/docs/13.x/session",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "$request->validate checks the POST bodies (app_mix's title and body lengths too); a Validator checks app_mix's feed limit",
+          "source": "https://laravel.com/php/docs/13.x/validation",
+          "status": "used"
+        }
+      },
+      "framework": "laravel",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:a15faf352db693d960448aac9287cbe3bc3200c1398b7a546c36706fcb959f6e",
+      "implementation": {
+        "concurrency": "20 Octane workers (PHP threads), one blocking request each, on 2 cores",
+        "db_access": "Eloquent ORM (PDO pgsql), api route group (no session or cookies)",
+        "pool": "one persistent connection per worker, 20 in total",
+        "server": "Laravel Octane 2.27 on FrankenPHP 1.14 worker mode, php artisan optimize, OPcache on"
+      },
+      "kind": "framework",
+      "language": "php",
+      "name": "Laravel",
+      "notes": null,
+      "path": "php/laravel",
+      "pgbouncer": false,
+      "runtime": "php 8.6 (FrankenPHP 1.14)",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "13.48.0"
+    },
+    "rust-actix-web": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test only: actix-web-httpauth's bearer middleware (actix-extras) wraps the /feed and /posts scopes and checks the HS256 JWT with jsonwebtoken; the notes routes have no auth",
+          "scope": [
+            "app_mix"
+          ],
+          "source": "https://docs.rs/actix-web-httpauth/latest/actix_web_httpauth/middleware/struct.HttpAuthentication.html",
+          "status": "used"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": "the pool is shared app state (web::Data), not a DI container",
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "CREATE TABLE IF NOT EXISTS on each /health call",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through tokio-postgres",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "WebSockets through the actix-ws crate",
+          "source": "https://actix.rs/docs/websockets",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "web::Json and web::Query extractors and HttpResponse::json, over serde",
+          "source": "https://actix.rs/docs/extractors",
+          "status": "used"
+        },
+        "sessions": {
+          "note": "actix-session middleware",
+          "source": "https://actix.rs/docs/middleware",
+          "status": "built_in"
+        },
+        "validation": {
+          "note": "serde only checks the JSON shape; app_mix's title and body lengths are checked by hand",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "actix-web",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:a2ec4ccb69e6fb97f06f519816bd62dfb0a3889a3d1142c4e10e32808d78ee85",
+      "implementation": {
+        "concurrency": "one actix worker thread per core (2), tokio runtime",
+        "db_access": "tokio-postgres, hand-written SQL",
+        "pool": "20 (deadpool-postgres)",
+        "server": "actix-web 4 HttpServer (release build, LTO)"
+      },
+      "kind": "web_server",
+      "language": "rust",
+      "name": "Actix Web",
+      "notes": null,
+      "path": "rust/actix-web",
+      "pgbouncer": false,
+      "runtime": "rust 1.100",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "4.24.2"
+    },
+    "rust-axum": {
+      "api_style": "rest",
+      "app_cores": 2,
+      "db": "postgres",
+      "durability": null,
+      "embedded_store": false,
+      "features": {
+        "admin_ui": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "api_docs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "authentication": {
+          "note": "Real-app test: a FromRequestParts extractor reads the bearer token (axum-extra TypedHeader) and checks the HS256 JWT with jsonwebtoken, as in axum's JWT example; axum ships no auth itself, and the notes routes have no auth",
+          "source": null,
+          "status": "none"
+        },
+        "background_jobs": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "caching": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "dependency_injection": {
+          "note": "the pool is shared router state (State extractor), not a DI container",
+          "source": null,
+          "status": "none"
+        },
+        "generated_client": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "migrations": {
+          "note": "CREATE TABLE IF NOT EXISTS on each /health call",
+          "source": null,
+          "status": "none"
+        },
+        "orm": {
+          "note": "hand-written SQL through tokio-postgres",
+          "source": null,
+          "status": "none"
+        },
+        "permissions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "realtime": {
+          "note": "WebSockets (ws feature) and server-sent events",
+          "source": "https://docs.rs/axum/latest/axum/extract/ws/index.html",
+          "status": "built_in"
+        },
+        "routing": {
+          "note": null,
+          "source": null,
+          "status": "used"
+        },
+        "serialization": {
+          "note": "Json and Query extractors and Json responses, over serde",
+          "source": "https://docs.rs/axum/latest/axum/struct.Json.html",
+          "status": "used"
+        },
+        "sessions": {
+          "note": null,
+          "source": null,
+          "status": "none"
+        },
+        "validation": {
+          "note": "serde only checks the JSON shape; app_mix's title and body lengths are checked by hand",
+          "source": null,
+          "status": "none"
+        }
+      },
+      "framework": "axum",
+      "group": null,
+      "history": false,
+      "image_digest": "sha256:24e3313d7c47cfd3ebdc402e325bb5fcd193afd3e4823de51439f8a31ead981e",
+      "implementation": {
+        "concurrency": "tokio multi-thread runtime, one worker thread per core (2)",
+        "db_access": "tokio-postgres, hand-written SQL",
+        "pool": "20 (deadpool-postgres)",
+        "server": "axum 0.8 on hyper via axum::serve (release build, LTO)"
+      },
+      "kind": "web_server",
+      "language": "rust",
+      "name": "axum",
+      "notes": "Same DB stack, pool and SQL as rust actix-web; only the HTTP layer differs.",
+      "path": "rust/axum",
+      "pgbouncer": false,
+      "runtime": "rust 1.100",
+      "scenarios": {
+        "app_mix": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_mixed": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_read": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "db_write": {
+          "reps": 1,
+          "status": "ok"
+        },
+        "no_db": {
+          "reps": 1,
+          "status": "ok"
+        }
+      },
+      "status": "ok",
+      "variant": "postgres",
+      "version": "0.8.9"
+    }
+  },
+  "machine": {
+    "cores": 10,
+    "cpu": "Apple M2 Pro",
+    "os": "Darwin 27.2.0",
+    "ram_gb": 32,
+    "slug": "m2pro-10c-32g"
+  },
+  "methodology": "v6-quick",
+  "params": {
+    "burst_factor": 2,
+    "burst_seconds": 10,
+    "ceiling_share": 0.9,
+    "confirm_collapse_share": 0.75,
+    "confirm_floor_share": 0.5,
+    "confirm_seconds": 30,
+    "confirm_step_share": 0.05,
+    "confirm_under_share": 0.95,
+    "cooldown_seconds": 5,
+    "cpusets": {
+      "app": "0-1",
+      "db": "2-4",
+      "k6": "5-8",
+      "k6_cores": 4
+    },
+    "first_warmup_seconds": 20,
+    "images": {
+      "db": "postgres:19.0",
+      "k6": "grafana/k6:2.4.0",
+      "pgbouncer": "edoburu/pgbouncer:v1.26.1-p0",
+      "pgrust": "malisper/pgrust:v0.4-beta",
+      "vegeta": "bench-vegeta:12.13.0"
+    },
+    "loadgen": {
+      "app": {
+        "rps": 66879.5,
+        "workers": 512
+      },
+      "default": {
+        "rps": 131860.6,
+        "workers": 256
+      },
+      "no_db": {
+        "rps": 139774.2,
+        "workers": 256
+      }
+    },
+    "memory": {
+      "app": "2g",
+      "db": "2g"
+    },
+    "mode": "quick",
+    "order": [
+      "no_db",
+      "db_read",
+      "db_mixed",
+      "app_mix",
+      "db_write"
+    ],
+    "probe_seconds": 10,
+    "probe_workers": [
+      64,
+      256
+    ],
+    "recovery_timeout_s": 30.0,
+    "reps": 1,
+    "retest_early_miss": true,
+    "search_grow": 1.15,
+    "search_max_steps": 7,
+    "search_precision_share": 0.04,
+    "search_start_share": 0.8,
+    "search_step_seconds": 15,
+    "seed_rows": 10000,
+    "slo": {
+      "achieved_ratio": 0.95,
+      "error_rate": 0.01,
+      "p99_ms": 100.0
+    },
+    "warmup_seconds": 10
+  },
+  "plan": [
+    {
+      "key": "javascript-express-node",
+      "scenarios": [
+        "no_db",
+        "db_read",
+        "db_write",
+        "db_mixed",
+        "app_mix"
+      ]
+    }
+  ],
+  "started_at": "2026-12-19T02:49:59+00:00"
+}
