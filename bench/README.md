@@ -48,9 +48,9 @@ the load generator's summaries (`vg-<rate>-<phase>.json` for fixed rates,
 `vg-<phase>.json` for the closed loops), and `meta.json` with a `quick` summary.
 
 **Adapting to the machine.** Once per run, before the first backend, a
-do-nothing Go server (`bench/calibrate/`) runs on the app and database cores
-and the load tool hits it from its own cores; the best rate is stored in
-`run.json` as `params.loadgen` (total and per core). A probe within 90% of
+do-nothing server (`bench/calibrate/`) runs on the app's cores and the load
+tool hits it from its own cores; the best rate is stored in `run.json` as
+`params.loadgen` (total and per core). A probe within 90% of
 that ceiling, scaled to the cores it ran on, or a load tool that used nearly
 all of its cores, marks the scenario `loadgen_bound`: the number says how fast
 the tool is, not the backend. `no_db` leaves Postgres idle, so its phases give

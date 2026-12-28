@@ -1,8 +1,10 @@
 import base64
 import json
 from collections import Counter
+from types import SimpleNamespace
 
 from benchlib import appdata, slo, stats, targets
+from benchlib.stack import OPEN_MAX_CONNS, Stack
 
 
 def load(tmp_path, scenario, style, gzip=False, count=4000):
@@ -155,3 +157,20 @@ def test_app_mix_foam_bodies(tmp_path):
             assert rpc == {"class": "foam.box.RPCMessage", "name": "createPost", "args": [
                 None, {"class": "bench.app.Post", "title": appdata.POST_TITLE, "body": appdata.POST_BODY}]}
     assert seen == {"feed", "getPost", "createPost"}
+
+
+def load_command(monkeypatch, **kw):
+    s = Stack.__new__(Stack)
+    s.item = SimpleNamespace(api_style="rest")
+    calls = []
+    monkeypatch.setattr(s, "run", lambda *a, **k: calls.append(a[-1]), raising=False)
+    s.load("db_read", **kw)
+    return calls[0]
+
+
+def test_load_caps_connections(monkeypatch):
+    assert f"-rate 5000 -conns {OPEN_MAX_CONNS} " in load_command(monkeypatch, rate=5000, duration_s=10)
+    # The burst brings its own number; quick mode passes 0 for "the usual".
+    assert "-rate 5000 -conns 10000 " in load_command(monkeypatch, rate=5000, duration_s=10, workers=10000)
+    assert f"-conns {OPEN_MAX_CONNS} " in load_command(monkeypatch, rate=5000, duration_s=10, workers=0)
+    assert "-rate 0 -conns 64 " in load_command(monkeypatch, rate=0, duration_s=10, workers=64)

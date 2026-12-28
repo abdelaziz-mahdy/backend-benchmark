@@ -39,7 +39,7 @@ import shutil
 import time
 
 from . import power, recovery, slo
-from .stack import (PROJECT, health_probe, log, needs_seed, read_summary, start, usage_fields,
+from .stack import (OPEN_MAX_CONNS, PROJECT, health_probe, log, needs_seed, read_summary, start, usage_fields,
                     wait_healthy, write_csv, write_timeseries)
 from .stats import Sampler
 
@@ -67,6 +67,7 @@ COOLDOWN_S = 5  # idle before a confirm, so a missed step's backlog can't spill 
 SUSTAIN_SHARE = 0.8  # of what a burst got through, for its recheck
 BURST_FACTOR = 2
 BURST_S = 10
+BURST_CONNS = 10000  # a burst is many clients at once, so it may open this many connections
 MIN_RATE = 50
 CEILING_SHARE = 0.9  # within this share of the load tool's ceiling = tool-limited
 
@@ -89,6 +90,8 @@ PARAMS = {
     "cooldown_seconds": COOLDOWN_S,
     "burst_factor": BURST_FACTOR,
     "burst_seconds": BURST_S,
+    "burst_connections": BURST_CONNS,
+    "fixed_rate_connections": OPEN_MAX_CONNS,
     "ceiling_share": CEILING_SHARE,
     "order": ORDER,
 }
@@ -362,7 +365,7 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s,
                     break
                 rate = next_confirm_rate(best_pass, row)
         if alive:
-            burst = run("burst", round_rate(BURST_FACTOR * peak), BURST_S)
+            burst = run("burst", round_rate(BURST_FACTOR * peak), BURST_S, BURST_CONNS)
             alive = settle(burst)
             log(f"    recovered in {burst['recovery_s']:.1f} s" if not burst["restarted"]
                 else "    restarted after the burst")

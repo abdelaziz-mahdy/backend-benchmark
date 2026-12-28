@@ -17,9 +17,12 @@ PORT = int(os.environ.get("BENCH_PORT", "18000"))
 # Overrides compose.yaml's "name: bench" so two stacks can coexist.
 PROJECT = os.environ.get("COMPOSE_PROJECT_NAME", "bench")
 HEALTH_TIMEOUT_S = 240
-# A fixed-rate step keeps at most this many requests in flight (vegeta and k6
-# had the same limit): when all are busy it falls behind and sends fewer.
-OPEN_MAX_CONNS = 10000
+# A fixed-rate step opens at most this many connections, as a proxy in front
+# of the app would. When all are busy, requests wait their turn and the wait
+# counts as latency. With 10,000, a pause of a few ms opened thousands of
+# connections at once and grew into a long one (Axum, no_db at 200,000 a
+# second, 2026-12-28: p99 365 ms, against 36 ms with 1,000).
+OPEN_MAX_CONNS = 1000
 
 
 def log(msg):
@@ -119,13 +122,14 @@ class Stack:
 
     def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
         """One load phase with loadpump. With a rate, a fixed-rate (open model)
-        step; with rate 0 and workers, a closed loop: that many workers each
+        step on at most OPEN_MAX_CONNS connections, or workers if given; with
+        rate 0 and workers, a closed loop: that many workers each
         send the next request as soon as the last reply arrives, which
         measures the most the app answers. The result, one JSON, goes to
         out_name in OUT_DIR."""
         cmd = (
             f"loadpump -json -targets /targets/{scenario}.jsonl -rate {rate} "
-            f"-conns {OPEN_MAX_CONNS if rate else workers} -duration {duration_s}s -timeout 60s"
+            f"-conns {workers or OPEN_MAX_CONNS} -duration {duration_s}s -timeout 60s"
         )
         if self.item.api_style == "foam_rpc":
             cmd += f" -body-must-contain '{targets.FOAM_OK.decode()}'"

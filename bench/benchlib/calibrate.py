@@ -1,6 +1,6 @@
 """The fastest any backend can score on this machine.
 
-Once per run, a do-nothing Go server (bench/calibrate) runs on the app's own
+Once per run, a do-nothing server (bench/calibrate) runs on the app's own
 cores and the load tool hits it with closed loops, once from its usual cores
 and once from the no_db layout (its cores plus the idle database cores). The
 best rate of each is the ceiling for that layout: past it, the load tool and
