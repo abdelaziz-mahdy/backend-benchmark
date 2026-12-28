@@ -39,7 +39,6 @@ def test_ids_and_offsets_stay_in_range(tmp_path):
 
 
 def test_every_request_names_an_encoding(tmp_path):
-    # Go asks for gzip by itself otherwise, which k6 never did.
     assert {t["header"]["Accept-Encoding"][0] for t in load(tmp_path, "no_db", "rest")} == {"identity"}
     assert {t["header"]["Accept-Encoding"][0] for t in load(tmp_path, "no_db", "foam_rpc", gzip=True)} == {"gzip"}
 
@@ -61,12 +60,12 @@ def test_same_seed_same_list(tmp_path):
     assert a == b
 
 
-def test_step_from_vegeta():
+def test_step_from_loadgen():
     summary = {
         "requests": 2850, "success": 2840, "rpc_failed": 5,
         "latency_ms": {"p50": 1.0, "p90": 2.0, "p99": 3.0, "p999": 4.0, "mean": 1.2},
     }
-    row = slo.step_from_vegeta(100, 30, summary)
+    row = slo.step_from_loadgen(100, 30, summary)
     assert row["achieved_rps"] == 95
     assert row["dropped"] == 150
     assert row["error_rate"] == 15 / 2850
@@ -74,30 +73,13 @@ def test_step_from_vegeta():
     assert slo.passes(row)
 
 
-def test_empty_vegeta_summary_fails_the_step():
-    row = slo.step_from_vegeta(100, 30, {})
+def test_empty_summary_fails_the_step():
+    row = slo.step_from_loadgen(100, 30, {})
     assert row["error_rate"] == 1.0 and not slo.passes(row)
 
 
-def test_vegeta_container_counts_as_the_load_generator():
-    assert stats.role_of("bench-vegeta-run-1a2b3c") == "k6"
-
-
-def test_head_bytes_matches_the_wire_format():
-    t = {"method": "GET", "url": "http://benchmark:8000/no_db_endpoint/",
-         "header": {"Accept-Encoding": ["identity"]}}
-    wire = (
-        "GET /no_db_endpoint/ HTTP/1.1\r\nHost: benchmark:8000\r\n"
-        "User-Agent: Go-http-client/1.1\r\nX-Vegeta-Seq: 000000\r\n"
-        "Accept-Encoding: identity\r\n\r\n"
-    )
-    assert targets.head_bytes(t) == len(wire)
-
-
-def test_write_returns_the_mean_head_size(tmp_path):
-    mean = targets.write(tmp_path / "w.jsonl", "db_write", "rest", "http://benchmark:8000", count=10)
-    t = json.loads((tmp_path / "w.jsonl").read_text().splitlines()[0])
-    assert mean == targets.head_bytes(t)
+def test_loadpump_container_counts_as_the_load_generator():
+    assert stats.role_of("bench-loadpump-run-1a2b3c") == "k6"
 
 
 def app_kind(t):

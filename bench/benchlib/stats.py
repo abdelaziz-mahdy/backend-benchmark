@@ -30,9 +30,9 @@ def role_of(name, project="bench"):
         return "db"
     if "-pgbouncer-" in name:
         return "pgbouncer"
-    # The load generator, k6 or vegeta, keeps the "k6" key so step rows and
+    # The load generator (k6, vegeta, now loadpump) keeps the "k6" key so step rows and
     # the report stay as they were.
-    if "-k6-" in name or "-vegeta-" in name:
+    if "-k6-" in name or "-loadpump-" in name:
         return "k6"
     return None
 

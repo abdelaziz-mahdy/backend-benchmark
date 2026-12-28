@@ -254,7 +254,7 @@ export function methodName(methodology: string): string {
 export function loadTool(methodology: string): string {
   if (methodology === 'v1') return 'Locust';
   if (methodology === 'v2' || methodology === 'v2.1') return 'k6';
-  return 'vegeta';
+  return Number.parseInt(methodNumber(methodology), 10) >= 7 ? 'loadpump' : 'vegeta';
 }
 
 /** "2.1" from "v2.1". */

@@ -1,4 +1,4 @@
-"""Quick mode (methodology v6-quick), the default run: about three minutes per
+"""Quick mode (methodology v7-quick), the default run: about three minutes per
 scenario, one container per variant. Design:
 docs/superpowers/specs/2026-12-12-adaptive-quick-mode-design.md
 
@@ -43,7 +43,7 @@ from .stack import (PROJECT, health_probe, log, needs_seed, read_summary, start,
                     wait_healthy, write_csv, write_timeseries)
 from .stats import Sampler
 
-METHODOLOGY = "v6-quick"
+METHODOLOGY = "v7-quick"
 # Writes last, so the read scenarios see exactly the seeded table. app_mix
 # writes only to its own post table, so it can run before db_write.
 ORDER = ["no_db", "db_read", "db_mixed", "app_mix", "db_write"]
@@ -104,7 +104,7 @@ def round_rate(rps):
 
 
 def phase_row(phase, rate, duration_s, summary, workers=0):
-    """One phase as a step row (slo.step_from_vegeta keys) plus phase,
+    """One phase as a step row (slo.step_from_loadgen keys) plus phase,
     workers and, for closed loops, rates over the measured span.
 
     A fixed-rate phase counts its answers over the seconds it sent load, like
@@ -112,7 +112,7 @@ def phase_row(phase, rate, duration_s, summary, workers=0):
     requests stuck until the 60 s timeout would double it (FOAM3, no_db,
     2026-12-14: 1,300 of 595,000 stuck, so 19,800 a second read as 9,600)."""
     row = {"phase": phase, "workers": workers}
-    row.update(slo.step_from_vegeta(rate, duration_s, summary))
+    row.update(slo.step_from_loadgen(rate, duration_s, summary))
     span = summary.get("span_s") or duration_s
     seconds = duration_s if rate else span
     row["ok_rps"] = summary.get("success", 0) / seconds if seconds else 0.0

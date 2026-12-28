@@ -6,10 +6,11 @@ Guidance for AI coding agents (and people) working in this repository.
 
 A multi-language backend benchmarking suite. Each backend runs in Docker
 against PostgreSQL (or its own store) on two CPU cores and is load-tested with
-vegeta. Quick mode (default) measures a peak, searches for the highest rate the
-backend holds while 99% of replies come back within 100 ms, confirms it for
-30 s, then sends a burst; deep mode runs fixed-rate steps for hours. Results
-are append-only history, shown by the dashboard (GitHub Pages).
+[loadpump](https://github.com/abdelaziz-mahdy/loadpump). Quick mode (default)
+measures a peak, searches for the highest rate the backend holds while 99% of
+replies come back within 100 ms, confirms it for 30 s, then sends a burst;
+deep mode runs fixed-rate steps for hours. Results are append-only history,
+shown by the dashboard (GitHub Pages).
 
 ## Layout
 

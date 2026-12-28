@@ -518,9 +518,10 @@ function image(key: string, img: string, images: Record<string, unknown>): [stri
     case 'db':
       return ['Database', `PostgreSQL ${version}`];
     case 'k6':
-      return 'vegeta' in images ? ['Database filled by', `k6 ${version} (it adds the starting rows before the test)`] : ['Testing tool version', `k6 ${version}`];
+      return 'vegeta' in images || 'loadpump' in images ? ['Database filled by', `k6 ${version} (it adds the starting rows before the test)`] : ['Testing tool version', `k6 ${version}`];
     case 'vegeta':
-      return ['Testing tool version', `vegeta ${version}`];
+    case 'loadpump':
+      return ['Testing tool version', `${key} ${version}`];
     case 'pgbouncer':
       return ['Database connection sharer', `PgBouncer ${version} (it lets many requests share a few database connections)`];
     default:
