@@ -129,7 +129,7 @@ export function phaseDetails(run: RunSummary, bars: PhaseBar[]): string[] {
         const said = b.pass
           ? `${capFirst(asked)} for ${whole(n('search_step_seconds', 15))} s and got ${whole(b.achieved)}; ${within}. It held.`
           : `${capFirst(asked)} and got ${whole(b.achieved)}, but ${missText(run, b)}.`;
-        if (next?.kind === 'tryStep') return `${said} ${b.pass ? 'So the next try asks for more.' : 'So the next try asks for less.'}`;
+        if (next?.kind === 'tryStep') return `${said} ${b.pass ? 'So the next try asks for more.' : next.asked === b.asked ? 'That was only its start, so it runs once more.' : 'So the next try asks for less.'}`;
         return `${said} The search ends here${best > 0 ? `: the best rate that held was ${whole(best)} a second` : ''}.`;
       }
       case 'hold':

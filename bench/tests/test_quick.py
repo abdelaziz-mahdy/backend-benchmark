@@ -380,3 +380,26 @@ def test_one_missed_hold_gets_a_second_try(tmp_path, monkeypatch):
     q = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)["quick"]
     assert rates(stack)[-3:] == [8_900, 8_900, 20_000]
     assert q["sustained_rps"] == 8_900 and q["confirmed"]
+
+
+def test_a_step_that_failed_at_its_start_runs_once_more(tmp_path, monkeypatch):
+    fake(monkeypatch)
+
+    class RoughStart(FakeStack):
+        """Search steps in rough give up after 0.5 s, the first time."""
+        rough = {8_000, 11_500}
+
+        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None, give_up=False):
+            res = super().load(scenario, rate, duration_s, out_name, workers, cpuset, give_up)
+            if rate in self.rough and duration_s == quick.SEARCH_STEP_S:
+                self.rough = self.rough - {rate}
+                f = self.rep_dir / out_name
+                f.write_text(json.dumps({**json.loads(f.read_text()), "stopped_s": 0.5, "latency_ms": {"p99": 500.0, "p90": 500.0}}))
+            return res
+
+    stack = RoughStart(tmp_path, limit=9_900)
+    q = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)["quick"]
+    # 8,000 runs again and passes. 10,600 (over the peak) would not.
+    search = [r for r, s, _ in stack.calls if r and s == quick.SEARCH_STEP_S]
+    assert search[:3] == [8_000, 8_000, 9_200]
+    assert q["sustained_rps"] >= 9_200

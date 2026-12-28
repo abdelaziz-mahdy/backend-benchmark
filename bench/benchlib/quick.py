@@ -23,6 +23,9 @@ Per scenario:
      so its verdict is the one the full step would give. Failed steps were a
      third of the running time (309 scenarios of v6-quick). Steps that pass
      always run in full: replayed at 8 s, one in seven verdicts changed.
+     One under the peak that ended within SEARCH_START_S runs once more: the
+     first second is the roughest, as up to 1,000 connections open at once,
+     and a step that short costs little to repeat.
   4. confirm: after COOLDOWN_S idle (a miss before it has already waited),
      CONFIRM_S at the best search rate. A rate is out only when it misses
      CONFIRM_TRIES times: one short pause of the machine can end a hold. The
@@ -63,6 +66,7 @@ SEARCH_GROW = 1.15  # until a step fails, each pass grows the rate by this: a fi
 SEARCH_DROP = 0.6  # before any pass, a miss drops to this share of the missed rate
 SEARCH_STEP_S = 15
 SEARCH_MAX_STEPS = 7
+SEARCH_START_S = 2  # a step that ended this soon says nothing about the rate, only about the start
 SEARCH_PRECISION = 0.04  # stop when pass and fail are this close, as a share of peak
 RETEST_EXTRA_STEPS = 4  # steps the early-miss retest may add: itself and the search above it
 CONFIRM_S = 30
@@ -90,6 +94,7 @@ PARAMS = {
     "search_max_steps": SEARCH_MAX_STEPS,
     "search_precision_share": SEARCH_PRECISION,
     "confirm_seconds": CONFIRM_S,
+    "search_start_seconds": SEARCH_START_S,
     "confirm_tries": CONFIRM_TRIES,
     "confirm_step_share": CONFIRM_STEP,
     "confirm_under_share": CONFIRM_UNDER,
@@ -363,6 +368,8 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s,
             tested.add(rate)
             steps += 1
             row, alive = hold("search", rate, SEARCH_STEP_S)
+            if alive and rate < peak and 0 < (row["stopped_s"] or 0) < SEARCH_START_S:
+                row, alive = hold("search", rate, SEARCH_STEP_S)
             if row["pass"]:
                 best_pass = max(best_pass or 0, rate)
                 peak = max(peak, row["ok_rps"])

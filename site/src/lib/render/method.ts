@@ -332,7 +332,7 @@ function searchLoad(run: RunSummary): string {
       ],
       [
         'Search for the limit:',
-        `steady steps of ${num(run, 'search_step_seconds', 15)} seconds, each at one rate, starting at ${pct(num(run, 'search_start_share', 0.8))} of the peak. A step holds when 99 of every 100 replies come back within ${msText(slo.p99Ms)}, ${errorPhrase(run)}, and it answers at least ${pct(slo.servedRatio)} of what was sent.${run.params.give_up_early === true ? ' A step that can no longer hold ends early.' : ''}${growText(run)}`,
+        `steady steps of ${num(run, 'search_step_seconds', 15)} seconds, each at one rate, starting at ${pct(num(run, 'search_start_share', 0.8))} of the peak. A step holds when 99 of every 100 replies come back within ${msText(slo.p99Ms)}, ${errorPhrase(run)}, and it answers at least ${pct(slo.servedRatio)} of what was sent.${run.params.give_up_early === true ? ' A step that can no longer hold ends early.' : ''}${typeof run.params.search_start_seconds === 'number' ? ` If that is in its first ${run.params.search_start_seconds} seconds, it runs once more.` : ''}${growText(run)}`,
       ],
       [
         'Narrow it down:',
