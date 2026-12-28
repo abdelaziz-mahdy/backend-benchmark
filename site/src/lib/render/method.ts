@@ -313,7 +313,7 @@ function confirmText(run: RunSummary): string {
   const seconds = num(run, 'confirm_seconds', 30);
   const step = run.params.confirm_step_share;
   if (typeof step === 'number') {
-    return `after a short pause, ${seconds} seconds at the best rate. If it does not hold, again ${pct(step)} lower, or just under what it answered if that is lower, until one holds. The rate that holds is the result.`;
+    return `after a short pause, ${seconds} seconds at the best rate. If it does not hold${run.params.confirm_tries === 2 ? ' twice' : ''}, again ${pct(step)} lower, or just under what it answered if that is lower, until one holds. The rate that holds is the result.`;
   }
   const backoffs = (Array.isArray(run.params.confirm_backoffs) ? run.params.confirm_backoffs : []).filter((x): x is number => typeof x === 'number').map(pct);
   if (!backoffs.length) return `${seconds} seconds at the best rate. That rate is the result.`;
@@ -332,7 +332,7 @@ function searchLoad(run: RunSummary): string {
       ],
       [
         'Search for the limit:',
-        `steady steps of ${num(run, 'search_step_seconds', 15)} seconds, each at one rate, starting at ${pct(num(run, 'search_start_share', 0.8))} of the peak. A step holds when 99 of every 100 replies come back within ${msText(slo.p99Ms)}, ${errorPhrase(run)}, and it answers at least ${pct(slo.servedRatio)} of what was sent.${growText(run)}`,
+        `steady steps of ${num(run, 'search_step_seconds', 15)} seconds, each at one rate, starting at ${pct(num(run, 'search_start_share', 0.8))} of the peak. A step holds when 99 of every 100 replies come back within ${msText(slo.p99Ms)}, ${errorPhrase(run)}, and it answers at least ${pct(slo.servedRatio)} of what was sent.${run.params.give_up_early === true ? ' A step that can no longer hold ends early.' : ''}${growText(run)}`,
       ],
       [
         'Narrow it down:',

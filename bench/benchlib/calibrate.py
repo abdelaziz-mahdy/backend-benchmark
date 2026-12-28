@@ -24,7 +24,9 @@ def calibration_item():
 
 
 def _best(stack, out_dir, layout, cpuset, scenario="no_db"):
-    stack.load(scenario, 0, WARMUP_S, workers=WORKERS[0], cpuset=cpuset)
+    warm = stack.load(scenario, 0, WARMUP_S, workers=WORKERS[0], cpuset=cpuset)
+    if warm.returncode != 0:  # else the last run's files would be read as this one's
+        raise SystemExit(f"the load tool does not run:\n{(warm.stdout + warm.stderr)[-2000:]}")
     best, best_workers = 0.0, None
     for w in WORKERS:
         name = f"calibrate-{layout}-{w}.json"

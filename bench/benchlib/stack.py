@@ -120,17 +120,21 @@ class Stack:
             accept_gzip=self.item.variant.accept_gzip,
         )
 
-    def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
+    def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None, give_up=False):
         """One load phase with loadpump. With a rate, a fixed-rate (open model)
         step on at most OPEN_MAX_CONNS connections, or workers if given; with
         rate 0 and workers, a closed loop: that many workers each
         send the next request as soon as the last reply arrives, which
-        measures the most the app answers. The result, one JSON, goes to
-        out_name in OUT_DIR."""
+        measures the most the app answers. With give_up, a fixed-rate step
+        ends as soon as it is sure to miss the SLO: more than 1% of all the
+        requests it would send were slow, or failed. The result, one JSON,
+        goes to out_name in OUT_DIR."""
         cmd = (
             f"loadpump -json -targets /targets/{scenario}.jsonl -rate {rate} "
             f"-conns {workers or OPEN_MAX_CONNS} -duration {duration_s}s -timeout 60s"
         )
+        if give_up:
+            cmd += f" -give-up-over {slo.SLO_P99_MS:g}ms"
         if self.item.api_style == "foam_rpc":
             cmd += f" -body-must-contain '{targets.FOAM_OK.decode()}'"
         dest = f"/out/{out_name}" if out_name else "/dev/null"

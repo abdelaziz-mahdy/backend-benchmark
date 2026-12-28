@@ -3,7 +3,7 @@ import json
 import bench
 
 PG18 = {"db": "postgres:18.6", "loadpump": "bench-loadpump:0.1.0"}
-PG19 = {"db": "postgres:19.0", "loadpump": "bench-loadpump:0.2.1"}
+PG19 = {"db": "postgres:19.0", "loadpump": "bench-loadpump:0.3.0"}
 
 
 def make_run(runs, run_id, images, digest="sha256:app"):

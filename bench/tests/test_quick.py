@@ -1,6 +1,8 @@
 import json
 
-from benchlib import quick, recovery
+import pytest
+
+from benchlib import slo, quick, recovery
 
 
 def test_order_puts_writes_last():
@@ -102,7 +104,7 @@ class FakeStack:
     def write_targets(self, scenario):
         pass
 
-    def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
+    def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None, give_up=False):
         self.calls.append((rate, duration_s, workers))
         cap = self.capacity if rate else self.closed.get(workers, self.capacity)
         sent = (rate or cap) * duration_s
@@ -149,7 +151,7 @@ def test_run_scenario_backs_off_when_the_confirm_misses(tmp_path, monkeypatch):
     fake(monkeypatch)
 
     class Drifting(FakeStack):
-        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
+        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None, give_up=False):
             # 30 s holds see a lower limit than 15 s steps (a table that grows).
             if duration_s == quick.CONFIRM_S:
                 self.limit = 8_200
@@ -159,8 +161,8 @@ def test_run_scenario_backs_off_when_the_confirm_misses(tmp_path, monkeypatch):
 
     stack = Drifting(tmp_path)
     result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
-    # 8.9k misses, 95% (8,450) misses, 90% (8,000) holds.
-    assert rates(stack)[-4:] == [8_900, 8_450, 8_000, 20_000]
+    # 8.9k misses twice, 95% (8,450) misses twice, 90% (8,000) holds.
+    assert rates(stack)[-6:] == [8_900, 8_900, 8_450, 8_450, 8_000, 20_000]
     assert result["quick"]["sustained_rps"] == 8_000 and result["quick"]["confirmed"]
 
 
@@ -275,6 +277,31 @@ def test_next_confirm_steps_down_or_under_what_it_answered():
     assert quick.next_confirm_rate(20_700, {"target_rps": 20_700, "ok_rps": 11_108.8}) == 19_650
     # Collapsed with every reply slow (Phoenix no_db): not a stop at the floor.
     assert quick.next_confirm_rate(52_500, {"target_rps": 52_500, "ok_rps": 25_485.9}) == 49_900
+    # Gave up after a second or two: too short to say what it keeps up.
+    assert quick.next_confirm_rate(10_000, {"target_rps": 10_000, "ok_rps": 8_000.0, "stopped_s": 1.4}) == 9_500
+
+
+def test_a_step_that_gave_up_counts_over_the_time_it_ran():
+    summary = {"requests": 2_000, "success": 1_990, "stopped_s": 2.0, "span_s": 2.6,
+               "latency_ms": {"p50": 90.0, "p90": 180.0, "p99": 400.0}}
+    row = quick.phase_row("search", 1_000, 15, summary)
+    assert (row["achieved_rps"], row["ok_rps"], row["dropped"], row["stopped_s"]) == (1_000, 995, 0, 2.0)
+    assert not slo.passes(row)
+    # The full step: nothing stopped it.
+    assert quick.phase_row("search", 1_000, 15, {**summary, "stopped_s": 0, "requests": 15_000})["stopped_s"] == 0
+
+
+def test_only_steps_with_a_verdict_give_up_early(tmp_path, monkeypatch):
+    fake(monkeypatch)
+    asked = {}
+
+    class Watching(FakeStack):
+        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None, give_up=False):
+            asked.setdefault(out_name.split("-")[-1].removesuffix(".json") if rate else "closed", set()).add(give_up)
+            return super().load(scenario, rate, duration_s, out_name, workers, cpuset, give_up)
+
+    quick.run_scenario(Watching(tmp_path), "no_db", tmp_path, "sha", 4, FakeSampler(), 10)
+    assert asked == {"closed": {False}, "search": {True}, "confirm": {True}, "burst": {False}}
 
 
 def test_confirm_keeps_stepping_down_until_a_hold_passes(tmp_path, monkeypatch):
@@ -282,7 +309,7 @@ def test_confirm_keeps_stepping_down_until_a_hold_passes(tmp_path, monkeypatch):
 
     class Tiring(FakeStack):
         # Holds 9,000 for 15 s, but only 7,200 for 30 s, answering 7,500.
-        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
+        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None, give_up=False):
             if duration_s == quick.CONFIRM_S:
                 self.limit, self.capacity = 7_200, 7_500
             r = super().load(scenario, rate, duration_s, out_name, workers, cpuset)
@@ -301,7 +328,7 @@ def test_a_miss_before_anything_passed_is_tried_again(tmp_path, monkeypatch):
 
     class Cold(FakeStack):
         # The first fixed-rate step runs cold and misses whatever the rate.
-        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
+        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None, give_up=False):
             self.cold = getattr(self, "cold", 1)
             if rate and self.cold:
                 self.cold -= 1
@@ -325,3 +352,31 @@ def test_a_miss_after_a_pass_is_not_tried_again(tmp_path, monkeypatch):
     quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
     search = [r for r, d, _ in stack.calls if d == quick.SEARCH_STEP_S]
     assert search == [8_000, 9_200, 8_600, 8_900]
+
+
+def test_calibration_stops_when_the_load_tool_does_not_run(tmp_path):
+    from types import SimpleNamespace
+    from benchlib import calibrate
+    # What an earlier run left behind must not pass for a measurement.
+    (tmp_path / "calibrate-default-128.json").write_text(json.dumps({"success": 10, "span_s": 1}))
+    broken = SimpleNamespace(load=lambda *a, **kw: SimpleNamespace(returncode=127, stdout="", stderr="not found"))
+    with pytest.raises(SystemExit, match="not found"):
+        calibrate._best(broken, tmp_path, "default", None)
+
+
+def test_one_missed_hold_gets_a_second_try(tmp_path, monkeypatch):
+    fake(monkeypatch)
+
+    class Hiccup(FakeStack):
+        """The first hold misses at a rate it can keep up."""
+        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None, give_up=False):
+            first = duration_s == quick.CONFIRM_S and not any(c[1] == quick.CONFIRM_S for c in self.calls)
+            limit, self.limit = self.limit, 0 if first else self.limit
+            res = super().load(scenario, rate, duration_s, out_name, workers, cpuset, give_up)
+            self.limit = limit
+            return res
+
+    stack = Hiccup(tmp_path)
+    q = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)["quick"]
+    assert rates(stack)[-3:] == [8_900, 8_900, 20_000]
+    assert q["sustained_rps"] == 8_900 and q["confirmed"]

@@ -139,7 +139,7 @@ export function phaseDetails(run: RunSummary, bars: PhaseBar[]): string[] {
       case 'confirm':
         return b.pass
           ? `The best rate the search found, held for ${whole(n('confirm_seconds', 30))} s: ${whole(b.achieved)} a second; ${within}. This is the result.`
-          : `${capFirst(asked)} and got ${whole(b.achieved)}, but ${missText(run, b)}. ${next?.kind === 'confirm' ? 'So it confirms a lower rate next.' : 'Nothing held for the whole confirm.'}`;
+          : `${capFirst(asked)} and got ${whole(b.achieved)}, but ${missText(run, b)}. ${next?.kind === 'confirm' ? (next.asked === b.asked ? 'It gets a second try.' : 'So it confirms a lower rate next.') : 'Nothing held for the whole confirm.'}`;
       case 'burst':
         return `${capFirst(asked)}, ${n('burst_factor', 2)}× the peak, for ${whole(n('burst_seconds', 10))} s, to see what gets through. It answered ${whole(b.achieved)} a second and ${b.errorRate >= 0.005 ? `${percent(b.errorRate)} failed` : 'none failed'}.`;
     }
