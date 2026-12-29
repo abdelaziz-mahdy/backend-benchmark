@@ -309,6 +309,12 @@ function growText(run: RunSummary): string {
   return typeof g === 'number' ? ` While steps hold, each next one is ${pct(Math.round((g - 1) * 100) / 100)} higher.` : '';
 }
 
+function againText(run: RunSummary): string {
+  const { search_start_seconds: start, search_again_under_share: under } = run.params;
+  if (typeof under === 'number') return ` A step that misses under ${pct(under)} of the peak runs once more, as one short pause of the machine can cause that.`;
+  return typeof start === 'number' ? ` If that is in its first ${start} seconds, it runs once more.` : '';
+}
+
 function confirmText(run: RunSummary): string {
   const seconds = num(run, 'confirm_seconds', 30);
   const step = run.params.confirm_step_share;
@@ -332,7 +338,7 @@ function searchLoad(run: RunSummary): string {
       ],
       [
         'Search for the limit:',
-        `steady steps of ${num(run, 'search_step_seconds', 15)} seconds, each at one rate, starting at ${pct(num(run, 'search_start_share', 0.8))} of the peak. A step holds when 99 of every 100 replies come back within ${msText(slo.p99Ms)}, ${errorPhrase(run)}, and it answers at least ${pct(slo.servedRatio)} of what was sent.${run.params.give_up_early === true ? ' A step that can no longer hold ends early.' : ''}${typeof run.params.search_start_seconds === 'number' ? ` If that is in its first ${run.params.search_start_seconds} seconds, it runs once more.` : ''}${growText(run)}`,
+        `steady steps of ${num(run, 'search_step_seconds', 15)} seconds, each at one rate, starting at ${pct(num(run, 'search_start_share', 0.8))} of the peak. A step holds when 99 of every 100 replies come back within ${msText(slo.p99Ms)}, ${errorPhrase(run)}, and it answers at least ${pct(slo.servedRatio)} of what was sent.${run.params.give_up_early === true ? ' A step that can no longer hold ends early.' : ''}${againText(run)}${growText(run)}`,
       ],
       [
         'Narrow it down:',

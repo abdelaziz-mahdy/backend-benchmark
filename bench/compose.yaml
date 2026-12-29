@@ -119,7 +119,7 @@ services:
   # to TARGETS_DIR; see benchlib/targets.py and loadgen/Dockerfile.
   loadpump:
     build: ./loadgen
-    image: bench-loadpump:0.5.0
+    image: bench-loadpump:0.5.2
     profiles: [load]
     cpuset: "${K6_CPUSET:-4-7}"
     volumes:

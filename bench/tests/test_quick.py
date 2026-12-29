@@ -194,7 +194,7 @@ def test_nothing_passes(tmp_path, monkeypatch):
     result = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
     q = result["quick"]
     assert q["sustained_rps"] == 0 and not q["confirmed"]
-    assert q["search_steps"] == quick.SEARCH_MAX_STEPS
+    assert q["search_steps"] == quick.SEARCH_MAX_STEPS + 1  # the first step runs twice, no other
 
 
 class FakeWatch:
@@ -327,9 +327,9 @@ def test_a_miss_before_anything_passed_is_tried_again(tmp_path, monkeypatch):
     fake(monkeypatch)
 
     class Cold(FakeStack):
-        # The first fixed-rate step runs cold and misses whatever the rate.
+        # The first two fixed-rate steps run cold and miss whatever the rate.
         def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None, give_up=False):
-            self.cold = getattr(self, "cold", 1)
+            self.cold = getattr(self, "cold", 2)
             if rate and self.cold:
                 self.cold -= 1
                 self.limit = 0
@@ -342,11 +342,11 @@ def test_a_miss_before_anything_passed_is_tried_again(tmp_path, monkeypatch):
     # 8k misses cold; 6.4k ... 7.85k pass and the search closes in under 8k;
     # 8k is tried again, passes, and the search goes on above it.
     search = [r for r, d, _ in stack.calls if d == quick.SEARCH_STEP_S]
-    assert search[0] == 8_000 and search.count(8_000) == 2
+    assert search[0] == 8_000 and search.count(8_000) == 3
     assert result["quick"]["sustained_rps"] > 8_000
 
 
-def test_a_miss_after_a_pass_is_not_tried_again(tmp_path, monkeypatch):
+def test_a_miss_near_the_peak_is_not_tried_again(tmp_path, monkeypatch):
     fake(monkeypatch)
     stack = FakeStack(tmp_path)
     quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)
@@ -403,3 +403,48 @@ def test_a_step_that_failed_at_its_start_runs_once_more(tmp_path, monkeypatch):
     search = [r for r, s, _ in stack.calls if r and s == quick.SEARCH_STEP_S]
     assert search[:3] == [8_000, 8_000, 9_200]
     assert q["sustained_rps"] >= 9_200
+
+
+def test_a_miss_well_under_the_peak_runs_once_more(tmp_path, monkeypatch):
+    fake(monkeypatch)
+
+    class Pause(FakeStack):
+        """A pause of the machine ends the first step after 4 s."""
+        paused = False
+
+        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None, give_up=False):
+            res = super().load(scenario, rate, duration_s, out_name, workers, cpuset, give_up)
+            if rate == 8_000 and not self.paused:
+                self.paused = True
+                f = self.rep_dir / out_name
+                f.write_text(json.dumps({**json.loads(f.read_text()), "stopped_s": 4, "latency_ms": {"p99": 150.0, "p90": 5.0}}))
+            return res
+
+    stack = Pause(tmp_path)
+    q = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)["quick"]
+    search = [r for r, s, _ in stack.calls if r and s == quick.SEARCH_STEP_S]
+    assert search == [8_000, 8_000, 9_200, 8_600, 8_900]
+    assert q["sustained_rps"] == 8_900
+
+
+def test_a_hold_that_ended_at_its_start_does_not_count(tmp_path, monkeypatch):
+    fake(monkeypatch)
+
+    class Upset(FakeStack):
+        """The first hold misses late, the second at once, the third passes."""
+        holds = 0
+
+        def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None, give_up=False):
+            res = super().load(scenario, rate, duration_s, out_name, workers, cpuset, give_up)
+            if duration_s == quick.CONFIRM_S:
+                self.holds += 1
+                if self.holds < 3:
+                    f = self.rep_dir / out_name
+                    f.write_text(json.dumps({**json.loads(f.read_text()), "stopped_s": [20, 0.9][self.holds - 1],
+                                             "latency_ms": {"p99": 400.0, "p90": 300.0}}))
+            return res
+
+    stack = Upset(tmp_path)
+    q = quick.run_scenario(stack, "db_read", tmp_path, "sha256:x", 4, FakeSampler(), 10)["quick"]
+    assert rates(stack)[-4:] == [8_900, 8_900, 8_900, 20_000]
+    assert q["sustained_rps"] == 8_900 and q["confirmed"]
