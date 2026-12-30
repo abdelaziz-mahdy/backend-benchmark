@@ -639,7 +639,7 @@ function meaningText(id: string, run: RunSummary): string {
     case 'bytes_out':
       return 'how many bytes each request took on the wire: request line, headers and body.';
     case 'burst_achieved_rps':
-      return 'requests a second answered without an error while twice its peak was sent.';
+      return 'requests a second answered without an error when twice its peak was sent for 10 seconds. Answers that came after those 10 seconds count too, so a slow framework can look faster here than it is.';
     case 'burst_error_rate':
       return 'the share of requests that failed during the burst.';
     case 'burst_p99_ms':

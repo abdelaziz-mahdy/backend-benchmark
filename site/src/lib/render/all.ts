@@ -85,7 +85,7 @@ export const ALL_MEASURES: MeasureDef[] = [
   {
     id: 'burst',
     label: 'Burst: replies a second',
-    meaning: 'how many replies a second got through while we sent twice its peak for 10 seconds',
+    meaning: 'how many requests a second got an answer, some of them late, when we sent twice its peak for 10 seconds',
     higher: true,
     value: (r) => burstOkRps(r.quick),
     format: (v) => whole(v),
