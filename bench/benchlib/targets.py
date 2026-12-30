@@ -1,6 +1,6 @@
-"""Request lists for the vegeta load generator.
+"""Request lists for the load generator.
 
-vegeta replays a fixed list of requests round robin, so each scenario's mix
+loadpump replays a fixed list of requests round robin, so each scenario's mix
 (random ids, paged reads, writes) is drawn up front into a shuffled list long
 enough that the order never matters. The requests are the same ones
 scenarios/lib.js sends for k6, for every API style.
@@ -15,7 +15,7 @@ from . import appdata, foam_rpc, slo
 PAGE = 20
 # Paged reads start within the first PAGE_WINDOW rows; see scenarios/lib.js.
 PAGE_WINDOW = 200
-# Requests drawn per scenario. vegeta cycles through them, so this only has to
+# Requests drawn per scenario. loadpump cycles through them, so this only has to
 # be long enough that ids and the read/write mix look random.
 COUNT = 50_000
 
@@ -38,9 +38,8 @@ class Requests:
         self.base = base.rstrip("/")
         self.style = api_style
         self.rand = rand or random.Random(0)
-        # Go's HTTP client asks for gzip on its own unless the request names an
-        # encoding, and then hides the compression. k6 asks for none, so every
-        # request names one: gzip only for the variants that test it.
+        # Every request names an encoding, so no load tool's default decides
+        # it: gzip only for the variants that test it.
         self.encoding = "gzip" if accept_gzip else "identity"
 
     def _target(self, method, path, body=None, content_type=None, extra=None):
@@ -164,31 +163,11 @@ class Requests:
         raise ValueError(f"unknown scenario {scenario}")
 
 
-# Headers Go's client adds to every request: Host, User-Agent, and vegeta's
-# sequence number (about six digits during a step).
-GO_HEADERS = ["User-Agent: Go-http-client/1.1", "X-Vegeta-Seq: 000000"]
-
-
-def head_bytes(target):
-    """Bytes of a target's HTTP/1.1 request line and header block, as Go's
-    client writes them."""
-    scheme_host, _, path = target["url"].partition("//")[2].partition("/")
-    lines = [f"{target['method']} /{path} HTTP/1.1", f"Host: {scheme_host}", *GO_HEADERS]
-    if "body" in target:
-        lines.append(f"Content-Length: {len(base64.b64decode(target['body']))}")
-    lines += [f"{k}: {v}" for k, vs in target["header"].items() for v in vs]
-    return sum(len(line) + 2 for line in lines) + 2
-
-
 def write(path, scenario, api_style, base, accept_gzip=False, count=COUNT, seed=0):
-    """Write the scenario's request list as vegeta JSON targets, one per line.
-    Returns the mean request head size in bytes, for loadgen/summary."""
+    """Write the scenario's request list as JSON targets (vegeta's format),
+    one per line."""
     reqs = Requests(base, api_style, accept_gzip, random.Random(seed))
-    total = 0
     with open(path, "w") as f:
         for _ in range(count):
-            t = reqs.pick(scenario)
-            total += head_bytes(t)
-            f.write(json.dumps(t, separators=(",", ":")))
+            f.write(json.dumps(reqs.pick(scenario), separators=(",", ":")))
             f.write("\n")
-    return total / count

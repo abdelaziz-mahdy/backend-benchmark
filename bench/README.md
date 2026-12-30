@@ -31,9 +31,9 @@ about three minutes:
 |---|---|---|
 | warm-up | closed loop, 256 workers, 20 s (10 s after the first scenario) | |
 | probe-64, probe-256 | closed loops, 64 then 256 workers, 10 s each | peak: the most successful replies per second of the two (some backends slow down with many requests in flight) |
-| search | fixed-rate steps of 15 s: first 80% of peak, then 15% higher after each pass until one fails, then halfway between the best rate that passed the SLO and the lowest that failed (60% of a miss if nothing passed yet), up to 7 steps, until the two are within 4% of peak. A passing step raises the peak | the limit, to within 4% of peak |
-| confirm | 5 s idle, then fixed rate for 30 s at the best search rate; on a miss, at 95%, 90% and 85% of it until one holds | the headline: the highest confirmed rate |
-| burst | fixed rate, 2× peak, 10 s | errors, p99, what got through |
+| search | fixed-rate steps of 15 s: first 80% of peak, then 15% higher after each pass until one fails, then halfway between the best rate that passed the SLO and the lowest that failed (60% of a miss if nothing passed yet), up to 7 steps, until the two are within 4% of peak. A passing step raises the peak. A step ends early once it cannot pass any more: over 1% of all the requests it would send were slow or failed. A miss under 90% of the peak runs once more, and so does one under the peak that ended in its first 2 s: the backend has just answered more than that, so a pause of the machine or its disk is the likelier cause | the limit, to within 4% of peak |
+| confirm | 5 s idle (or the wait after a miss), then fixed rate for 30 s at the best search rate. A rate is out when it misses twice, since one short pause of the machine can end a hold (one miss per rate in the first 2 s is not counted); then 95%, 90%, 85% of it and so on until one holds | the headline: the highest confirmed rate |
+| burst | fixed rate, 2× peak, 10 s | errors, p99, what got through (requests sent in those 10 s and answered, however late, divided by 10 s; reads high for a backend that needs long to work off the queue) |
 | recovery | health path polled after the burst | seconds until it answers fast (under 100 ms) three times in a row |
 | confirm (after burst) | only if the burst got its full rate through without errors (p99 not asked): 80% of what it got through, 30 s | the closed loops understated this backend, so this hold can raise the headline and the peak |
 
@@ -48,9 +48,9 @@ the load generator's summaries (`vg-<rate>-<phase>.json` for fixed rates,
 `vg-<phase>.json` for the closed loops), and `meta.json` with a `quick` summary.
 
 **Adapting to the machine.** Once per run, before the first backend, a
-do-nothing Go server (`bench/calibrate/`) runs on the app and database cores
-and the load tool hits it from its own cores; the best rate is stored in
-`run.json` as `params.loadgen` (total and per core). A probe within 90% of
+do-nothing server (`bench/calibrate/`) runs on the app's cores and the load
+tool hits it from its own cores; the best rate is stored in `run.json` as
+`params.loadgen` (total and per core). A probe within 90% of
 that ceiling, scaled to the cores it ran on, or a load tool that used nearly
 all of its cores, marks the scenario `loadgen_bound`: the number says how fast
 the tool is, not the backend. `no_db` leaves Postgres idle, so its phases give

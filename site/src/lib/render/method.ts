@@ -309,11 +309,17 @@ function growText(run: RunSummary): string {
   return typeof g === 'number' ? ` While steps hold, each next one is ${pct(Math.round((g - 1) * 100) / 100)} higher.` : '';
 }
 
+function againText(run: RunSummary): string {
+  const { search_start_seconds: start, search_again_under_share: under } = run.params;
+  if (typeof under === 'number') return ` A step that misses under ${pct(under)} of the peak runs once more, as one short pause of the machine can cause that.`;
+  return typeof start === 'number' ? ` If that is in its first ${start} seconds, it runs once more.` : '';
+}
+
 function confirmText(run: RunSummary): string {
   const seconds = num(run, 'confirm_seconds', 30);
   const step = run.params.confirm_step_share;
   if (typeof step === 'number') {
-    return `after a short pause, ${seconds} seconds at the best rate. If it does not hold, again ${pct(step)} lower, or just under what it answered if that is lower, until one holds. The rate that holds is the result.`;
+    return `after a short pause, ${seconds} seconds at the best rate. If it does not hold${run.params.confirm_tries === 2 ? ' twice' : ''}, again ${pct(step)} lower, or just under what it answered if that is lower, until one holds. The rate that holds is the result.`;
   }
   const backoffs = (Array.isArray(run.params.confirm_backoffs) ? run.params.confirm_backoffs : []).filter((x): x is number => typeof x === 'number').map(pct);
   if (!backoffs.length) return `${seconds} seconds at the best rate. That rate is the result.`;
@@ -332,7 +338,7 @@ function searchLoad(run: RunSummary): string {
       ],
       [
         'Search for the limit:',
-        `steady steps of ${num(run, 'search_step_seconds', 15)} seconds, each at one rate, starting at ${pct(num(run, 'search_start_share', 0.8))} of the peak. A step holds when 99 of every 100 replies come back within ${msText(slo.p99Ms)}, ${errorPhrase(run)}, and it answers at least ${pct(slo.servedRatio)} of what was sent.${growText(run)}`,
+        `steady steps of ${num(run, 'search_step_seconds', 15)} seconds, each at one rate, starting at ${pct(num(run, 'search_start_share', 0.8))} of the peak. A step holds when 99 of every 100 replies come back within ${msText(slo.p99Ms)}, ${errorPhrase(run)}, and it answers at least ${pct(slo.servedRatio)} of what was sent.${run.params.give_up_early === true ? ' A step that can no longer hold ends early.' : ''}${againText(run)}${growText(run)}`,
       ],
       [
         'Narrow it down:',
@@ -518,9 +524,10 @@ function image(key: string, img: string, images: Record<string, unknown>): [stri
     case 'db':
       return ['Database', `PostgreSQL ${version}`];
     case 'k6':
-      return 'vegeta' in images ? ['Database filled by', `k6 ${version} (it adds the starting rows before the test)`] : ['Testing tool version', `k6 ${version}`];
+      return 'vegeta' in images || 'loadpump' in images ? ['Database filled by', `k6 ${version} (it adds the starting rows before the test)`] : ['Testing tool version', `k6 ${version}`];
     case 'vegeta':
-      return ['Testing tool version', `vegeta ${version}`];
+    case 'loadpump':
+      return ['Testing tool version', `${key} ${version}`];
     case 'pgbouncer':
       return ['Database connection sharer', `PgBouncer ${version} (it lets many requests share a few database connections)`];
     default:
@@ -632,7 +639,7 @@ function meaningText(id: string, run: RunSummary): string {
     case 'bytes_out':
       return 'how many bytes each request took on the wire: request line, headers and body.';
     case 'burst_achieved_rps':
-      return 'requests a second answered without an error while twice its peak was sent.';
+      return 'requests a second answered without an error when twice its peak was sent for 10 seconds. Answers that came after those 10 seconds count too, so a slow framework can look faster here than it is.';
     case 'burst_error_rate':
       return 'the share of requests that failed during the burst.';
     case 'burst_p99_ms':

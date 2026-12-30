@@ -129,7 +129,7 @@ export function phaseDetails(run: RunSummary, bars: PhaseBar[]): string[] {
         const said = b.pass
           ? `${capFirst(asked)} for ${whole(n('search_step_seconds', 15))} s and got ${whole(b.achieved)}; ${within}. It held.`
           : `${capFirst(asked)} and got ${whole(b.achieved)}, but ${missText(run, b)}.`;
-        if (next?.kind === 'tryStep') return `${said} ${b.pass ? 'So the next try asks for more.' : 'So the next try asks for less.'}`;
+        if (next?.kind === 'tryStep') return `${said} ${b.pass ? 'So the next try asks for more.' : next.asked === b.asked ? 'That was only its start, so it runs once more.' : 'So the next try asks for less.'}`;
         return `${said} The search ends here${best > 0 ? `: the best rate that held was ${whole(best)} a second` : ''}.`;
       }
       case 'hold':
@@ -139,7 +139,7 @@ export function phaseDetails(run: RunSummary, bars: PhaseBar[]): string[] {
       case 'confirm':
         return b.pass
           ? `The best rate the search found, held for ${whole(n('confirm_seconds', 30))} s: ${whole(b.achieved)} a second; ${within}. This is the result.`
-          : `${capFirst(asked)} and got ${whole(b.achieved)}, but ${missText(run, b)}. ${next?.kind === 'confirm' ? 'So it confirms a lower rate next.' : 'Nothing held for the whole confirm.'}`;
+          : `${capFirst(asked)} and got ${whole(b.achieved)}, but ${missText(run, b)}. ${next?.kind === 'confirm' ? (next.asked === b.asked ? 'It gets a second try.' : 'So it confirms a lower rate next.') : 'Nothing held for the whole confirm.'}`;
       case 'burst':
         return `${capFirst(asked)}, ${n('burst_factor', 2)}× the peak, for ${whole(n('burst_seconds', 10))} s, to see what gets through. It answered ${whole(b.achieved)} a second and ${b.errorRate >= 0.005 ? `${percent(b.errorRate)} failed` : 'none failed'}.`;
     }

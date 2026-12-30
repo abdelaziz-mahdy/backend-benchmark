@@ -17,7 +17,7 @@ FAST_S = 0.1  # a health answer slower than this means the backlog is not draine
 CONSECUTIVE = 3
 TIMEOUT_S = 30.0
 SETTLE_S = 5.0
-POLL_S = 1.0
+POLL_S = 0.25
 # After a restart the app is cold (JIT, pools). Hitting it straight away at
 # its last passing rate stalled FOAM3 for good (p99 4.4 s at 16,000 a second
 # on 2026-11-19), and every later probe failed. So the runner climbs back

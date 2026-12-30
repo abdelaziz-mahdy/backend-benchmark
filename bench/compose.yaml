@@ -117,9 +117,9 @@ services:
   # The load generator for the load steps (k6 above still seeds the database
   # and runs the smoke checks). bench.py writes each scenario's request list
   # to TARGETS_DIR; see benchlib/targets.py and loadgen/Dockerfile.
-  vegeta:
+  loadpump:
     build: ./loadgen
-    image: bench-vegeta:12.13.0
+    image: bench-loadpump:0.5.2
     profiles: [load]
     cpuset: "${K6_CPUSET:-4-7}"
     volumes:

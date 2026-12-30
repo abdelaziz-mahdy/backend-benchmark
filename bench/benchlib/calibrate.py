@@ -1,6 +1,6 @@
 """The fastest any backend can score on this machine.
 
-Once per run, a do-nothing Go server (bench/calibrate) runs on the app's own
+Once per run, a do-nothing server (bench/calibrate) runs on the app's own
 cores and the load tool hits it with closed loops, once from its usual cores
 and once from the no_db layout (its cores plus the idle database cores). The
 best rate of each is the ceiling for that layout: past it, the load tool and
@@ -24,7 +24,9 @@ def calibration_item():
 
 
 def _best(stack, out_dir, layout, cpuset, scenario="no_db"):
-    stack.load(scenario, 0, WARMUP_S, workers=WORKERS[0], cpuset=cpuset)
+    warm = stack.load(scenario, 0, WARMUP_S, workers=WORKERS[0], cpuset=cpuset)
+    if warm.returncode != 0:  # else the last run's files would be read as this one's
+        raise SystemExit(f"the load tool does not run:\n{(warm.stdout + warm.stderr)[-2000:]}")
     best, best_workers = 0.0, None
     for w in WORKERS:
         name = f"calibrate-{layout}-{w}.json"

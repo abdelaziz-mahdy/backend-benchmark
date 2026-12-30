@@ -127,8 +127,9 @@ def read_timeseries(path):
 def rep_bytes(rep_dir, steps):
     """Bytes a request at the rep's result step (the busiest that passed, or
     the first step when none did), from the load generator's own counters:
-    replies in (status line, headers and body), requests out. v3 runs keep
-    vegeta's step summary (vg-*.json), older runs k6's (k6-*.json)."""
+    replies in (status line, headers and body), requests out. Runs since v3
+    keep the load tool's step summary as vg-*.json (named after vegeta),
+    older runs k6's (k6-*.json)."""
     passing = [s for s in steps if s["pass"]]
     step = max(passing, key=lambda s: s["target_rps"]) if passing else min(steps, key=lambda s: s["target_rps"])
     rate = int(step["target_rps"])

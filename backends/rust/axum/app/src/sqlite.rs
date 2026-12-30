@@ -11,8 +11,17 @@
 //! SQLite from many threads. rusqlite calls block, so deadpool-sqlite runs
 //! each on tokio's blocking threads (`interact`).
 //!
+//! SQLite copies the WAL back into the file by itself, but can only start it
+//! over when no read is running, which under steady load never happens: the
+//! log then grows without end and slows every read. So every
+//! CHECKPOINT_EVERY writes, the writer waits for the running reads to finish
+//! and starts the log over (`wal_checkpoint(RESTART)`), as SQLite's own
+//! documentation advises for this case.
+//!
 //! On first start the file gets the Everyday use rows that
 //! bench/sql/app_schema.sql gives Postgres: the same ids, text and times.
+
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use axum::{
     extract::{Path, Query, State},
@@ -31,6 +40,7 @@ use crate::models::{NewNote, Note, Page};
 
 const PATH: &str = "/data/bench.db";
 const READERS: usize = 20;
+const CHECKPOINT_EVERY: u64 = 1_000;
 const USERS: i64 = 1000;
 const POSTS: i64 = 50_000;
 const BODY_TAIL: &str = ": this is a seeded post body, long enough that a feed of twenty \
@@ -149,6 +159,24 @@ where
     conn.interact(f).await.map_err(internal_error)?.map_err(internal_error)
 }
 
+/// Runs a write on the one writing connection.
+async fn write<T, F>(db: &Db, f: F) -> Result<T, Response>
+where
+    T: Send + 'static,
+    F: FnOnce(&mut rusqlite::Connection) -> rusqlite::Result<T> + Send + 'static,
+{
+    static WRITES: AtomicU64 = AtomicU64::new(0);
+    with(&db.write, move |c| {
+        let row = f(c)?;
+        if (WRITES.fetch_add(1, Ordering::Relaxed) + 1) % CHECKPOINT_EVERY == 0 {
+            // Busy or not, the write itself is done; the next turn tries again.
+            let _ = c.query_row("PRAGMA wal_checkpoint(RESTART)", [], |_| Ok(()));
+        }
+        Ok(row)
+    })
+    .await
+}
+
 async fn health(State(db): State<Db>) -> Response {
     match with(&db.read, |c| c.query_row("SELECT 1", [], |r| r.get::<_, i64>(0))).await {
         Ok(_) => "ok".into_response(),
@@ -190,7 +218,7 @@ async fn get_note(State(db): State<Db>, Path(id): Path<i32>) -> Response {
 }
 
 async fn create_note(State(db): State<Db>, Json(n): Json<NewNote>) -> Response {
-    let row = with(&db.write, move |c| {
+    let row = write(&db, move |c| {
         c.prepare_cached("INSERT INTO note (title, content) VALUES (?1, ?2) RETURNING id, title, content")?
             .query_row(params![n.title, n.content], note)
     })
@@ -256,7 +284,7 @@ async fn create_post(UserId(user_id): UserId, State(db): State<Db>, Json(input):
     }
     let PostIn { title, body } = input;
     let now = Utc::now().timestamp_micros();
-    let row = with(&db.write, move |c| {
+    let row = write(&db, move |c| {
         let id: i64 = c
             .prepare_cached("INSERT INTO post (user_id, title, body, created_at) VALUES (?1, ?2, ?3, ?4) RETURNING id")?
             .query_row(params![user_id, &title, &body, now], |r| r.get(0))?;

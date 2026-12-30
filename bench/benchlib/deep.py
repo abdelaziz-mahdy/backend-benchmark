@@ -1,4 +1,4 @@
-"""Deep mode (methodology v3): the fixed-rate step search. Climbs doubling
+"""Deep mode (methodology v7): the fixed-rate step search. Climbs doubling
 rates until a step misses the SLO, then halves the gap. Hours per full run;
 quick mode (quick.py) is the default. See bench/README.md."""
 import time
@@ -33,7 +33,7 @@ def run_rep(stack, item, scenario, steps, rep_dir, digest, k6_cores, best=0, bes
         begin = time.time()
         res = stack.load(scenario, rate, slo.STEP_SECONDS, out_name=f"vg-{rate:05d}.json")
         end = time.time()
-        row = slo.step_from_vegeta(rate, slo.STEP_SECONDS, read_summary(rep_dir / f"vg-{rate:05d}.json"))
+        row = slo.step_from_loadgen(rate, slo.STEP_SECONDS, read_summary(rep_dir / f"vg-{rate:05d}.json"))
         row.update(usage_fields(sampler, begin, end, k6_cores))
         row["refine"] = refine
         row["k6_exit"] = res.returncode

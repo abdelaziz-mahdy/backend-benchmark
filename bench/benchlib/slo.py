@@ -8,7 +8,8 @@ import statistics
 # v3: vegeta replaces k6 for the load steps (k6 added 10 ms or more to p99
 # from 20,000 requests/s and topped out near 48,000), and the ladder ends at
 # 80,000, the most vegeta sends cleanly on 4 cores.
-METHODOLOGY = "v3"
+# v7: loadpump replaces vegeta (v4 to v6 are quick mode's).
+METHODOLOGY = "v7"
 STEPS = [250, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 80000]
 STEP_SECONDS = 30
 WARMUP_SECONDS = 30
@@ -61,10 +62,10 @@ def step_from_k6(target_rps, duration_s, summary):
     }
 
 
-def step_from_vegeta(target_rps, duration_s, summary):
-    """Turn the load generator's step summary (loadgen/summary) into one step
-    row with the same keys as step_from_k6. vegeta never drops a request: when
-    it falls behind it sends fewer, so dropped is what it did not send."""
+def step_from_loadgen(target_rps, duration_s, summary):
+    """Turn the load generator's step summary (loadpump -json) into one step
+    row with the same keys as step_from_k6. When every connection is busy it
+    falls behind and sends fewer, so dropped is what it did not send."""
     reqs = summary.get("requests", 0)
     lat = summary.get("latency_ms", {})
     failed = reqs - summary.get("success", 0) + summary.get("rpc_failed", 0)

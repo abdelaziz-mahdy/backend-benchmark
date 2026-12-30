@@ -17,9 +17,12 @@ PORT = int(os.environ.get("BENCH_PORT", "18000"))
 # Overrides compose.yaml's "name: bench" so two stacks can coexist.
 PROJECT = os.environ.get("COMPOSE_PROJECT_NAME", "bench")
 HEALTH_TIMEOUT_S = 240
-# vegeta's open model keeps at most this many requests in flight, as k6's
-# 10,000 VUs did: when all are busy it falls behind and sends fewer.
-OPEN_MAX_WORKERS = 10000
+# A fixed-rate step opens at most this many connections, as a proxy in front
+# of the app would. When all are busy, requests wait their turn and the wait
+# counts as latency. With 10,000, a pause of a few ms opened thousands of
+# connections at once and grew into a long one (Axum, no_db at 200,000 a
+# second, 2026-12-28: p99 365 ms, against 36 ms with 1,000).
+OPEN_MAX_CONNS = 1000
 
 
 def log(msg):
@@ -62,7 +65,6 @@ class Stack:
             OUT_DIR=str(out_dir or BENCH / ".tmp"),
             TARGETS_DIR=str(BENCH / ".tmp" / "targets" / item.key),
         )
-        self.request_head = {}
 
     def _cmd(self, *args, load=False):
         cmd = ["docker", "compose", "-f", str(BENCH / "compose.yaml"), "--project-directory", str(BENCH)]
@@ -110,37 +112,35 @@ class Stack:
         return self.run(*args, load=True)
 
     def write_targets(self, scenario):
-        """The scenario's request list for vegeta, in TARGETS_DIR."""
+        """The scenario's request list for the load tool, in TARGETS_DIR."""
         out = Path(self.env["TARGETS_DIR"])
         out.mkdir(parents=True, exist_ok=True)
-        self.request_head[scenario] = targets.write(
+        targets.write(
             out / f"{scenario}.jsonl", scenario, self.item.api_style, "http://benchmark:8000",
             accept_gzip=self.item.variant.accept_gzip,
         )
 
-    def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None):
-        """One load phase with vegeta. With a rate, a fixed-rate (open model)
-        step; with rate 0 and workers, a closed loop: that many workers each
+    def load(self, scenario, rate, duration_s, out_name=None, workers=None, cpuset=None, give_up=False):
+        """One load phase with loadpump. With a rate, a fixed-rate (open model)
+        step on at most OPEN_MAX_CONNS connections, or workers if given; with
+        rate 0 and workers, a closed loop: that many workers each
         send the next request as soon as the last reply arrives, which
-        measures the most the app answers. Results stream straight into
-        loadgen/summary, which writes out_name (a JSON) to OUT_DIR. Whole
-        replies are read, so their sizes count, as k6 counted them."""
-        foam = self.item.api_style == "foam_rpc"
-        if rate:
-            pace = f"-rate={rate}/s -max-workers={OPEN_MAX_WORKERS}"
-        else:
-            pace = f"-rate=0 -workers={workers} -max-workers={workers}"
-        attack = (
-            f"vegeta attack -format=json -targets=/targets/{scenario}.jsonl {pace} "
-            f"-duration={duration_s}s -timeout=60s"
+        measures the most the app answers. With give_up, a fixed-rate step
+        ends as soon as it is sure to miss the SLO: more than 1% of all the
+        requests it would send were slow, or failed. The result, one JSON,
+        goes to out_name in OUT_DIR."""
+        cmd = (
+            f"loadpump -json -targets /targets/{scenario}.jsonl -rate {rate} "
+            f"-conns {workers or OPEN_MAX_CONNS} -duration {duration_s}s -timeout 60s"
         )
-        summary = f"summary -request-head-bytes={self.request_head.get(scenario, 0):.1f}"
-        if foam:
-            summary += f" -body-must-contain '{targets.FOAM_OK.decode()}'"
+        if give_up:
+            cmd += f" -give-up-over {slo.SLO_P99_MS:g}ms"
+        if self.item.api_style == "foam_rpc":
+            cmd += f" -body-must-contain '{targets.FOAM_OK.decode()}'"
         dest = f"/out/{out_name}" if out_name else "/dev/null"
         # cpuset: run the load tool on other cores than K6_CPUSET (quick mode
         # gives no_db the idle database cores as well).
-        return self.run("run", "--rm", "--no-deps", "vegeta", f"set -o pipefail; {attack} | {summary} > {dest}",
+        return self.run("run", "--rm", "--no-deps", "loadpump", f"{cmd} > {dest}",
                         load=True, env={"K6_CPUSET": cpuset} if cpuset else None)
 
     def logs(self):

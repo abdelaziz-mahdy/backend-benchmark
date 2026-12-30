@@ -254,7 +254,7 @@ export function methodName(methodology: string): string {
 export function loadTool(methodology: string): string {
   if (methodology === 'v1') return 'Locust';
   if (methodology === 'v2' || methodology === 'v2.1') return 'k6';
-  return 'vegeta';
+  return Number.parseInt(methodNumber(methodology), 10) >= 7 ? 'loadpump' : 'vegeta';
 }
 
 /** "2.1" from "v2.1". */
@@ -594,7 +594,7 @@ export function metricMeaning(id: string, run: RunSummary): string {
     case 'rps_per_100mb':
       return 'Replies a second for every 100 MB of memory it used.';
     case 'burst_achieved_rps':
-      return 'Requests a second answered without an error while twice its peak was sent.';
+      return 'Requests a second answered without an error when twice its peak was sent for 10 seconds, late answers included.';
     case 'burst_error_rate':
       return 'Share of requests that failed during the burst.';
     case 'burst_p99_ms':

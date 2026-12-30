@@ -153,7 +153,7 @@ def test_refine_never_repeats_a_tested_rate():
 
 
 def test_methodology_is_v3():
-    assert slo.METHODOLOGY == "v3"
+    assert slo.METHODOLOGY == "v7"
 
 
 def test_ladder_ends_at_the_load_generators_clean_limit():

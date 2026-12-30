@@ -1,4 +1,4 @@
-"""Quick mode (methodology v6-quick), the default run: about three minutes per
+"""Quick mode (methodology v7-quick), the default run: about three minutes per
 scenario, one container per variant. Design:
 docs/superpowers/specs/2026-12-12-adaptive-quick-mode-design.md
 
@@ -18,10 +18,24 @@ Per scenario:
      search resumes above it: early steps can cost more per request than later ones
      (FOAM3 on 2026-12-13: about 290 us of processor per request in its first
      steps, 200 us later), so an early miss may only mean "not warm yet".
-  4. confirm: after COOLDOWN_S idle, CONFIRM_S at the best search rate; on a
-     miss, again CONFIRM_STEP lower (as a share of that rate), or just under
-     what the miss answered if that is lower and the miss did not collapse
-     (answer under CONFIRM_COLLAPSE of its rate), until one holds or the rate
+     A step that can no longer pass ends early (loadpump -give-up-over): more
+     than 1% of all the requests it would send were already slow or failed,
+     so its verdict is the one the full step would give. Failed steps were a
+     third of the running time (309 scenarios of v6-quick). Steps that pass
+     always run in full: replayed at 8 s, one in seven verdicts changed.
+     A step under SEARCH_AGAIN_UNDER of the peak that missed runs once more,
+     as does any under the peak that ended within SEARCH_START_S. The backend
+     has just answered more than that, so one pause of the machine or its disk
+     is the likelier cause, and a miss rules out every rate above it (Actix,
+     no_db, 2026-12-29: 285,000 missed by one 0.15 s pause and 213,750 became
+     the result; on its own it held 285,000 with every reply within 14 ms).
+  4. confirm: after COOLDOWN_S idle (a miss before it has already waited),
+     CONFIRM_S at the best search rate. A rate is out only when it misses
+     CONFIRM_TRIES times: one short pause of the machine can end a hold. One
+     hold per rate that ended within SEARCH_START_S is not counted: it says
+     more about the miss before it than about the rate. The next is CONFIRM_STEP lower (as a share of that rate), or just under what
+     the miss answered if that is lower and the miss did not collapse (answer
+     under CONFIRM_COLLAPSE of its rate), until one holds or the rate
      falls under CONFIRM_FLOOR of it. The confirmed hold is the headline; a
      15 s step can pass at a rate the app cannot keep up for 30 s (Express,
      Everyday use, 2026-12-12: 12,400 held for 15 s, then about 10,500 was
@@ -39,11 +53,11 @@ import shutil
 import time
 
 from . import power, recovery, slo
-from .stack import (PROJECT, health_probe, log, needs_seed, read_summary, start, usage_fields,
+from .stack import (OPEN_MAX_CONNS, PROJECT, health_probe, log, needs_seed, read_summary, start, usage_fields,
                     wait_healthy, write_csv, write_timeseries)
 from .stats import Sampler
 
-METHODOLOGY = "v6-quick"
+METHODOLOGY = "v7-quick"
 # Writes last, so the read scenarios see exactly the seeded table. app_mix
 # writes only to its own post table, so it can run before db_write.
 ORDER = ["no_db", "db_read", "db_mixed", "app_mix", "db_write"]
@@ -56,9 +70,12 @@ SEARCH_GROW = 1.15  # until a step fails, each pass grows the rate by this: a fi
 SEARCH_DROP = 0.6  # before any pass, a miss drops to this share of the missed rate
 SEARCH_STEP_S = 15
 SEARCH_MAX_STEPS = 7
+SEARCH_START_S = 2  # a step that ended this soon says nothing about the rate, only about the start
+SEARCH_AGAIN_UNDER = 0.9  # a miss under this share of the peak is tried once more
 SEARCH_PRECISION = 0.04  # stop when pass and fail are this close, as a share of peak
 RETEST_EXTRA_STEPS = 4  # steps the early-miss retest may add: itself and the search above it
 CONFIRM_S = 30
+CONFIRM_TRIES = 2  # holds at one rate before it counts as missed
 CONFIRM_STEP = 0.05  # after a missed hold, the next is this share of the best search rate lower...
 CONFIRM_UNDER = 0.95  # ...or this share of what the miss answered, if that is lower...
 CONFIRM_COLLAPSE = 0.75  # ...unless it answered under this share of its rate: then it collapsed
@@ -67,6 +84,7 @@ COOLDOWN_S = 5  # idle before a confirm, so a missed step's backlog can't spill 
 SUSTAIN_SHARE = 0.8  # of what a burst got through, for its recheck
 BURST_FACTOR = 2
 BURST_S = 10
+BURST_CONNS = 10000  # a burst is many clients at once, so it may open this many connections
 MIN_RATE = 50
 CEILING_SHARE = 0.9  # within this share of the load tool's ceiling = tool-limited
 
@@ -81,6 +99,9 @@ PARAMS = {
     "search_max_steps": SEARCH_MAX_STEPS,
     "search_precision_share": SEARCH_PRECISION,
     "confirm_seconds": CONFIRM_S,
+    "search_start_seconds": SEARCH_START_S,
+    "search_again_under_share": SEARCH_AGAIN_UNDER,
+    "confirm_tries": CONFIRM_TRIES,
     "confirm_step_share": CONFIRM_STEP,
     "confirm_under_share": CONFIRM_UNDER,
     "confirm_collapse_share": CONFIRM_COLLAPSE,
@@ -89,6 +110,9 @@ PARAMS = {
     "cooldown_seconds": COOLDOWN_S,
     "burst_factor": BURST_FACTOR,
     "burst_seconds": BURST_S,
+    "burst_connections": BURST_CONNS,
+    "fixed_rate_connections": OPEN_MAX_CONNS,
+    "give_up_early": True,
     "ceiling_share": CEILING_SHARE,
     "order": ORDER,
 }
@@ -104,23 +128,37 @@ def round_rate(rps):
 
 
 def phase_row(phase, rate, duration_s, summary, workers=0):
-    """One phase as a step row (slo.step_from_vegeta keys) plus phase,
+    """One phase as a step row (slo.step_from_loadgen keys) plus phase,
     workers and, for closed loops, rates over the measured span.
 
     A fixed-rate phase counts its answers over the seconds it sent load, like
     achieved_rps: its span also covers replies that came in late, and a few
     requests stuck until the 60 s timeout would double it (FOAM3, no_db,
     2026-12-14: 1,300 of 595,000 stuck, so 19,800 a second read as 9,600)."""
+    stopped = summary.get("stopped_s") or 0.0  # gave up this far in
+    duration_s = stopped or duration_s
     row = {"phase": phase, "workers": workers}
-    row.update(slo.step_from_vegeta(rate, duration_s, summary))
+    row.update(slo.step_from_loadgen(rate, duration_s, summary))
     span = summary.get("span_s") or duration_s
     seconds = duration_s if rate else span
+    row["stopped_s"] = round(stopped, 2)
     row["ok_rps"] = summary.get("success", 0) / seconds if seconds else 0.0
     if not rate:
         # A closed loop has no target: achieved is what it got over its span.
         row["achieved_rps"] = row["requests"] / span if span else 0.0
         row["dropped"] = 0
     return row
+
+
+def ended_at_start(row):
+    """True when a step gave up within SEARCH_START_S."""
+    return 0 < (row["stopped_s"] or 0) < SEARCH_START_S
+
+
+def try_again(row, peak):
+    """Whether a search step that missed runs once more."""
+    rate = row["target_rps"]
+    return not row["pass"] and (rate < SEARCH_AGAIN_UNDER * peak or (rate < peak and ended_at_start(row)))
 
 
 def kept_up(row):
@@ -159,11 +197,12 @@ def next_confirm_rate(best_pass, missed):
     every reply, so what it answered says nothing about what it can hold
     (Phoenix, db_read, 2026-12-14: missed 20,700 answering 11,100, after
     confirming 21,000 in the two runs before), and the next hold is only
-    CONFIRM_STEP lower."""
+    CONFIRM_STEP lower. So is the one after a hold that gave up early: it was
+    too short to show what the backend keeps up."""
     target = missed["target_rps"]
     ok = missed.get("ok_rps") or 0
     rate = target - CONFIRM_STEP * best_pass
-    if ok >= CONFIRM_COLLAPSE * target:
+    if ok >= CONFIRM_COLLAPSE * target and not missed.get("stopped_s"):
         rate = min(rate, CONFIRM_UNDER * ok)
     rate = round_rate(rate)
     return rate if rate >= CONFIRM_FLOOR * best_pass else None
@@ -287,7 +326,8 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s,
         # report finds the summary of the headline step (bytes per request).
         name = f"vg-{rate:05d}-{phase}.json" if rate else f"vg-{phase}.json"
         begin = time.time()
-        res = stack.load(scenario, rate, duration_s, out_name=name, workers=workers, cpuset=loadgen_cpuset)
+        res = stack.load(scenario, rate, duration_s, out_name=name, workers=workers, cpuset=loadgen_cpuset,
+                         give_up=phase in ("search", "confirm"))
         end = time.time()
         row = phase_row(phase, rate, duration_s, read_summary(rep_dir / name), workers)
         row.update(usage_fields(sampler, begin, end, k6_cores))
@@ -298,7 +338,8 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s,
         rate_s = f"{rate:>6} rps" if rate else f"{workers:>4} workers"
         log(f"    {phase:<9} {rate_s} -> {row['achieved_rps']:>8.0f} achieved, p99 {row['p99_ms']:7.1f} ms, "
             f"err {row['error_rate']:.2%}, app cpu {row['app_cpu'] or 0:5.0f}%"
-            + ("" if row["pass"] is None else f" {'PASS' if row['pass'] else 'FAIL'}"))
+            + ("" if row["pass"] is None else f" {'PASS' if row['pass'] else 'FAIL'}")
+            + (f", gave up after {row['stopped_s']:.1f} s" if row["stopped_s"] else ""))
         return row
 
     def settle(row):
@@ -344,6 +385,9 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s,
             tested.add(rate)
             steps += 1
             row, alive = hold("search", rate, SEARCH_STEP_S)
+            # A backend that misses every step gets one repeat, not one each.
+            if alive and (best_pass or steps == 1) and try_again(row, peak):
+                row, alive = hold("search", rate, SEARCH_STEP_S)
             if row["pass"]:
                 best_pass = max(best_pass or 0, rate)
                 peak = max(peak, row["ok_rps"])
@@ -354,15 +398,21 @@ def run_scenario(stack, scenario, rep_dir, digest, k6_cores, sampler, warmup_s,
             else:
                 fails[rate] = best_pass is None
         if alive and best_pass:
-            rate = best_pass
+            rate, tries, spared = best_pass, 0, False
             while rate:
-                time.sleep(COOLDOWN_S)
+                if phases[-1]["pass"]:  # after a miss, settle() has waited
+                    time.sleep(COOLDOWN_S)
                 row, alive = hold("confirm", rate, CONFIRM_S)
                 if row["pass"] or not alive:
                     break
-                rate = next_confirm_rate(best_pass, row)
+                if ended_at_start(row) and not spared:
+                    spared = True
+                    continue
+                tries += 1
+                if tries == CONFIRM_TRIES:
+                    rate, tries, spared = next_confirm_rate(best_pass, row), 0, False
         if alive:
-            burst = run("burst", round_rate(BURST_FACTOR * peak), BURST_S)
+            burst = run("burst", round_rate(BURST_FACTOR * peak), BURST_S, BURST_CONNS)
             alive = settle(burst)
             log(f"    recovered in {burst['recovery_s']:.1f} s" if not burst["restarted"]
                 else "    restarted after the burst")
