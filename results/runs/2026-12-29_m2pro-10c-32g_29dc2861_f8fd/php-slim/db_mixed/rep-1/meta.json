@@ -1,0 +1,26 @@
+{
+  "finished_at": "2026-12-30T01:16:54+00:00",
+  "framework_version": "4.16.1",
+  "image_digest": "sha256:419eb147df87275719bb2887140183b5f21869d039d02475e4ecefdac5b4695d",
+  "quick": {
+    "burst_achieved_rps": 12457.4,
+    "burst_error_rate": 0.0,
+    "burst_p99_ms": 5737.807871,
+    "burst_rps": 23600,
+    "confirmed": true,
+    "loadgen_bound": false,
+    "loadgen_ceiling_rps": 476922.4,
+    "peak_rps": 11800.0,
+    "precision_share": 0.0847457627118644,
+    "probe_p99_ms": 12.779519,
+    "probe_workers": 64,
+    "recovery_s": 0.5,
+    "restarted": false,
+    "search_steps": 6,
+    "sustained_p99_ms": 13.828095,
+    "sustained_rps": 11200,
+    "sustained_share": 0.9491525423728814
+  },
+  "runtime": "php 8.6 (FrankenPHP 1.14)",
+  "status": "ok"
+}
