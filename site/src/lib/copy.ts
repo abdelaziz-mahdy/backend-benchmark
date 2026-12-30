@@ -383,7 +383,7 @@ export function rankHelp(m: Measure, run: RunSummary): string {
         ? 'Its top speed, even if replies got slow: the most requests a second it answered with 256 requests sent at once.'
         : 'Its top speed, even if replies got slow: the most replies a second it gave at any step.';
     case 'burst':
-      return `How it copes with a sudden rush. We sent twice its peak for ${burstSeconds(run)} seconds; this many requests a second got through. Red: the share that failed.`;
+      return `How it copes with a sudden rush. We sent twice its peak for ${burstSeconds(run)} seconds; this many requests a second got an answer, late ones included. Red: the share that failed.`;
     case 'recovery':
       return 'How fast it bounced back: seconds after the rush until replies were normal again.';
   }
